@@ -65,7 +65,7 @@ export function MonthGrid({ days, events }: { days: Date[]; events: CalendarEven
         bars.map((b) => (
           <button
             key={`${w}-${b.e.id}`}
-            className={`mbar press${isTrip(b.e) ? ' trip' : ''}${b.cutStart ? ' cut-start' : ''}${b.cutEnd ? ' cut-end' : ''}`}
+            className={`mbar press${isTrip(b.e) ? ' trip' : ''}${b.cutStart ? ' cut-start' : ' u-stripe'}${b.cutEnd ? ' cut-end' : ''}`}
             style={{
               gridRow: w + 1 + head,
               gridColumn: `${b.col} / span ${b.span}`,

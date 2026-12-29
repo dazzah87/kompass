@@ -23,14 +23,14 @@ test.describe('Feinschliff', () => {
     await expect(hint).toContainText('früher');
     expect(
       await hint.evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius) >= e.getBoundingClientRect().height / 2),
-      'Pille (Kreis & Kante)',
+      'Pille (Fläche & Kreis)',
     ).toBe(true);
     await hint.click();
     await expect.poll(() => body.evaluate((el) => el.scrollTop)).toBe(0);
     await expect(hint).toHaveCount(0); // ganz oben: nichts mehr verborgen (Gegenprobe)
   });
 
-  test('Schalter sind Pillen wie alles zum Antippen (Formstil „Kreis & Kante“)', async ({ page }) => {
+  test('Schalter sind Pillen wie alles zum Antippen (Formstil „Fläche & Kreis“)', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     const sw = page.locator('.switch').first();

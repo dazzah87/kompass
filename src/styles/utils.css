@@ -110,12 +110,29 @@
   grid-template-columns: 1fr 1fr !important;
 }
 
-/* Termin für mehrere Personen: Farbleiste links mit einem Abschnitt je Person (eventVars in src/lib/date.ts).
-   Über das style-Attribut, damit es auch nach „border: 0“ der einzelnen Karten gilt */
-[style*='--who:'] {
-  border-image: var(--who) 1;
+/* Personen-Streifen: runder Strich in der Karte statt Kante (die zöge sich um die runden Ecken). Für mehrere Personen mit
+   einem Abschnitt je Person (--who aus eventVars in src/lib/date.ts). Der Innenabstand hält links Platz frei. */
+:where(.u-stripe, .u-stripe-l) {
+  position: relative;
 }
-/* Karte „Jetzt“ hat sonst rundum einen dünnen Rand statt einer Leiste – für mehrere Personen die Leiste wie bei „Gleich“ */
-.dn-now[style*='--who:'] {
-  border-width: 0 0 0 var(--stripe-l);
+.u-stripe {
+  padding-left: var(--space-md) !important;
+}
+.u-stripe-l:not(.dn-now) {
+  padding-left: var(--space-2xl) !important;
+}
+.u-stripe::after,
+.u-stripe-l::after {
+  content: '';
+  position: absolute;
+  inset-block: min(var(--space-sm), 16%);
+  left: var(--space-xs);
+  width: var(--stripe);
+  border-radius: var(--radius-pill);
+  background: var(--who, var(--c));
+  pointer-events: none;
+}
+.u-stripe-l::after {
+  left: var(--space-sm);
+  width: var(--stripe-l);
 }

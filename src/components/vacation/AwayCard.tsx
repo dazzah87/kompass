@@ -9,7 +9,7 @@ import { dm, n, range } from './planParts';
 
 export function AwayCard({ b, members }: { b: BothAway; members: Member[] }) {
   return (
-    <article className="feed-card care away open">
+    <article className="feed-card u-stripe-l care away open">
       <header>
         <h3>
           <span>Beide unterwegs</span> <small>{b.from === b.to ? dm(b.from) : `${dm(b.from)}–${dm(b.to)}`}</small>

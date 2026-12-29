@@ -98,7 +98,7 @@ export function CareCard({
   // Schulferien während der Kita-Zeit: nur Kopf mit „Kita offen“, nichts zu planen
   if (c.info)
     return (
-      <article className="feed-card care info">
+      <article className="feed-card u-stripe-l care info">
         <header>
           <h3>
             <span title={c.name}>{c.name}</span> <small>{c.from === c.to ? dm(c.from) : `${dm(c.from)}–${dm(c.to)}`}</small>
@@ -108,7 +108,7 @@ export function CareCard({
       </article>
     );
   return (
-    <article className={`feed-card care${open ? ' open' : ''}`}>
+    <article className={`feed-card u-stripe-l care${open ? ' open' : ''}`}>
       <header>
         <h3>
           <span title={c.name}>{careTitle(c, basis)}</span> <small>{c.from === c.to ? dm(c.from) : `${dm(c.from)}–${dm(c.to)}`}</small>

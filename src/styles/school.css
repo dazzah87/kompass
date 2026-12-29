@@ -95,7 +95,6 @@
 .tt-cell.today {
   background: var(--ev-bg);
   color: var(--evtext);
-  border-left: var(--stripe-l) solid var(--c);
 }
 .tt-cell.today.now {
   background: color-mix(in srgb, var(--c) var(--evrunmix), var(--evbase));
@@ -170,8 +169,7 @@
   align-items: baseline;
   gap: var(--space-md);
   margin-bottom: var(--space-sm);
-  padding: var(--space-md) var(--space-lg);
-  border-left: var(--stripe-l) solid transparent; /* heute mit Farbstreifen: Fächer stehen an allen Tagen untereinander */
+  padding: var(--space-md) var(--space-lg) var(--space-md) var(--space-2xl); /* links Platz für den Streifen von heute: Fächer stehen an allen Tagen untereinander */
 }
 .tt-line b {
   font-size: var(--fs-lg);

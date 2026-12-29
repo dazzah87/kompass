@@ -19,7 +19,7 @@ export function OfflineBar({ online }: { online: boolean }) {
   }, [show]);
   if (!show) return null;
   return (
-    <div className="offline-bar">
+    <div className="offline-bar u-stripe-l">
       <CloudOff size={20} aria-hidden />
       <span>
         <b>Keine Verbindung zum Kompass-Rechner</b> – {standText(lastContact(), Date.now())}. {REACH_HINT} Ändern geht wieder, sobald er

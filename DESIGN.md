@@ -16,10 +16,12 @@ Bis zur Beta darf sich das Design ändern (`CLAUDE.md`). Was sich ändert, ände
 - **Personen haben ihre Farbe.** Sie liegt immer auf neutralem Grund (`--evbase`), damit zwei Personen nebeneinander lesbar bleiben.
 - **Eine Schrift (Nunito).** Rangfolge entsteht über Größe und Stärke, nicht über weitere Schriften. Inter wurde ausprobiert und verworfen.
 
-## Form „Kreis & Kante“
-- **Inhalt ist fast eckig:** Karten, Termine, Spalten und Fenster. Kanten statt Schatten.
+## Form „Fläche & Kreis“
+- **Helle Karten liegen auf getönten Flächen.** Kein Rahmen um eine Fläche. Karten darin haben höchstens eine feine Linie und einen Hauch Schatten.
+- **Inhalt ist weich gerundet, außen runder als innen:** Flächen, Spalten und Fenster stärker, Karten und Termine weniger, Chips am wenigsten.
+- **Die Personenfarbe ist ein runder Strich in der Karte** (`.u-stripe`), keine Kante.
 - **Was man antippt, ist rund:** Knöpfe, Reiter, Suche und Symbol-Knöpfe als Pille oder Kreis. Personen und Haken sind ebenfalls rund.
-- **„Mein Tag“ der Kinder bleibt weich**, mit runden Ecken und großen Flächen. Es ist der einzige Bereich mit eigener Formsprache.
+- **„Mein Tag“ der Kinder ist noch weicher**, mit großen Flächen. Es ist der einzige Bereich mit eigener Formsprache.
 
 ## Bewegung
 - **Bewegung erklärt, woher etwas kommt** (Blättern im Kalender, Fenster öffnen), sie unterhält nicht. Sie ist kurz und ohne Federn.
@@ -38,6 +40,10 @@ Bis zur Beta darf sich das Design ändern (`CLAUDE.md`). Was sich ändert, ände
 5. **Verworfenes notieren:** Was probiert und verworfen wurde, kommt mit Datum (und Grund, wenn bekannt) hierher. So wird es nicht noch einmal versucht.
 
 ## Verworfen
+- **Form „Kreis & Kante“** (bis 29.12.2026): Inhalt fast eckig mit feinem Rahmen, nur Antippbares rund. Neben den runden Knöpfen und der runden Schrift wirkte es uneinheitlich. Abgelöst durch „Fläche & Kreis“.
+- **Tagesnadel und Tagesband in der Startkarte** (29.12.2026): Eine Kompassnadel über einem Halbkreis als Tageszeit verstand der Nutzer nicht auf Anhieb. Das Band von 6 bis 22 Uhr mit den Terminen war die zweite Idee. Gewählt: Sonnenbogen.
+- **Schriften Figtree und Rubik** (29.12.2026): in der Vorschau verglichen, der Nutzer bleibt bei Nunito.
+- **Baukasten BoardUI** (29.12.2026): angesehen, nicht eingebaut (Tailwind, selbst recht allgemein). Übernommen ist nur die Idee heller Karten auf getönter Fläche.
 - **Startseite: Termin bei der Uhr** (22.12.2026): Der laufende Termin groß in der Startkarte unter der Uhrzeit, dafür ohne die Wettertage. Gewählt: groß in der Liste unter „Heute“, die Startkarte bleibt.
 - **Stundenplan mit Fächerfarben** (22.12.2026): Die Kacheln nutzten dieselben Farben wie die Personen, und mehrere Fächer teilten sich eine. Auch ein Entwurf mit kleinem Farbpunkt je Fach wurde verworfen. Gewählt: neutral, nur heute in der Farbe des Kindes.
 - **Holz-Design** (Dez. 2026): entfernt. Wer es hatte, bekam „Auto“.

@@ -62,7 +62,6 @@
   border-radius: var(--radius-md);
   background: var(--ev-bg);
   border: 0;
-  border-left: var(--stripe-l) solid var(--c);
   color: var(--evtext);
 }
 .ag-time {

@@ -304,18 +304,12 @@ it('Schalter im Aus-Zustand hat einen sichtbaren Rand', () => {
   for (const t of ['light', 'dark']) expect(ratio(tokens(t)['--soft-2']!, tokens(t)['--app']!)).toBeLessThan(3); // Gegenprobe
 });
 
-// Formstil „Kreis & Kante“: Aufgaben-Karten haben statt Schatten eine Kante – die muss man auf Karte und Spalte sehen
-describe.each(['light', 'dark'])('Kante der Karten, Thema %s', (theme) => {
-  const t = tokens(theme);
-  it('--edge ≥ 1,4:1 auf --app und --soft', () => {
-    expect(ratio(t['--edge']!, t['--app']!)).toBeGreaterThanOrEqual(1.4);
-    expect(ratio(t['--edge']!, t['--soft']!)).toBeGreaterThanOrEqual(1.4);
-  });
-  it('Gegenprobe: die alte Linie (--line-2) war im Hellen zu schwach', () => {
-    if (theme === 'light') expect(ratio(t['--line-2']!, t['--soft']!)).toBeLessThan(1.4);
-  });
+// Formstil „Fläche & Kreis“: helle Karten auf getönter Fläche, abgesetzt durch feine Linie und einen Hauch Schatten
+it('Aufgaben-Karten: Linie und Schatten, kein kräftiger Rahmen', () => {
+  expect(flat(sheet('components.css'))).toMatch(/\.item \{[^}]*box-shadow: inset 0 0 0 1px var\(--line-2\), var\(--shadow-sm\)/);
 });
-it('Aufgaben-Karten nutzen die Kante', () => {
-  const comp = sheet('components.css');
-  expect(comp).toMatch(/\.item \{[^}]*box-shadow: inset 0 0 0 1px var\(--edge\)/);
+it.each(['light', 'dark'])('Fläche und Karte unterscheiden sich, Grautext bleibt auf der Fläche lesbar (Thema %s)', (theme) => {
+  const t = tokens(theme);
+  expect(t['--soft']).not.toBe(t['--app']);
+  expect(ratio(t['--muted']!, t['--soft']!)).toBeGreaterThanOrEqual(4.5);
 });

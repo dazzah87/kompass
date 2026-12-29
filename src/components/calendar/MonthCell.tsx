@@ -121,7 +121,7 @@ export function MonthCell({
         visible.map((e) => (
           <button
             key={e.id}
-            className={`mchip${clashes?.has(e.id) ? ' clash' : ''}`}
+            className={`mchip u-stripe${clashes?.has(e.id) ? ' clash' : ''}`}
             style={cssVars(eventVars(members, e))}
             onClick={(x) => {
               x.stopPropagation();

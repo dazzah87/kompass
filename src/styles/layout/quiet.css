@@ -112,7 +112,7 @@
   padding: var(--space-md) var(--space-lg);
   border-radius: var(--radius-md);
   background: var(--soft);
-  box-shadow: inset var(--stripe-l) 0 0 var(--brass);
+  --c: var(--brass);
   font-size: var(--fs-sm);
   line-height: var(--lh-body);
 }
@@ -141,7 +141,6 @@
   border-radius: var(--radius-md);
   color: var(--evtext);
   background: color-mix(in srgb, var(--c) var(--evmix), var(--evbase));
-  box-shadow: inset var(--stripe-l) 0 0 var(--c);
 }
 .reminder-open {
   flex: 1;
@@ -150,7 +149,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  padding: var(--space-sm) var(--space-lg);
+  padding: var(--space-sm) var(--space-lg) var(--space-sm) 0;
   text-align: left;
   font-size: var(--fs-sm);
   line-height: var(--lh-body);

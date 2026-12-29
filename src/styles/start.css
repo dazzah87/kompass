@@ -1,3 +1,4 @@
 /* Reihenfolge wichtig: spätere Dateien überschreiben frühere */
 @import './start/main.css';
 @import './start/header.css';
+@import './start/sky.css';

@@ -1,9 +1,10 @@
 import { Users } from 'lucide-react';
 import { useApp } from '../../ctx';
 import { memberState } from '../../lib/filter';
-import { Face, RingAvatar } from '../ui';
+import { Face } from '../ui';
+import { RingAvatar } from '../RingAvatar';
 
-/** Personen rechts, so groß wie Lupe und Zahnrad (ohne Ring); Tippen filtert die Anzeige.
+/** Personen in einer Reihe (iPhone: hinter dem Personen-Knopf; iPad: PeopleFold.tsx); Tippen filtert die Anzeige.
  *  „Alle“ hervorgehoben = niemand gefiltert. Sonst: Gewählte mit Haken, Ausgeblendete grau. */
 export function FamilyBar() {
   const { members, filter, toggleFilter, clearFilter, settings } = useApp();

@@ -21,7 +21,12 @@ function Row({ e }: { e: CalendarEvent | SchoolRow }) {
   const color = school ? { '--c': people[0]?.color ?? 'var(--accent)' } : eventVars(members, e);
   const until = `bis ${fmt(new Date(e.end), 'HH:mm')}`;
   return (
-    <button type="button" className="st-ev press" style={cssVars(color)} onClick={() => (school ? go('school') : openEvent(e))}>
+    <button
+      type="button"
+      className={`st-ev u-stripe-l press${people.length === 1 ? '' : ' fam'}`}
+      style={cssVars(color)}
+      onClick={() => (school ? go('school') : openEvent(e))}
+    >
       <b>{school ? 'Schule' : e.title}</b>
       <span className="st-ev-meta">{school ? `${e.count} Std. · ${until}` : until}</span>
       <span className="st-faces" aria-label={people.map((m) => m.name).join(', ') || 'Alle'}>

@@ -26,7 +26,7 @@ export function AutoHiddenPanel({ keys }: { keys: AutoFeature[] }) {
     setClosed(seen.join());
   };
   return (
-    <div className="offline-bar hidden-bar" role="status" data-testid="auto-hidden">
+    <div className="offline-bar u-stripe-l hidden-bar" role="status" data-testid="auto-hidden">
       <EyeOff size={20} aria-hidden />
       <span className="hidden-bar-text">{hiddenText(keys)}</span>
       <button

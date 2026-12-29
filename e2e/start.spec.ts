@@ -267,6 +267,8 @@ test('Wand-iPad: auch mit allen Bereichen und Wetter bleibt alles im Bild', { ta
   await page.setViewportSize(WALL);
   await page.goto('/#/start');
   await expect(page.locator('.bd-days li').first()).toBeVisible();
+  // Sonnenbogen neben der Uhr: Zeiten vom Wetterdienst
+  await expect(page.getByRole('img', { name: 'Sonnenaufgang 08:14, Sonnenuntergang 15:53' })).toBeVisible();
   await expect(page.locator('.bd-areas .st-home')).toContainText('Zuletzt gehört');
   await expect(page.locator('.bd-areas .st-tile:visible h2')).toHaveText(['Schule', 'Aufgaben', 'Listen', 'Vorfreude', 'Lokales', 'Musik']);
   const cut = () => page.locator('.bd-side').evaluate((e) => e.scrollHeight - e.clientHeight);

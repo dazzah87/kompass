@@ -1,5 +1,5 @@
 // Ganze App: Leiste, Fenster und Menüs, Laden bei Bedarf, Ruhemodus, Mitteilungen.
-import { test, expect, erweitert, auth, adminApi, forceTheme, IPAD, IPHONE, freshData } from './helpers.ts';
+import { test, expect, erweitert, auth, adminApi, forceTheme, noon, IPAD, IPHONE, freshData, openPeople } from './helpers.ts';
 import { now } from './clock.ts';
 
 freshData();
@@ -65,7 +65,7 @@ test.describe('App', () => {
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font'))).toMatch(/^\s*Nunito/);
   });
 
-  test('Formstil „Kreis & Kante“: Knöpfe rund, Termine eckig, „Mein Tag“ bleibt weich', async ({ page }) => {
+  test('Formstil „Fläche & Kreis“: Knöpfe ganz rund, Termine weich, „Mein Tag“ mit eigenen Stufen', async ({ page }) => {
     await page.goto('/#/calendar');
     const radius = (sel: string) =>
       page
@@ -74,7 +74,13 @@ test.describe('App', () => {
         .evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
     expect(await radius('.hdr-ctrl .ctl')).toBeGreaterThan(40); // Pille
     expect(await radius('.seg button')).toBeGreaterThan(40);
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--radius-md').trim())).toBe('3px'); // Inhalt eckig
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--radius-md').trim())).toBe('10px'); // Inhalt weich
+    // Personen-Streifen: eigener Strich in der Karte, nicht abgeschnitten
+    const bar = await page
+      .locator('.adbar.u-stripe, .blk.u-stripe')
+      .first()
+      .evaluate((e) => [getComputedStyle(e, '::after').width, getComputedStyle(e, '::after').left]);
+    expect(bar).toEqual(['4px', '4px']);
     // „Mein Tag“: eigene, weiche Stufen (die Schrift erzwingen die Tests überall als DejaVu)
     const kid = await page.evaluate(() => {
       const el = document.createElement('div');
@@ -93,6 +99,7 @@ test.describe('App', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     const bar = page.getByRole('group', { name: 'Wessen Termine anzeigen' });
+    await openPeople(page);
     const alle = bar.getByRole('button', { name: 'Alle anzeigen' });
     await expect(alle).toHaveAttribute('aria-pressed', 'true');
     const people = bar.locator('.ring-btn:not(.active)');
@@ -102,14 +109,40 @@ test.describe('App', () => {
     await expect(alle).toHaveAttribute('aria-pressed', 'false');
     await expect(bar.locator('.ring-btn.dim')).toHaveCount(n - 1); // übrige grau
     await expect(bar.locator('.ring-badge')).toHaveCount(1); // gewählte mit Haken
-    for (let i = 1; i < n; i++)
-      await bar
-        .locator('.ring-btn')
-        .nth(i + 1)
-        .click();
+    for (let i = 1; i < n; i++) await bar.locator('.ring-btn').nth(i).click();
     await expect(alle).toHaveAttribute('aria-pressed', 'true');
     await expect(bar.locator('.ring-badge')).toHaveCount(0);
     await expect(bar.locator('.ring-btn.dim')).toHaveCount(0);
+  });
+
+  test('Personen oben: „Alle“ klappt auf, nach fünf Sekunden wieder zu; gefiltert bleibt das Gesicht stehen', async ({ page }) => {
+    await page.clock.install({ time: noon() });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const bar = page.getByRole('group', { name: 'Wessen Termine anzeigen' });
+    const all = bar.locator('> .ring-btn');
+    const people = bar.locator('.fold-item');
+    await expect(all).toHaveAttribute('aria-expanded', 'false');
+    await expect(all).toHaveAccessibleName('Personen – alle');
+    await expect(people.first()).toBeHidden();
+    await expect(bar.locator('.fold-ring circle')).toHaveCount(await people.count());
+
+    await all.click();
+    await expect(people.first()).toBeVisible();
+    await page.clock.runFor(3000);
+    await people.nth(1).getByRole('button').click(); // jedes Tippen verlängert
+    await page.clock.runFor(4000);
+    await expect(all).toHaveAttribute('aria-expanded', 'true');
+    await page.clock.runFor(1500);
+    await expect(all).toHaveAttribute('aria-expanded', 'false');
+    await expect(people.nth(1)).toBeVisible(); // gefiltert: das Gesicht liegt auf „Alle“
+    await expect(people.first()).toBeHidden();
+    await expect(all).toHaveAccessibleName(/^Personen – nur /);
+
+    await all.click();
+    await all.click(); // offen: „Alle“ hebt den Filter auf und klappt zu
+    await expect(all).toHaveAccessibleName('Personen – alle');
+    await expect(people.nth(1)).toBeHidden();
   });
 
   test('Essensplaner entfernt: kein „Essen“ in der Leiste, alte Adresse landet im Kalender', async ({ page }) => {
@@ -456,7 +489,8 @@ test.describe('Gesichter', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     // Kopfzeile: das Gesicht steht direkt im Knopf der Person
-    const face = page.getByRole('button', { name: /Nutzer 1/ }).first();
+    await openPeople(page);
+    const face = page.locator('.family-bar').getByRole('button', { name: 'Nutzer 1' });
     await expect(face).toHaveText(/^(🦊|🐻|🐼|🐨|🦁|🐯|🐸|🐰|🐱|🐶|🦉|🐧)$/u);
     await expect(face.locator('.initial')).toHaveCount(0);
   });

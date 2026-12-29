@@ -14,11 +14,11 @@ const THEMES: { id: ThemeName; label: string; bg: string }[] = [
   { id: 'auto', label: 'Auto', bg: 'linear-gradient(135deg,#fbfcfb 50%,#13232a 50%)' },
 ];
 
-/** Reiter „Anzeige“: nach Thema geordnet (Design, Startseite, Kalender, Nachts, Bildschirm). Design und Startansicht gelten für
- *  alle Geräte (eine Einstellung, kein „dieses Gerät / Familie“ mehr – Wunsch des Nutzers, 18.12.2026); Größe und
- *  Wochenbeginn bleiben je Gerät. */
+/** Reiter „Anzeige“: nach Thema geordnet (Design, Navigation, Startseite, Kalender, Nachts, Bildschirm). Design und Startansicht gelten für
+ *  alle Geräte (eine Einstellung, kein „dieses Gerät / Familie“ mehr – Wunsch des Nutzers, 18.12.2026); Navigation,
+ *  Größe und Wochenbeginn bleiben je Gerät. */
 export function DisplaySettings() {
-  const { settings, prefs, setPrefs, canManage } = useApp();
+  const { settings, prefs, setPrefs, canManage, compact } = useApp();
   const save = useSaveSettings();
   return (
     <>
@@ -49,6 +49,22 @@ export function DisplaySettings() {
           </SetRow>
         </Reveal>
       </Card>
+      {/* am iPhone liegt die Leiste unten und behält ihre Namen */}
+      {!compact && (
+        <Card title="Navigation">
+          <SetRow title="Leiste links" hint={prefs.nav === 'compact' ? 'Nur Symbole, mehr Platz für den Inhalt' : 'Symbole mit Namen'}>
+            <Seg
+              label="Leiste links"
+              value={prefs.nav}
+              onChange={(nav) => setPrefs({ nav })}
+              options={[
+                ['normal', 'Normal'],
+                ['compact', 'Kompakt'],
+              ]}
+            />
+          </SetRow>
+        </Card>
+      )}
       <Card title="Startseite">
         <SetRow title="Darstellung" hint="Kompakt zeigt je Bereich nur eine Zeile">
           <Seg

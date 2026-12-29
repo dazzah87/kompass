@@ -8,6 +8,7 @@
 import { STATIONS, stationById, type StationId } from '../../../../shared/addons/music/home';
 import type { PlexTrack } from '../../../../shared/addons/music/plex';
 import { bindNowPlaying } from './nowPlaying';
+import { createPlayhead } from './playhead';
 
 export type Source = 'radio' | 'plex';
 export interface RadioState {
@@ -229,8 +230,9 @@ export function shuffled<T>(list: readonly T[], rnd: () => number = Math.random)
   return out;
 }
 
+export const playhead = createPlayhead();
 export const radio = createRadio(
-  () => new Audio(),
+  () => playhead.watch(new Audio()),
   typeof navigator !== 'undefined' && isAppleTouch(navigator.userAgent, navigator.maxTouchPoints ?? 0),
 );
 

@@ -66,6 +66,10 @@ das Regal oben und unten eine schmale Player-Leiste; Antippen klappt die Bühne 
 Quelle: Startet man einen Sender, endet die Plex-Musik und umgekehrt. Sperrbildschirm und Kontrollzentrum zeigen Titel und
 Cover und haben die Knöpfe.
 
+Um Play/Pause liegt ein **Ring** (`src/addons/music/ui/PlayButton.tsx`, auch in der Musik-Karte der Startseite und in der Player-Leiste):
+Bei Plex füllt er sich bis zum Ende des Titels (`src/addons/music/lib/playhead.ts`). Das Radio nennt kein Ende, dort ist er
+geschlossen, solange der Sender läuft, und leer bei Pause. Während „Verbinde …“ kreist ein kurzes Stück.
+
 ## Plex
 
 Haben Eltern den eigenen Plex-Server verbunden (Einstellungen → Funktionen → Plex, nur bei eingeschaltetem Musik), spielt

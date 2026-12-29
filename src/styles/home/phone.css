@@ -56,10 +56,6 @@
 .mini-txt span {
   font-size: var(--fs-sm);
 }
-.mini-player .btn.home-play {
-  width: 48px;
-  height: 48px;
-}
 .modal .stage {
   background: var(--app);
   padding: 0;

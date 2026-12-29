@@ -1,0 +1,73 @@
+/* Play/Pause mit Ring (PlayButton.tsx): Knopf, schmale Lücke, Ring. Der Ring liegt im Platz des Rahmens, nichts verschiebt sich */
+.home-play-wrap {
+  --play: 64px;
+  --ring: 3px;
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(var(--play) + 2 * (var(--ring) + var(--space-xs)));
+  height: calc(var(--play) + 2 * (var(--ring) + var(--space-xs)));
+}
+/* klein: Knopf samt Ring bleibt so hoch wie die Zeile daneben */
+.mini-player .home-play-wrap {
+  --play: 44px;
+}
+.home-play-wrap .btn.home-play {
+  display: grid;
+  place-items: center;
+  width: var(--play);
+  height: var(--play);
+  border-radius: 50%;
+}
+.home-ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.home-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg); /* beginnt oben */
+}
+.home-ring circle {
+  r: calc(50% - var(--ring) / 2);
+  fill: none;
+  stroke-width: var(--ring);
+}
+.home-ring-track {
+  stroke: var(--line-2);
+}
+.home-ring-part {
+  stroke: var(--primary);
+  stroke-linecap: round;
+}
+/* Symbolwechsel: beide liegen übereinander, eins blendet ins andere */
+.home-play > svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--dur-fade) var(--ease),
+    transform var(--dur) var(--ease);
+}
+.home-play:not(.playing) > .lucide-pause,
+.home-play.playing > .lucide-play {
+  opacity: 0;
+  transform: scale(0.6);
+}
+/* erst nach kurzem Warten: zwischen zwei Titeln (Ton ist gleich da) blitzt sonst jedes Mal ein Stück auf */
+.home-ring.busy .home-ring-part {
+  animation: home-ring-in var(--dur-fade) var(--ease) var(--dur-slow) backwards;
+}
+@keyframes home-ring-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Verbinden dauert höchstens 40 Sekunden (STALL_MS), danach steht der Ring still */
+@media (prefers-reduced-motion: no-preference) {
+  .home-ring.busy {
+    animation: spin 1s linear infinite;
+  }
+}

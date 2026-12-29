@@ -1,10 +1,11 @@
 // „Bühne“ des Players: großes Cover (Senderlogo bzw. Album), Quelle, Titel, Bedienung, Lautstärke, AirPlay.
 // Der Hintergrund nimmt leicht die Farbe des Covers bzw. Senderlogos an (oben kräftiger, nach unten auslaufend). Am iPhone steht sie im aufgeklappten Fenster (MiniPlayer.tsx).
 import { useEffect, useState } from 'react';
-import { Airplay, Music, Pause, Play, SkipBack, SkipForward, Square } from 'lucide-react';
+import { Airplay, Music, SkipBack, SkipForward, Square } from 'lucide-react';
 import { plexCoverUrl } from '../apiPlex';
 import { radio } from '../lib/radio';
 import { imageTint } from '../lib/logoFill';
+import { PlayButton } from './PlayButton';
 import { Cover } from './stations';
 import { usePlayer, type Player } from './usePlayer';
 import { VolumeRow } from './VolumeRow';
@@ -93,15 +94,7 @@ export function Stage({ id = 'home-music' }: { id?: string }) {
         >
           <SkipBack size={20} />
         </button>
-        <button
-          type="button"
-          className="btn icon home-play"
-          onClick={p.playing ? p.pause : p.play}
-          disabled={!loaded}
-          aria-label={p.playing ? 'Pause' : 'Abspielen'}
-        >
-          {p.playing ? <Pause size={28} /> : <Play size={28} />}
-        </button>
+        <PlayButton p={p} size={28} />
         <button
           type="button"
           className="btn ghost icon"

@@ -1,6 +1,7 @@
 /* Reihenfolge wichtig: spätere Dateien überschreiben frühere */
 @import './home/stage.css';
 @import './home/cover.css';
+@import './home/play.css';
 @import './home/shelf.css';
 @import './home/plex.css';
 @import './home/phone.css';

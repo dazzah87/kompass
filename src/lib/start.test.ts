@@ -163,11 +163,13 @@ describe('Startseite: Schultage in „Heute“', () => {
     ({ id: 'x', title: 'Frei', start: day, end: '2026-12-18', allDay: true, memberIds: [], ...extra }) as unknown as CalendarEvent;
   it('normaler Schultag: eine Zeile je Kind', () => expect(schoolRows([plan], [], now, day).map((r) => r.memberIds)).toEqual([['kind']]));
   it('Feiertag oder Ferien: keine Schule', () => expect(schoolRows([plan], [allDay({ origin: 'holiday' })], now, day)).toEqual([]));
-  it('Kurzfassung: bis Schulschluss die Uhrzeit, danach „schon aus“, ohne Schule „frei“', () => {
-    const row = schoolRows([plan], [], now, day)[0];
-    expect(schoolShort(row, new Date(2026, 11, 17, 8, 44))).toBe('bis 08:45');
-    expect(schoolShort(row, new Date(2026, 11, 17, 8, 45))).toBe('schon aus');
-    expect(schoolShort(undefined, now)).toBe('frei');
+  it('Kurzfassung: bis Schulschluss die Uhrzeit, danach der nächste Tag, ohne Schule „frei“', () => {
+    const row = schoolRows([plan], [], now, day)[0]!;
+    const next = { ...row, start: new Date(2026, 11, 18, 8, 0).toISOString(), end: new Date(2026, 11, 18, 12, 0).toISOString() };
+    expect(schoolShort(row, next, new Date(2026, 11, 17, 8, 44))).toBe('bis 08:45');
+    expect(schoolShort(row, next, new Date(2026, 11, 17, 8, 45))).toBe('morgen ab 08:00');
+    expect(schoolShort(row, undefined, new Date(2026, 11, 17, 8, 45))).toBe('morgen frei');
+    expect(schoolShort(undefined, next, now)).toBe('frei');
   });
   it('eigener „Schulfrei“-Termin: nur für dieses Kind frei', () => {
     expect(schoolRows([plan], [allDay({ memberIds: ['kind'], local: { schoolFree: true } })], now, day)).toEqual([]);

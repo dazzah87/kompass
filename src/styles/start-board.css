@@ -6,6 +6,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-lg);
+  max-width: 1240px; /* am Laptop: Name und Wert einer Zeile bleiben beieinander */
   padding: var(--space-hair) var(--space-hair) var(--space-lg);
 }
 .bd-card {

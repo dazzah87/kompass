@@ -71,8 +71,9 @@ describe('Design-Skala', () => {
     );
     expect(off.map((d) => `${d.f}: ${d.prop}: ${d.value}`)).toEqual([]);
   });
-  it('Textgrößen nur über --fs-* (große Anzeigen ab 30px ausgenommen)', () => {
-    const off = decls.filter((d) => d.prop === 'font-size' && px(d.value).some((n) => n < 30));
+  it('Textgrößen nur über --fs-* (große Anzeigen ab 30px und der große Termin der Startseite ausgenommen)', () => {
+    const own = new Set(['start-board-events.css: 26px']);
+    const off = decls.filter((d) => d.prop === 'font-size' && px(d.value).some((n) => n < 30) && !own.has(`${d.f}: ${d.value}`));
     expect(off.map((d) => `${d.f}: ${d.value}`)).toEqual([]);
   });
   it('Schriftstärke nur über --fw-*', () => {

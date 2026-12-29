@@ -10,8 +10,10 @@ export const greeting = (hour: number) => (hour < 5 ? 'Gute Nacht' : hour < 11 ?
 export interface BoardDay {
   day: Date;
   rows: DayRow[];
-  /** so viele Termine passen nicht mehr auf die Seite („und 2 weitere“) */
-  more: number;
+  /** passen nicht mehr auf die Seite: stehen als „+2 18:00 Yoga · 19:00 Babysitter“ in einer Zeile */
+  hidden: DayRow[];
+  /** Ganztägiges und Mehrtägiges: kleine Schilder neben der Überschrift statt eigener Zeilen */
+  bars: CalendarEvent[];
   /** so viele Termine sind heute schon vorbei – sie stehen nicht mehr einzeln da */
   past: number;
 }
@@ -31,37 +33,33 @@ function todayRows(events: CalendarEvent[], now: Date): DayRow[] {
   return [...bars, ...night, ...rows.slice(bars.length)];
 }
 
-/** Kürzen, wenn nicht alles passt: zuerst weicht, was schon unter Heute steht (`known`), dann Ganztägiges – ein Termin mit
- *  Uhrzeit darf nicht unbemerkt fehlen. Die Reihenfolge bleibt. */
-function cut(all: DayRow[], n: number, known: DayRow[] = []): DayRow[] {
-  const seen = new Set(known.map((r) => r.e));
-  const rank = (r: DayRow) => (seen.has(r.e) ? 2 : asBar(r.e) ? 1 : 0);
-  const keep = new Set([...all].sort((a, b) => rank(a) - rank(b)).slice(0, n));
-  return all.filter((r) => keep.has(r));
-}
-
-/** So viele Termin-Zeilen passen bei dieser Fensterhöhe: 6 am Wand-iPad (748 px), je 56 px (Zeile mit Abstand) eine mehr oder weniger */
+/** So viele Termin-Zeilen passen bei dieser Fensterhöhe: 6 am Wand-iPad (748 px), je 56 px eine mehr oder weniger */
 export const boardBudget = (height: number) => Math.min(10, Math.max(3, 6 + Math.floor((height - 724) / 56)));
 
-/** Mitte der Tafel ohne Scrollen: Heute (ohne Vergangenes) und Morgen mit zusammen höchstens `budget` Zeilen,
- *  danach nur noch „Als Nächstes“ als Text. Morgen behält bis zu zwei Zeilen. */
+/** Rechte Seite der Tafel ohne Scrollen: Heute (ohne Vergangenes) und Morgen mit zusammen höchstens `budget` Zeilen,
+ *  danach nur noch „Danach“ als Text. Morgen behält bis zu zwei Zeilen. */
 export function boardPlan(
   events: CalendarEvent[],
   now: Date,
   budget = 6,
 ): { today: BoardDay; tomorrow: BoardDay; later: ReturnType<typeof nextBusyDay> } {
   const [d0, d1] = [startOfDay(now), addDays(startOfDay(now), 1)];
-  const [day0, all1] = [todayRows(events, now), dayRows(events, d1)];
+  const [row0, row1] = [todayRows(events, now), dayRows(events, d1)];
+  const bars = (rows: DayRow[]) => rows.filter((r) => asBar(r.e)).map((r) => r.e);
+  const timed = (rows: DayRow[]) => rows.filter((r) => !asBar(r.e));
+  const [day0, all1] = [timed(row0), timed(row1)];
   const all0 = day0.filter((r) => !isPast(r.e, now));
-  const rows0 = cut(all0, Math.max(1, budget - Math.min(all1.length, 2)));
-  // zwei Zeilen „und … weitere“ kosten selbst Platz: dann bekommt Morgen eine Zeile weniger
-  const tight = all0.length > rows0.length && all1.length > budget - rows0.length ? 1 : 0;
-  const rows1 = cut(all1, Math.max(tight, budget - rows0.length - tight), rows0);
-  // „Als Nächstes“ ist etwas Neues: was heute oder morgen schon läuft, zählt nicht noch einmal
-  const shown = new Set([...day0, ...all1].map((r) => r.e));
+  const n0 = Math.min(all0.length, Math.max(1, budget - Math.min(all1.length, 2)));
+  // zwei Zeilen „+2 …“ kosten selbst Platz: dann bekommt Morgen eine Zeile weniger
+  const tight = all0.length > n0 && all1.length > budget - n0 ? 1 : 0;
+  const n1 = Math.max(tight, budget - n0 - tight);
+  const bars0 = bars(row0);
+  // „Danach“ ist etwas Neues: was heute oder morgen schon läuft, zählt nicht noch einmal
+  const shown = new Set([...row0, ...row1].map((r) => r.e));
   return {
-    today: { day: d0, rows: rows0, more: all0.length - rows0.length, past: day0.length - all0.length },
-    tomorrow: { day: d1, rows: rows1, more: all1.length - rows1.length, past: 0 },
+    today: { day: d0, rows: all0.slice(0, n0), hidden: all0.slice(n0), bars: bars0, past: day0.length - all0.length },
+    // Mehrtägiges steht schon neben „Heute“
+    tomorrow: { day: d1, rows: all1.slice(0, n1), hidden: all1.slice(n1), bars: bars(row1).filter((e) => !bars0.includes(e)), past: 0 },
     later: nextBusyDay(
       events.filter((e) => !shown.has(e)),
       d1,
@@ -69,14 +67,25 @@ export function boardPlan(
   };
 }
 
-/** Wenig los: Termine größer setzen statt Fläche frei zu lassen – nur, wenn alles dasteht („und … weitere“ kostet selbst Platz)
+/** Wenig los: Termine größer setzen statt Fläche frei zu lassen – nur, wenn alles dasteht („+2 …“ kostet selbst Platz)
  *  und das Fenster nicht niedrig ist (iPad in Safari mit Leisten), sonst wird unten etwas abgeschnitten */
 export const boardRoomy = (p: Pick<ReturnType<typeof boardPlan>, 'today' | 'tomorrow'>, height: number) =>
-  height >= 724 && !p.today.more && !p.tomorrow.more && p.today.rows.length + p.tomorrow.rows.length <= 4;
+  height >= 724 && !p.today.hidden.length && !p.tomorrow.hidden.length && p.today.rows.length + p.tomorrow.rows.length <= 4;
 
-/** Der Termin, auf den es jetzt ankommt: der erste mit Uhrzeit in der Liste von heute – „läuft“ oder „in 40 Min“ */
-export function nextUp(rows: DayRow[], now: Date): { id: string; text: string } | null {
-  const r = rows.find((x) => !asBar(x.e));
-  if (!r) return null;
-  return { id: r.e.id, text: Date.parse(r.e.start) <= now.getTime() ? 'läuft' : startsIn(r.e.start, now) };
+/** Hinweis an einem Termin: „läuft“ oder „in 40 Min“. soon: beginnt in der nächsten Stunde (Rot), sonst Petrol */
+export interface Mark {
+  id: string;
+  text: string;
+  soon: boolean;
+}
+const HOUR = 3_600_000;
+export function markOf(e: CalendarEvent, now: Date): Mark {
+  const wait = Date.parse(e.start) - now.getTime();
+  return { id: e.id, text: wait <= 0 ? 'läuft' : startsIn(e.start, now), soon: wait > 0 && wait <= HOUR };
+}
+/** up: der laufende oder nächste Termin, steht groß da. then: läuft er schon, der nächste danach (Hinweis in seiner Zeile) */
+export function nextUp(rows: DayRow[], now: Date): { up: Mark | null; then: Mark | null } {
+  const up = rows[0] ? markOf(rows[0].e, now) : null;
+  const next = up?.text === 'läuft' ? rows.find((r) => Date.parse(r.e.start) > now.getTime()) : undefined;
+  return { up, then: next ? markOf(next.e, now) : null };
 }

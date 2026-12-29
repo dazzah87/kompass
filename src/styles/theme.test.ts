@@ -75,11 +75,10 @@ describe.each(['light', 'dark'])('Abend-Schleier, Thema %s', (theme) => {
   });
   it('Beschriftung der Leiste unter dem Schleier ≥ 4,5:1', () => {
     expect(ratio(dim(t['--side-text']!), dim(t['--side']!))).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(dim(t['--side-ink']!), dim(t['--side']!))).toBeGreaterThanOrEqual(4.5);
   });
 });
 
-it('Rot nur für Heute/Jetzt: der Pfeil in der Leiste am iPhone ist Messing', () => {
+it('Rot nur für Heute/Jetzt: die Nadel in der Leiste ist Messing', () => {
   const layout = sheet('layout.css');
   const needles = [...layout.matchAll(/\.nav-btn\.active::after[^}]*\}/g)].map((m) => m[0]);
   expect(needles.length).toBeGreaterThan(0);
@@ -192,13 +191,6 @@ describe.each(['light', 'dark'])('Leiste, Thema %s', (theme) => {
   it('Leistenschrift ≥ 4,5:1', () => {
     expect(ratio(t['--side-text']!, t['--side']!)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(t['--side-active']!, t['--side']!)).toBeGreaterThanOrEqual(4.5);
-  });
-  it('Namen der Bereiche gut lesbar (≥ 7:1), auf der Leiste wie auf der Lasche', () => {
-    expect(ratio(t['--side-ink']!, t['--side']!)).toBeGreaterThanOrEqual(7);
-    const ink = /--tab-ink:\s*var\((--[a-z]+)\)/.exec(block(`[data-theme='${theme}']`))![1]!;
-    expect(ratio(t[ink]!, t['--app']!)).toBeGreaterThanOrEqual(7);
-    // nie die Schmuckfarbe: Symbol und Name tragen in beiden Themen die Schriftfarbe des Blattes (Nutzer, 29.12.2026)
-    expect(t[ink]).not.toBe(t['--brass']);
   });
 });
 

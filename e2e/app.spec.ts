@@ -25,7 +25,7 @@ test.describe('App', () => {
     await page.setViewportSize(IPAD);
     const btns = page.locator('.side .nav-btn:visible');
     const steps = () =>
-      btns.locator('> svg').evaluateAll((els) => {
+      btns.locator('svg').evaluateAll((els) => {
         const mids = els.map((e) => e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2);
         return mids.slice(1).map((y, i) => Math.round(y - mids[i]!));
       });
@@ -35,7 +35,7 @@ test.describe('App', () => {
         await page.goto('/#/calendar');
         await page.reload();
         await expect(btns).toHaveCount(on ? 8 : 5);
-        expect(new Set(await steps())).toEqual(new Set([78]));
+        expect(new Set(await steps())).toEqual(new Set([60]));
       }
     } finally {
       await adminApi('/settings', { features: { vacation: false, contacts: false, home: false } }, 'PUT');

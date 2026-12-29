@@ -160,7 +160,7 @@ export function Shell({ me }: { me: User }) {
 
   return (
     <Ctx.Provider value={ctx}>
-      <div className={`app${prefs.nav === 'compact' ? ' nav-compact' : ''}`}>
+      <div className="app">
         <Sidebar />
         <main className="main">
           <Header notice={wide && <OfflineChip online={online} />} />

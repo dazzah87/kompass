@@ -23,7 +23,7 @@ export function MoreButton({ extra, dot }: { extra: NavItem[]; dot: boolean }) {
         onPointerDown={menu.onPointerDown}
         onClick={(e) => (extra.length ? menu.toggle(e) : go('settings'))}
       >
-        <Icon size={28} />
+        <Icon size={28} strokeWidth={active ? 2.3 : 1.9} />
         <span className="nav-label">Mehr</span>
       </button>
       {menu.anchor && (

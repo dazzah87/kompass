@@ -36,12 +36,6 @@
 .spin {
   animation: spin 1s linear infinite;
 }
-@media (prefers-reduced-motion: reduce) {
-  .spin {
-    animation: none;
-    opacity: 0.55; /* statt Drehen: blasser, solange geladen wird */
-  }
-}
 @keyframes spin {
   to {
     transform: rotate(360deg);

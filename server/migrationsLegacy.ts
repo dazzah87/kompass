@@ -1,4 +1,4 @@
-// Schritte der Dateiversionen 1 bis 24 – abgeschlossen, ändern sich nicht mehr. Neue Schritte: server/migrations.ts.
+// Schritte der Dateiversionen 1 bis 25 – abgeschlossen, ändern sich nicht mehr. Neue Schritte: server/migrations.ts.
 import type { Db } from './schema.ts';
 
 /**
@@ -131,4 +131,7 @@ export const LEGACY_STEPS: Record<number, (db: Db, raw: Old) => void> = {
   23: versionOnly,
   // Eltern-PIN fürs Wand-iPad (parentPin, unten null) und Schalter settings.wall.kidsCreate (normalizeSettings, Standard aus).
   24: versionOnly,
+  // Urlaubstage je Elternteil (Member.vacationDays, optional) und A/B-Wochen im Stundenplan (Timetable.cellsB/abStart, optional):
+  // nichts umzustellen – die höhere Version schützt den Rückweg beim Update.
+  25: versionOnly,
 };

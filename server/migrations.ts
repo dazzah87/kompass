@@ -9,12 +9,9 @@ import { CONTACT_PRESETS, LEGACY_KINDS, MAX_CONTACTS } from '../shared/contacts.
 import { LEGACY_STEPS, versionOnly, type Old } from './migrationsLegacy.ts';
 import { DB_VERSION, uid, type Db } from './schema.ts';
 
-/** Schritt von Version n nach n + 1 (1 … 24 in server/migrationsLegacy.ts) */
+/** Schritt von Version n nach n + 1 (1 … 25 in server/migrationsLegacy.ts) */
 export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   ...LEGACY_STEPS,
-  // Urlaubstage je Elternteil (Member.vacationDays, optional) und A/B-Wochen im Stundenplan (Timetable.cellsB/abStart, optional):
-  // nichts umzustellen – die höhere Version schützt den Rückweg beim Update.
-  25: versionOnly,
   // Wichtige Nummern: Sprechzeiten, Adresse und Symbol ('' = automatisch) – bestehende Einträge bekommen leere Felder.
   26: (db) => {
     for (const c of db.contacts ?? []) {
@@ -215,6 +212,8 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
     const t = db.settings?.todos;
     if (t?.weekGoals) t.kidViews = Object.fromEntries(Object.keys(t.weekGoals).map((id) => [id, { view: 'list' }]));
   },
+  // Neu üben ab (Todo.starSince, shared/settled.ts, optional, fehlt = seit dem Anlegen). Rückweg wie oben.
+  70: versionOnly,
 };
 
 export function migrate(raw: Old): Db {

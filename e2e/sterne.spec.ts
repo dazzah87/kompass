@@ -132,6 +132,93 @@ test.describe('Sterne mit Augenmaß', () => {
     }
   });
 
+  test('Sitzende Routine ist in der Liste eine Zeile: ein Tipp hakt alles ab, noch einer öffnet alles', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    const { name } = await firstKid(page);
+    const made = await page.evaluate(async (n) => {
+      const ms = (await fetch('/api/members').then((r) => r.json())) as { id: string; name: string }[];
+      const id = ms.find((m) => m.name === n)!.id;
+      const send = (path: string, method: string, body?: unknown) =>
+        fetch(`/api${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
+      // eigene Routine ohne Uhrzeit, damit der Test zu jeder Zeit alles sieht
+      const { todos } = await send('/settings', 'GET');
+      await send('/settings', 'PUT', {
+        todos: { kidViews: { [id]: { view: 'list' } }, routines: [...todos.routines, { id: 'sport', name: 'Sportrunde', icon: '🏃' }] },
+      });
+      for (const title of ['Dehnen', 'Seil springen', 'Matte wegräumen'])
+        await send('/todos', 'POST', { title, list: 'chores', memberId: id, repeat: 'daily', noStar: true, routine: 'sport' });
+      return todos.routines;
+    }, name);
+    try {
+      const { col } = await firstKid(page);
+      await col.getByRole('button', { name: 'Mein Tag' }).click();
+      const day = page.getByRole('dialog', { name: /Mein Tag/ });
+      const row = day.getByRole('button', { name: /^Sportrunde: / });
+      await expect(row).toHaveAttribute('aria-pressed', 'false');
+      await expect(row).toContainText('Dehnen, Seil springen, Matte wegräumen');
+      await expect(day.getByRole('button', { name: /^Dehnen/ })).toHaveCount(0);
+      const done = () =>
+        page.evaluate(() =>
+          fetch('/api/todos')
+            .then((r) => r.json())
+            .then((l: { routine?: string; done: boolean }[]) => l.filter((t) => t.routine === 'sport' && t.done).length),
+        );
+      await row.click();
+      await expect(row).toHaveAttribute('aria-pressed', 'true');
+      await expect.poll(done).toBe(3);
+      await page.screenshot({ path: 'test-results/routine-sitzt-ipad.png' });
+      await page.setViewportSize(IPHONE);
+      expect(await row.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+      await page.screenshot({ path: 'test-results/routine-sitzt-iphone.png' });
+      await page.waitForTimeout(600); // Doppel-Tipp-Schutz (500 ms) abwarten
+      await row.click();
+      await expect(row).toHaveAttribute('aria-pressed', 'false');
+      await expect.poll(done).toBe(0);
+    } finally {
+      await putTodos(page, { kidViews: {}, routines: made });
+    }
+  });
+
+  test('„Sitzt schon?“ schlägt Eltern vor, den Stern wegzulassen; Rückgängig lässt alles, wie es war', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    const { name } = await firstKid(page);
+    const { id, memberId } = await page.evaluate(async (n) => {
+      const ms = (await fetch('/api/members').then((r) => r.json())) as { id: string; name: string }[];
+      const kid = ms.find((m) => m.name === n)!.id;
+      const body = JSON.stringify({ title: 'Blumen gießen', list: 'chores', memberId: kid, repeat: 'daily' });
+      const t = await fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }).then((r) => r.json());
+      return { id: t.id as string, memberId: kid };
+    }, name);
+    // Acht Wochen Protokoll gibt es im Test nicht: nur den Vorschlag vorgeben, die Antwort geht an den echten Server
+    const answers: unknown[] = [];
+    await page.route('**/api/todos/settled', (r) =>
+      r.fulfill({ json: answers.length ? [] : [{ todoId: id, memberId, done: 52, due: 56 }] }),
+    );
+    page.on('request', (r) => {
+      if (r.method() === 'PATCH' && r.url().endsWith(`/api/todos/${id}`)) answers.push(r.postDataJSON());
+    });
+    await viewCard(page);
+    const card = page.locator('.card', { has: page.locator('h2', { hasText: /^Sitzt schon\?$/ }) });
+    await expect(card).toContainText('an 52 von 56 Tagen geschafft');
+    await page.screenshot({ path: 'test-results/sitzt-schon-ipad.png' });
+    const without = card.getByRole('button', { name: '„Blumen gießen“ ohne Stern weiterführen' });
+    await without.click();
+    await expect(card).toHaveCount(0);
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(without).toBeVisible();
+    expect(answers).toEqual([]); // nichts gespeichert
+    await page.setViewportSize(IPHONE);
+    expect(await card.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+    // beide Antworten stehen auch schmal nebeneinander
+    const practise = card.getByRole('button', { name: '„Blumen gießen“ weiter üben' });
+    expect((await practise.boundingBox())!.y).toBe((await without.boundingBox())!.y);
+    await card.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: 'test-results/sitzt-schon-iphone.png' });
+    await without.click();
+    await expect.poll(() => answers, { timeout: 10_000 }).toEqual([{ noStar: true }]);
+    await expect(card).toHaveCount(0);
+  });
+
   test('Ab dem 8. Geburtstag schlägt Kompass einmal die Liste vor; „Nicht jetzt“ gilt für immer', async ({ page }) => {
     await page.setViewportSize(IPAD);
     const { name } = await firstKid(page);

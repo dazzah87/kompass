@@ -193,11 +193,13 @@ describe('finishesDay', () => {
     { id: 'b', done: false },
     { id: 'c', done: true },
   ];
-  it('feiert, wenn die letzte offene Aufgabe abgehakt wird', () => expect(finishesDay(list, 'b')).toBe(true));
+  it('feiert, wenn die letzte offene Aufgabe abgehakt wird', () => expect(finishesDay(list, ['b'])).toBe(true));
   it('nicht, wenn noch etwas offen ist oder wieder aufgehakt wird', () => {
-    expect(finishesDay([...list, { id: 'd', done: false }], 'b')).toBe(false);
-    expect(finishesDay(list, 'a')).toBe(false);
-    expect(finishesDay(list, 'x')).toBe(false);
+    expect(finishesDay([...list, { id: 'd', done: false }], ['b'])).toBe(false);
+    expect(finishesDay(list, ['a'])).toBe(false);
+    expect(finishesDay(list, ['x'])).toBe(false);
+    expect(finishesDay(list, [])).toBe(false);
+    expect(finishesDay([...list, { id: 'd', done: false }], ['b', 'd'])).toBe(true); // ganze Routine auf einmal
   });
 });
 

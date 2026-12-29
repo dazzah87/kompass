@@ -78,8 +78,25 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* genug Platz: jede Zeile über die ganze Breite, der Titel steht ganz da */
+.bd-bars.own {
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-xs);
+}
+.own .bd-bar {
+  justify-content: flex-start;
+  gap: var(--space-md);
+  padding-inline: var(--space-lg);
+  border-radius: var(--radius-md);
+}
 .bd-bar .st-faces {
   flex: none;
+}
+/* ohne Person bleibt der Platz frei: alle Titel beginnen an derselben Stelle */
+.own .st-faces {
+  min-width: 24px;
 }
 .bd-plus {
   flex: none;

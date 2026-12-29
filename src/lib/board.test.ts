@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from '../../shared/types';
 import { startsIn } from './start';
-import { boardBudget, boardPlan, boardRoomy, greeting, isPast, nextUp } from './board';
+import { barRows, boardBudget, boardPlan, boardRoomy, greeting, isPast, nextUp, type BoardDay } from './board';
 
 const ev = (title: string, start: string, end: string, memberIds: string[] = [], allDay = false) =>
   ({ id: title, title, start, end, allDay, memberIds }) as CalendarEvent;
@@ -93,7 +93,32 @@ describe('boardRoomy', () => {
     expect(boardRoomy({ today: day(2), tomorrow: day(2) }, 748)).toBe(true);
     expect(boardRoomy({ today: day(3), tomorrow: day(2) }, 748)).toBe(false);
     expect(boardRoomy({ today: day(3, 2), tomorrow: day(1) }, 748)).toBe(false); // „+2 …“ braucht selbst Platz
+    expect(boardRoomy({ today: day(2), tomorrow: day(1) }, 748, 2)).toBe(false); // Ganztägiges in eigenen Zeilen auch
     expect(boardRoomy({ today: day(2), tomorrow: day(1) }, 670)).toBe(false);
+  });
+});
+
+describe('barRows', () => {
+  const day = (rows: number, titles: string[] = [], more = 0) =>
+    ({
+      day: now,
+      rows: Array(rows).fill({}),
+      hidden: Array(more).fill({}),
+      bars: titles.map((title) => ({ title })),
+      past: 0,
+    }) as unknown as BoardDay;
+  it('eigene Zeilen, sobald Schilder abgeschnitten würden und genug frei ist; Heute zuerst', () => {
+    expect(barRows({ today: day(1, ['Urlaub', 'Ferien', 'Besuch']), tomorrow: day(1) }, 6)).toEqual({ today: true, tomorrow: false });
+    expect(barRows({ today: day(2, ['Urlaub an der Ostsee mit Oma']), tomorrow: day(2, ['Ferien', 'Besuch']) }, 6)).toEqual({
+      today: true,
+      tomorrow: false,
+    });
+    expect(barRows({ today: day(1, ['Ferien', 'Besuch']), tomorrow: day(1, ['A', 'B']) }, 6)).toEqual({ today: true, tomorrow: true });
+  });
+  it('ein kurzes Schild oder ein voller Tag: neben der Überschrift', () => {
+    expect(barRows({ today: day(1, ['Ferien']), tomorrow: day(1) }, 6).today).toBe(false);
+    expect(barRows({ today: day(3, ['Ferien', 'Besuch']), tomorrow: day(2) }, 6).today).toBe(false);
+    expect(barRows({ today: day(0, ['A', 'B', 'C']), tomorrow: day(2, [], 1) }, 6).today).toBe(false); // „Heute steht nichts mehr an“ braucht eine Zeile
   });
 });
 

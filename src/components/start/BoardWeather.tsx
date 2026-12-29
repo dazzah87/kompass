@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useApp } from '../../ctx';
 import { usePopoverAnchor } from '../../hooks';
 import { fmt, parseKey } from '../../lib/date';
-import { describe, type Weather } from '../../lib/weather';
+import { describe, isWet, type Weather } from '../../lib/weather';
 import { WeatherPop } from '../header/WeatherPop';
 
 /** So lange bleibt ein angetippter anderer Tag stehen, dann zeigt die Wand wieder heute */
@@ -25,6 +25,8 @@ export function BoardWeather({ w }: { w: Weather }) {
   const now = describe(w.current.code, w.current.isDay);
   const cur = picked && day ? describe(day.code) : now;
   const temp = Math.round(picked && day ? day.max : w.current.temp);
+  // „Bedeckt“ ist jetzt, der Regen kommt noch: ohne „später“ widersprächen sich beide
+  const rain = !picked && !isWet(w.current.code) ? 'später Regen' : 'Regen';
   const name = picked && day ? fmt(parseKey(day.date), 'EEEE') : '';
   return (
     <section className="bd-card bd-weather" aria-label="Wetter">
@@ -41,7 +43,11 @@ export function BoardWeather({ w }: { w: Weather }) {
         {day && (
           <small>
             {name ? `nachts ${Math.round(day.min)}°` : `bis ${Math.round(day.max)}°`}
-            {day.rain >= RAIN_FROM && <i>Regen {day.rain} %</i>}
+            {day.rain >= RAIN_FROM && (
+              <i>
+                {rain} {day.rain} %
+              </i>
+            )}
           </small>
         )}
         <span>{name ? `${name}: ${cur.label}` : cur.label}</span>

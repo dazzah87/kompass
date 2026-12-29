@@ -67,10 +67,27 @@ export function boardPlan(
   };
 }
 
+/** Ab so vielen Zeichen wird ein Schild neben der Überschrift abgeschnitten */
+const CHIP_CHARS = 22;
+type Days = Pick<ReturnType<typeof boardPlan>, 'today' | 'tomorrow'>;
+/** Ganztägiges in eigenen Zeilen statt als Schilder neben der Überschrift: wenn es dort nicht ganz lesbar wäre
+ *  und genug Zeilen frei sind. Heute zuerst, was übrig bleibt, bekommt Morgen. */
+export function barRows(p: Days, budget: number): { today: boolean; tomorrow: boolean } {
+  const used = (d: BoardDay) => Math.max(1, d.rows.length) + (d.hidden.length ? 1 : 0);
+  let free = budget - used(p.today) - used(p.tomorrow);
+  const own = ({ bars }: BoardDay) => {
+    const cut = bars.length > 1 || bars.some((e) => e.title.length > CHIP_CHARS);
+    if (!cut || bars.length > free) return false;
+    free -= bars.length;
+    return true;
+  };
+  return { today: own(p.today), tomorrow: own(p.tomorrow) };
+}
+
 /** Wenig los: Termine größer setzen statt Fläche frei zu lassen – nur, wenn alles dasteht („+2 …“ kostet selbst Platz)
  *  und das Fenster nicht niedrig ist (iPad in Safari mit Leisten), sonst wird unten etwas abgeschnitten */
-export const boardRoomy = (p: Pick<ReturnType<typeof boardPlan>, 'today' | 'tomorrow'>, height: number) =>
-  height >= 724 && !p.today.hidden.length && !p.tomorrow.hidden.length && p.today.rows.length + p.tomorrow.rows.length <= 4;
+export const boardRoomy = (p: Days, height: number, barLines = 0) =>
+  height >= 724 && !p.today.hidden.length && !p.tomorrow.hidden.length && p.today.rows.length + p.tomorrow.rows.length + barLines <= 4;
 
 /** Hinweis an einem Termin: „läuft“ oder „in 40 Min“. soon: beginnt in der nächsten Stunde (Rot), sonst Petrol */
 export interface Mark {

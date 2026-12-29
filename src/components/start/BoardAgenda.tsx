@@ -1,12 +1,13 @@
 // Rechts: Heute und Morgen untereinander, begrenzt auf das, was ohne Scrollen passt; darunter „Danach“ als eine Zeile.
 // Vergangenes steht nicht mehr einzeln da; der laufende oder nächste Termin steht groß da („in 40 Min“ bzw. „läuft“),
-// ist heute nichts mehr, der erste von morgen. Ganztägiges und Reisen: Schilder neben der Überschrift.
+// ist heute nichts mehr, der erste von morgen. Ganztägiges und Reisen: Schilder neben der Überschrift,
+// bei genug Platz eigene Zeilen darunter (barRows).
 // Antippen öffnet den Termin, Überschrift und „+2 …“ den Kalender.
 import { RefreshCw } from 'lucide-react';
 import type { CalendarEvent, Member } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useWindowHeight } from '../../hooks';
-import { boardBudget, boardPlan, boardRoomy, nextUp, type BoardDay, type Mark } from '../../lib/board';
+import { barRows, boardBudget, boardPlan, boardRoomy, nextUp, type BoardDay, type Mark } from '../../lib/board';
 import { eventVars, eventPeople, fmt } from '../../lib/date';
 import { staleText, type DayRow, type TileQuery } from '../../lib/start';
 import { Face, cssVars } from '../ui';
@@ -45,18 +46,19 @@ function Row({ r, mark, big }: { r: DayRow; mark?: Mark; big?: boolean }) {
   );
 }
 
-/** Ganztägiges als kleine Schilder neben der Überschrift; öffnet den Termin */
-function Bars({ list }: { list: CalendarEvent[] }) {
+/** Ganztägiges als kleine Schilder neben der Überschrift, own: alle in eigenen Zeilen; öffnet den Termin */
+function Bars({ list, own }: { list: CalendarEvent[]; own: boolean }) {
   const { members, openEvent, go } = useApp();
+  const max = own ? list.length : 2;
   return (
-    <span className="bd-bars">
-      {list.slice(0, 2).map((e) => (
+    <span className={own ? 'bd-bars own' : 'bd-bars'}>
+      {list.slice(0, max).map((e) => (
         <button key={e.id} type="button" className="bd-bar press" style={cssVars(eventVars(members, e))} onClick={() => openEvent(e)}>
           <Faces people={eventPeople(members, e)} size={24} />
           <span>{e.title}</span>
         </button>
       ))}
-      {list.length > 2 && (
+      {list.length > max && (
         <button type="button" className="bd-plus press" onClick={() => go('calendar')} aria-label={`${list.length - 2} weitere ganztägig`}>
           +{list.length - 2}
         </button>
@@ -65,8 +67,8 @@ function Bars({ list }: { list: CalendarEvent[] }) {
   );
 }
 
-type DayProps = { d: BoardDay; name: 'Heute' | 'Morgen'; up?: Mark | null; then?: Mark | null };
-function Day({ d, name, up, then }: DayProps) {
+type DayProps = { d: BoardDay; name: 'Heute' | 'Morgen'; up?: Mark | null; then?: Mark | null; own: boolean };
+function Day({ d, name, up, then, own }: DayProps) {
   const { go } = useApp();
   const past = d.past > 0 ? `${d.past} vorbei` : '';
   return (
@@ -75,10 +77,11 @@ function Day({ d, name, up, then }: DayProps) {
         <button type="button" className="bd-dayhead" onClick={() => go('calendar')}>
           <h2>{name}</h2>
           {/* das Datum von heute steht groß in der Kopfzeile – hier nur beim Morgen */}
-          <span>{name === 'Heute' ? past : fmt(d.day, d.bars.length ? 'EEE' : 'EEE, d. MMM')}</span>
+          <span>{name === 'Heute' ? past : fmt(d.day, d.bars.length && !own ? 'EEE' : 'EEE, d. MMM')}</span>
         </button>
-        {d.bars.length > 0 && <Bars list={d.bars} />}
+        {d.bars.length > 0 && !own && <Bars list={d.bars} own={false} />}
       </div>
+      {own && <Bars list={d.bars} own />}
       {d.rows.map((r) => (
         <Row key={r.e.id} r={r} big={up?.id === r.e.id} mark={[up, then].find((m) => m?.id === r.e.id) ?? undefined} />
       ))}
@@ -97,8 +100,11 @@ export function BoardAgenda({ events, now, q, onRetry }: AgendaProps) {
   const { members, openEvent } = useApp();
   const stale = staleText(q);
   const height = useWindowHeight();
-  const p = boardPlan(events, now, boardBudget(height));
-  const roomy = boardRoomy(p, height);
+  const budget = boardBudget(height);
+  const p = boardPlan(events, now, budget);
+  const own = barRows(p, budget);
+  const lines = (own.today ? p.today.bars.length : 0) + (own.tomorrow ? p.tomorrow.bars.length : 0);
+  const roomy = boardRoomy(p, height, lines);
   const { up, then } = nextUp(p.today.rows, now);
   const first = up ? null : p.tomorrow.rows[0];
   return (
@@ -116,9 +122,9 @@ export function BoardAgenda({ events, now, q, onRetry }: AgendaProps) {
       )}
       {q.data !== undefined && (
         <>
-          <Day d={p.today} name="Heute" up={up} then={then} />
+          <Day d={p.today} name="Heute" up={up} then={then} own={own.today} />
           {/* heute nichts mehr: der erste Termin von morgen steht groß da */}
-          <Day d={p.tomorrow} name="Morgen" up={first && { id: first.e.id, text: 'morgen', soon: false }} />
+          <Day d={p.tomorrow} name="Morgen" own={own.tomorrow} up={first && { id: first.e.id, text: 'morgen', soon: false }} />
           {p.later && (
             <div className="bd-day">
               <button type="button" className="bd-later press" onClick={() => openEvent(p.later!.first.e)}>

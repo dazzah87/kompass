@@ -7,6 +7,11 @@ Grundsätze der Optik in `DESIGN.md`.
 
 ## Vorgehen
 
+**Kompass ist auf Dauer nur für diese Familie gebaut, Maßstab ist der eine Blick** (29.12.2026)
+Andere Haushalte dürfen den Code nutzen, bestimmen aber nicht, was gebaut wird. Gelungen ist Kompass, wenn am Wand-iPad ein Blick genügt.
+*Warum:* vom Nutzer so gewählt, beim Einrichten von `PRODUCT.md`.
+*Folge:* Im Zweifel gewinnt die schnelle Übersicht vor einer zusätzlichen Funktion. `PRODUCT.md` fasst das für `/impeccable` zusammen; `docs/PRODUKT.md` und `DESIGN.md` gehen vor.
+
 **Grundsätze für V0.1 schon jetzt umsetzen** (19.12.2026)
 Die Liste aus der Bestandsaufnahme vom 19.12. (ein Name je Bereich, Formatierung überall, strenge Eingabeprüfung, zentrale Fehleranzeige, gemeinsamer Rahmen für Hintergrundaufgaben und Geheimnisse, Kern und Zusätze getrennt, Abdeckung je Datei, Safari-16-Prüfung gegen Browser-Daten, keine Zahlen von Hand in der Doku, ein Betriebsweg) wird schon in diesem Repository umgesetzt, in kleinen PRs.
 *Warum:* Der Neubau als V0.1 soll auf erprobten Grundsätzen aufsetzen, nicht auf Plänen.

@@ -19,6 +19,7 @@ const DOCS = [
   'CONTRIBUTING.md',
   'SECURITY.md',
   'DESIGN.md',
+  'PRODUCT.md',
   ...['docs', 'docs/produkt'].flatMap((d) =>
     readdirSync(join(ROOT, d))
       .filter((f) => f.endsWith('.md'))

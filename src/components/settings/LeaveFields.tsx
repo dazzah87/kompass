@@ -22,7 +22,7 @@ export function LeaveFields({ m }: { m: Member }) {
     <>
       <SetRow
         title="Urlaubstage im Jahr"
-        hint="Leer = nicht zählen"
+        hint="Leer lassen, wenn Kompass nicht mitzählen soll"
         info="Gilt jedes Jahr neu. Wie viele Tage noch frei sind, steht in „Vorfreude“ unter „Planen“."
       >
         <DaysInput value={m.leave?.days ?? 0} label={`Urlaubstage im Jahr für ${m.name}`} onChange={(days) => upd.mutate({ days })} />

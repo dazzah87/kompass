@@ -36,7 +36,7 @@ export function SyncAccountRow({ a }: { a: SyncAccount }) {
         <div className="grow">
           <b className="ellipsis">{a.email}</b>
           <span className="hint">
-            {PROVIDER_NAME[a.provider]} · lesen & schreiben{a.lastSync && ` · ${fmt(new Date(a.lastSync), 'HH:mm')}`}
+            {PROVIDER_NAME[a.provider]} · lesen & schreiben{a.lastSync && ` · Stand ${fmt(new Date(a.lastSync), 'HH:mm')}`}
           </span>
           {error && (
             <span className="hint err-text">
@@ -44,10 +44,15 @@ export function SyncAccountRow({ a }: { a: SyncAccount }) {
             </span>
           )}
         </div>
-        <button className="btn ghost icon sm-icon" aria-label="Kalender auswählen" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button
+          className="btn ghost icon sm-icon"
+          aria-label={`Kalender von ${a.email} auswählen`}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
           {open ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
         </button>
-        <button className="btn ghost icon sm-icon" aria-label="Konto trennen" onClick={remove}>
+        <button className="btn ghost icon sm-icon" aria-label={`${a.email} trennen`} onClick={remove}>
           <Trash2 size={16} />
         </button>
       </div>

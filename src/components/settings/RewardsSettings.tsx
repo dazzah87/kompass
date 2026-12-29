@@ -71,7 +71,7 @@ export function RewardsSettings() {
       {!rewards.length && <p className="hint">Noch keine Belohnungen. Tippt auf einen Vorschlag oder legt eine eigene an.</p>}
       <div className="presets">
         <button type="button" className="btn sm" onClick={() => add.mutate([{ title: 'Neue Belohnung', icon: '🎁', cost: 20 }])}>
-          <Plus size={16} /> Eigene
+          <Plus size={16} /> Eigene Belohnung
         </button>
         {presets.map((p) => (
           <button

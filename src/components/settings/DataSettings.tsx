@@ -16,7 +16,7 @@ export function DataSettings() {
           <>
             <p>
               Alle Daten liegen auf eurem Server in <code>data/db.json</code>, die Sicherungen in <code>data/backups/</code>. Eine
-              zusätzliche entsteht vor jedem Update, das die Datenablage umstellt.
+              zusätzliche entsteht vor jedem Update, das den Aufbau der Daten ändert.
             </p>
             <p>
               Für eine vollständige Sicherung samt Logins den Ordner <code>data/</code> kopieren.

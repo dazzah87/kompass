@@ -55,8 +55,9 @@ export function PeopleChoice({ e }: { e: CalendarEvent }) {
 /** Serie: „Nur dieser Termin“ oder „Ganze Serie“ (gilt dann für alle Termine der Serie, auch die einzeln geänderten) */
 export function SeriesScope({ value, onChange }: { value: PeopleScope; onChange: (v: PeopleScope) => void }) {
   return (
-    <div className="series-scope" aria-label="Gilt für">
+    <div className="series-scope">
       <Seg
+        label="Gilt für"
         value={value}
         onChange={onChange}
         options={[

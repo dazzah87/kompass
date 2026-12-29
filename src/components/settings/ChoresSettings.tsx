@@ -18,16 +18,16 @@ export function ChoresSettings() {
           s.todos.familyColumn
             ? 'Für Aufgaben ohne bestimmte Person'
             : familyOpen
-              ? `Aus – ${familyOpen} offene Aufgabe${familyOpen === 1 ? '' : 'n'} ohne Person ausgeblendet (bleiben gespeichert)`
+              ? `Aus, ${familyOpen === 1 ? 'eine offene Aufgabe' : `${familyOpen} offene Aufgaben`} ohne Person ausgeblendet`
               : 'Aus'
         }
       >
-        <Switch on={s.todos.familyColumn} onChange={(v) => save.mutate({ todos: { familyColumn: v } })} label="Spalte Alle" />
+        <Switch on={s.todos.familyColumn} onChange={(v) => save.mutate({ todos: { familyColumn: v } })} label="Spalte „Alle“" />
       </SetRow>
       <SetRow title="Vorlagen" hint="Übliche Aufgaben mit einem Tipp hinzufügen">
         <Switch on={s.todos.templates} onChange={(v) => save.mutate({ todos: { templates: v } })} label="Vorlagen" />
       </SetRow>
-      <SetRow title="Erledigtes aufräumen" hint="Einmalige Aufgaben. Wiederkehrende öffnen sich von selbst neu">
+      <SetRow title="Erledigtes aufräumen" hint="Nur einmalige Aufgaben, wiederkehrende bleiben">
         <ChoiceSelect
           value={s.todos.keepDoneDays}
           choices={keepChoices(s.todos.keepDoneDays)}

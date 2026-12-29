@@ -48,6 +48,7 @@ export function KidViewSettings() {
             <SetRow title={m.name} hint={g ? goalHint(c?.week ?? 0, c?.lastWeek ?? 0, g) : 'Sammelt einzelne Sterne'}>
               <div role="group" aria-label={`Ansicht für ${m.name}`}>
                 <Seg
+                  label={`Ansicht für ${m.name}`}
                   value={view}
                   options={KID_VIEWS.map((v) => [v.id, v.label])}
                   onChange={(v) => setView(m.id, { view: v, asked: true })}
@@ -77,7 +78,7 @@ export function KidViewSettings() {
                   hint={
                     g.allowance
                       ? `${euro(g.allowance)}, wenn das Ziel erreicht ist. Auszahlen macht ihr selbst`
-                      : 'Freiwillig, leer heißt ohne'
+                      : 'Leer lassen, wenn es keins gibt'
                   }
                 >
                   <AllowanceInput

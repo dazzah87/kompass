@@ -19,7 +19,7 @@ test.describe('Farbe für „Alle“', () => {
       await page.locator('.tab', { hasText: 'Familie' }).click();
       const card = page.locator('.card', { has: page.getByRole('heading', { name: 'Farbe für „Alle“' }) });
       await expect(card.getByRole('radio', { name: 'Grau' })).toHaveAttribute('aria-checked', 'true');
-      await expect(card.getByRole('radiogroup', { name: 'Farbe' })).toHaveCount(0);
+      await expect(card.getByRole('radiogroup', { name: 'Farbe', exact: true })).toHaveCount(0);
       const root = () => page.evaluate(() => document.documentElement.style.getPropertyValue('--family'));
       expect(await root()).toBe('');
 

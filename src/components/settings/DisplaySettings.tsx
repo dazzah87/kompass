@@ -38,9 +38,9 @@ export function DisplaySettings() {
           ))}
         </div>
         <Reveal open={canManage && settings.theme === 'auto'}>
-          <SetRow title="Auto: dunkel">
+          <SetRow title="Dunkles Design">
             <HourRange
-              label="Dunkel"
+              label="Dunkles Design"
               from={settings.autoDark.from}
               to={settings.autoDark.to}
               onFrom={(v) => save.mutate({ autoDark: { from: v } })}
@@ -52,6 +52,7 @@ export function DisplaySettings() {
       <Card title="Startseite">
         <SetRow title="Darstellung" hint="Kompakt zeigt je Bereich nur eine Zeile">
           <Seg
+            label="Darstellung"
             value={prefs.start}
             onChange={(start) => setPrefs({ start })}
             options={[
@@ -65,6 +66,7 @@ export function DisplaySettings() {
         {canManage && (
           <SetRow title="Startansicht" family>
             <Seg
+              label="Startansicht"
               value={settings.calendar.defaultView}
               onChange={(v) => save.mutate({ calendar: { defaultView: v } })}
               options={CAL_VIEWS.map((v) => [v, VIEW_LABEL[v]])}
@@ -73,6 +75,7 @@ export function DisplaySettings() {
         )}
         <SetRow title="Woche beginnt" hint={prefs.weekFrom === 'today' ? 'Heute steht ganz links' : 'Von Montag bis Sonntag'}>
           <Seg
+            label="Woche beginnt"
             value={prefs.weekFrom}
             onChange={(weekFrom) => setPrefs({ weekFrom })}
             options={[
@@ -83,6 +86,7 @@ export function DisplaySettings() {
         </SetRow>
         <SetRow title="Größe im Kalender" hint="So hoch ist eine Stunde in Tag und Woche">
           <Seg
+            label="Größe im Kalender"
             value={prefs.density}
             onChange={(density) => setPrefs({ density })}
             options={[

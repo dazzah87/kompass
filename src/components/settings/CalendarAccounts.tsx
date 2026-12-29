@@ -77,13 +77,13 @@ export function CalendarAccounts({
         <CalendarRow key={c.id} c={c} below={<CalendarWho c={c} />} />
       ))}
       {!person && connect}
-      {full && <p className="hint">Mehr als {MAX_CALENDARS_PER_MEMBER} Kalender gehen nicht.</p>}
+      {full && <p className="hint">Höchstens {MAX_CALENDARS_PER_MEMBER} Kalender. Für einen neuen erst einen anderen entfernen.</p>}
       {mode === 'choose' && (
         <div className="note form-box set-form">
           <p className="hint">
             {missing
-              ? 'Termine erscheinen hier in deiner Farbe. Bei iCloud und CalDAV landen neue Termine aus Kompass auch direkt in deinem Kalender – auch am Handy.'
-              : 'Termine erscheinen hier und neue Termine aus Kompass landen direkt im Kalender – auch am Handy.'}
+              ? 'Bei iCloud und CalDAV landen neue Termine aus Kompass auch direkt im Kalender am Handy.'
+              : 'Neue Termine aus Kompass landen auch direkt im Kalender am Handy.'}
           </p>
           <div className="connect-grid">
             <ConnectButton
@@ -109,13 +109,12 @@ export function CalendarAccounts({
               <span className="prov ics">
                 <CalendarDays size={16} aria-hidden />
               </span>{' '}
-              Anderer (CalDAV)
+              CalDAV-Konto
             </button>
           </div>
           {missing && (
             <p className="hint">
-              „nur lesen“: Termine aus {readOnlyNames} erscheinen in Kompass, neue Termine aus Kompass landen aber nicht dort. Damit sie
-              auch dort landen,{' '}
+              „nur lesen“: Kompass zeigt Termine aus {readOnlyNames}, trägt dort aber keine neuen ein. Damit das geht,{' '}
               {isAdmin ? (
                 <>
                   einmalig den Zugang einrichten:{' '}
@@ -131,7 +130,7 @@ export function CalendarAccounts({
           )}
           <div className="row">
             <button className="btn ghost sm" onClick={() => readOnly('ics')}>
-              <Link2 size={16} /> Anderer Kalender-Link
+              <Link2 size={16} /> Kalender-Link einfügen
             </button>
             {/* In der Ersteinrichtung schließt „Fertig“ unten – ein zweiter Ausgang im Kasten verwirrt nur */}
             {!startOpen && (

@@ -18,9 +18,9 @@ export interface Problem {
 }
 
 const PLAIN: Partial<Record<ErrorKind, string>> = {
-  notFound: 'Adresse nicht gefunden – Link prüfen oder neu einfügen',
-  denied: 'Zugriff verweigert – Link evtl. abgelaufen',
-  network: 'Server nicht erreichbar – später erneut versucht',
+  notFound: 'Adresse nicht gefunden, Link prüfen oder neu einfügen',
+  denied: 'Zugriff verweigert, der Link ist vielleicht abgelaufen',
+  network: 'Server nicht erreichbar, Kompass versucht es von selbst weiter',
 };
 /** Meldung in Alltagssprache: nach dem gespeicherten Grund (server/errorKind.ts), sonst der Text selbst */
 export const plain = (msg: string, kind: ErrorKind | null | undefined) => (kind && PLAIN[kind]) || msg;
@@ -66,7 +66,7 @@ export function backupProblems(s: BackupStatus | undefined, now = Date.now()): P
       id: 'restored',
       action: 'data',
       title: 'Daten aus einer Sicherung geladen',
-      detail: `db.json war beim Start defekt. Kompass nutzt die Sicherung ${s.restoredFrom} – Änderungen danach fehlen evtl.`,
+      detail: `db.json war beim Start defekt. Kompass nutzt die Sicherung ${s.restoredFrom} – Änderungen danach fehlen vielleicht.`,
     });
   if (s?.localError)
     out.push({

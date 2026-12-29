@@ -15,7 +15,7 @@ export function CalendarSettings() {
       <Card title="Darstellung" hint="Gilt für alle Geräte. Startansicht und Größe stehen unter „Anzeige“.">
         <SetRow title="Immer sichtbare Uhrzeiten" hint="Für frühere oder spätere Termine wächst die Woche von selbst">
           <HourRange
-            label="Sichtbar"
+            label="Immer sichtbare Uhrzeiten"
             from={s.calendar.dayStart}
             to={s.calendar.dayEnd}
             min={[0, 13]}
@@ -25,7 +25,11 @@ export function CalendarSettings() {
           />
         </SetRow>
         <SetRow title="Kalenderwochen anzeigen">
-          <Switch on={s.calendar.showWeekNumbers} onChange={(v) => save.mutate({ calendar: { showWeekNumbers: v } })} label="KW" />
+          <Switch
+            on={s.calendar.showWeekNumbers}
+            onChange={(v) => save.mutate({ calendar: { showWeekNumbers: v } })}
+            label="Kalenderwochen anzeigen"
+          />
         </SetRow>
         <SetRow
           title="Karte im Termin"
@@ -35,7 +39,11 @@ export function CalendarSettings() {
           <Switch on={s.calendar.map} onChange={(v) => save.mutate({ calendar: { map: v } })} label="Karte im Termin" />
         </SetRow>
         <SetRow title="Vergangene Termine abblenden">
-          <Switch on={s.calendar.dimPast} onChange={(v) => save.mutate({ calendar: { dimPast: v } })} label="Abblenden" />
+          <Switch
+            on={s.calendar.dimPast}
+            onChange={(v) => save.mutate({ calendar: { dimPast: v } })}
+            label="Vergangene Termine abblenden"
+          />
         </SetRow>
       </Card>
       <HolidaySettings />

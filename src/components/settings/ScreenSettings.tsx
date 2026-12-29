@@ -43,12 +43,12 @@ export function ScreenSettings() {
   const q = s.display.quiet;
   const ev = s.display.evening ?? DEFAULT_SETTINGS.display.evening; // gemerkter Stand von vor dem Update
   const awakeHint = !prefs.awake
-    ? 'Aus – das Gerät sperrt sich wie gewohnt'
+    ? 'Aus, das Gerät sperrt sich wie gewohnt'
     : !wakeSupported()
-      ? 'Braucht https:// – sonst am iPad: Anzeige & Helligkeit → Automatische Sperre → Nie'
+      ? 'Geht nur über https://. Sonst am iPad „Automatische Sperre“ auf „Nie“ stellen'
       : awake
-        ? 'An – der Bildschirm bleibt hell'
-        : 'Wird beim nächsten Tippen aktiv';
+        ? 'An, der Bildschirm bleibt hell'
+        : 'Startet, sobald du den Bildschirm antippst';
   return (
     <>
       <Card
@@ -67,6 +67,7 @@ export function ScreenSettings() {
       >
         <SetRow title="Abend- und Ruhemodus" hint={QUIET_HINT[prefs.quiet]}>
           <Seg
+            label="Abend- und Ruhemodus"
             value={prefs.quiet}
             onChange={(quiet) => setPrefs({ quiet })}
             options={[
@@ -99,7 +100,7 @@ export function ScreenSettings() {
         {canManage && (
           <SetRow title="Ruhezeit" family hint="Dann läuft der Ruhemodus">
             <HourRange
-              label="Ruhemodus"
+              label="Ruhezeit"
               from={q.from}
               to={q.to}
               onFrom={(v) => save.mutate({ display: { quiet: { from: v } } })}
@@ -124,18 +125,19 @@ export function ScreenSettings() {
           </SetRow>
         )}
         {canManage && (
-          <SetRow title="Zurück zur Startansicht" family hint="Wenn niemand das Gerät berührt">
+          <SetRow title="Von selbst zurückspringen" family hint="Wenn niemand das Gerät berührt">
             <ChoiceSelect
               value={s.display.idleMinutes}
               choices={idleChoices(s.display.idleMinutes)}
-              label="Zurück zur Startansicht"
+              label="Von selbst zurückspringen"
               onChange={(v) => save.mutate({ display: { idleMinutes: v } })}
             />
           </SetRow>
         )}
         <Reveal open={canManage && s.display.idleMinutes > 0 && s.features.calendar}>
-          <SetRow title="Zurück zu" family>
+          <SetRow title="Dann erscheint" family>
             <Seg
+              label="Dann erscheint"
               value={s.display.idleTarget}
               onChange={(idleTarget) => save.mutate({ display: { idleTarget } })}
               options={[

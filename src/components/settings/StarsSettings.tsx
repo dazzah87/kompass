@@ -23,7 +23,7 @@ export function StarsSettings() {
       api.resetStars(id).finally(() => qc.invalidateQueries({ queryKey: ['stars'] })),
     );
   return (
-    <Card title="Sterne" hint="Neu anfangen: löscht Sterne, Woche, Stufe und Eingelöstes.">
+    <Card title="Sterne" hint="Auf 0 setzen löscht auch Wochenziel-Stand, Stufe und eingelöste Belohnungen.">
       {withStars.map((m) => {
         const pending = undo.hidden(key(m.id));
         const total = pending ? 0 : (stars?.[m.id]?.total ?? 0);

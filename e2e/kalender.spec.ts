@@ -394,7 +394,7 @@ test.describe('Kalender', () => {
     const toggle = async () => {
       await page.goto('/#/settings');
       await page.locator('.tab', { hasText: 'Kalender' }).click();
-      await page.getByRole('switch', { name: 'KW' }).click();
+      await page.getByRole('switch', { name: 'Kalenderwochen anzeigen' }).click();
       await page.goto('/#/calendar');
     };
     await toggle();

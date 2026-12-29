@@ -36,7 +36,7 @@ export function KidsSettings() {
               hint="„Noch 5-mal schlafen“ bis Urlaub, Geburtstag oder Ferien"
               info="Beginnt drei Wochen vorher und wird mit vorgelesen."
             >
-              <Switch on={t.countdown} onChange={(v) => save.mutate({ todos: { countdown: v } })} label="Countdown" />
+              <Switch on={t.countdown} onChange={(v) => save.mutate({ todos: { countdown: v } })} label="Countdown für Vorfreude" />
             </SetRow>
             <SetRow title="Belohnungen" hint="Sterne gegen Belohnungen eintauschen, die ihr festlegt">
               <Switch on={t.rewards} onChange={(v) => save.mutate({ todos: { rewards: v } })} label="Belohnungen" />

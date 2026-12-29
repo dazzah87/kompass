@@ -1,6 +1,7 @@
 // „Wie früher“: beim Tippen des Titels in „Neuer Termin“ passende frühere Termine als Knöpfe; Antippen übernimmt
 // Titel, Personen, Dauer und Ort (Datum und Beginn bleiben).
 import { test, expect, auth, IPAD, adminApi, freshData } from './helpers.ts';
+import { now } from './clock.ts';
 
 freshData();
 
@@ -8,7 +9,7 @@ test.describe('Vorschläge aus bisherigen Terminen', () => {
   test.use({ storageState: auth('admin') });
 
   test('iPad: „Schwi“ tippen, Vorschlag antippen, Formular ist ausgefüllt', { tag: '@safari' }, async ({ page }) => {
-    const s = new Date();
+    const s = now();
     s.setDate(s.getDate() - 3);
     s.setHours(15, 0, 0, 0);
     const old = (await adminApi('/events', {

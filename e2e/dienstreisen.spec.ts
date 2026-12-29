@@ -1,12 +1,13 @@
 // Dienstreisen („Tagung“, „DGP“, „Dienstreise“, „Arbeitsessen“): Koffer im Kalender, „… auch weg“ am Arbeitsessen,
 // in der Urlaubsplanung zählen Reisetage nicht als betreut, „Beide unterwegs“ und die Liste „Unterwegs“.
 import { test, expect, auth, adminApi, IPAD, freshData, chooseView } from './helpers.ts';
+import { now } from './clock.ts';
 
 freshData();
 
 const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const plus = (days: number) => {
-  const d = new Date();
+  const d = now();
   d.setHours(12, 0, 0, 0);
   d.setDate(d.getDate() + days);
   return d;
@@ -63,7 +64,7 @@ test.describe('Dienstreisen', () => {
   });
 
   test('Monat: eintägige ganztägige Dienstreise zeigt den Koffer auch als Eintrag (nicht nur als Balken)', async ({ page }) => {
-    const d = plus(new Date().getDate() > 1 ? -1 : 1); // im laufenden Monat, nicht heute (dort ist die Kachel voll)
+    const d = plus(now().getDate() > 1 ? -1 : 1); // im laufenden Monat, nicht heute (dort ist die Kachel voll)
     await adminApi('/events', { title: 'Dienstreise Köln', start: key(d), end: at(d, 1), allDay: true, memberIds: ['m-2'] });
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

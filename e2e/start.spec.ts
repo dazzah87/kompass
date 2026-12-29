@@ -1,6 +1,7 @@
 // Startseite: am iPad mit Kalender die „Tafel“ (Startkarte mit den Bereichen darunter, Heute und Morgen), sonst alle
 // eingeschalteten Bereiche als Kacheln; gleichzeitige Termine stehen dort unter einer Uhrzeit.
 import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, midweek, noon, WEATHER } from './helpers.ts';
+import { now } from './clock.ts';
 
 /** Wand-iPad: 1024 × 768 im Querformat, oben 20 px Statusleiste */
 const WALL = { width: 1024, height: 748 };
@@ -66,7 +67,7 @@ test('Schultag steht in „Heute“, Tipp öffnet den Stundenplan; ohne Kalender
 });
 
 test('gleichzeitige Termine unter einer Uhrzeit, auch am iPhone', async ({ page }) => {
-  const s = new Date();
+  const s = now();
   s.setHours(12, 30, 0, 0); // nach „Termin 12“ (läuft um 12:00), vor den übrigen Testterminen
   const e = new Date(+s + 60 * 60_000);
   for (const [title, who] of [
@@ -109,7 +110,7 @@ test('Kacheln überlappen nie; „Kompakt“ unter Anzeige zeigt auch am iPad je
 });
 
 test('iPad: nächster Termin hervorgehoben, Vergangenes nur als Zahl, Morgen darunter', { tag: '@safari' }, async ({ page }) => {
-  await page.clock.setFixedTime(new Date(new Date().setHours(13, 40, 0, 0))); // „Termin 13“ ist vorbei, „Termin 14“ kommt in 20 Min
+  await page.clock.setFixedTime(new Date(now().setHours(13, 40, 0, 0))); // „Termin 13“ ist vorbei, „Termin 14“ kommt in 20 Min
   await page.setViewportSize(IPAD);
   await page.goto('/#/start');
   const [today, tomorrow] = [page.locator('.bd-day').nth(0), page.locator('.bd-day').nth(1)];
@@ -154,7 +155,7 @@ test('iPad: nächster Termin hervorgehoben, Vergangenes nur als Zahl, Morgen dar
 });
 
 test('iPad: höheres Fenster zeigt mehr Termine, in keiner Größe ist etwas abgeschnitten', async ({ page }) => {
-  await page.clock.setFixedTime(new Date(new Date().setHours(7, 10, 0, 0))); // voller Tag (Termin 7 bis 18, setup.ts)
+  await page.clock.setFixedTime(new Date(now().setHours(7, 10, 0, 0))); // voller Tag (Termin 7 bis 18, setup.ts)
   await page.setViewportSize(IPAD);
   await page.goto('/#/start');
   const rows = page.locator('.bd-ev');
@@ -176,7 +177,7 @@ test('iPad: höheres Fenster zeigt mehr Termine, in keiner Größe ist etwas abg
 });
 
 test('iPhone: langer Titel steht über zwei Zeilen statt nach dem ersten Wort abgeschnitten', async ({ page }) => {
-  await page.clock.setFixedTime(new Date(new Date().setHours(13, 40, 0, 0)));
+  await page.clock.setFixedTime(new Date(now().setHours(13, 40, 0, 0)));
   await page.setViewportSize(IPHONE);
   await page.goto('/#/start');
   const title = page.locator('.st-ev b', { hasText: 'Termin 14' });
@@ -241,7 +242,7 @@ test('Rechner antwortet mit Fehler ⇒ Startseite zeigt „Nicht aktuell · Stan
   await expect(page.locator('.st-stale')).toHaveCount(0);
   // ab jetzt scheitert das Neuladen der Termine am Server; eine Änderung vom Handy stößt es an (Live-Abgleich)
   await page.route('**/api/events?**', (r) => r.fulfill({ status: 500, json: { error: 'kaputt' } }));
-  const s = new Date();
+  const s = now();
   s.setHours(15, 10, 0, 0);
   await adminApi('/events', {
     title: 'Neu',

@@ -1,10 +1,11 @@
 // Safari vor iPadOS 17 (z. B. altes iPad mit iPadOS 16): kein natives popover. Menüs müssen trotzdem aufgehen.
 import { test, expect, auth, IPAD, freshData } from './helpers.ts';
+import { now } from './clock.ts';
 
 freshData();
 
 const fake = () => {
-  const days = [0, 1, 2, 3, 4, 5].map((i) => new Date(Date.now() + i * 864e5).toISOString().slice(0, 10));
+  const days = [0, 1, 2, 3, 4, 5].map((i) => new Date(+now() + i * 864e5).toISOString().slice(0, 10));
   return {
     current: { temperature_2m: 7.2, apparent_temperature: 4, weather_code: 3, is_day: 1, wind_speed_10m: 12 },
     daily: {

@@ -16,12 +16,12 @@ export function WeekGoalSettings() {
   const today = dayKey(new Date());
   const kids = members.filter((m) => isKidAmong(m, members, today));
   if (!kids.length) return null;
-  const set = (id: string, g: WeekGoal | null) => {
-    const next = { ...goals };
-    if (g) next[id] = g;
-    else delete next[id];
-    save.mutate({ todos: { weekGoals: next } });
-  };
+  // Vom zuletzt gespeicherten Stand aus: Ziele zweier Kinder schnell nacheinander ändern darf keins verlieren
+  const set = (id: string, change: Partial<WeekGoal> | null) =>
+    save.mutate((now) => {
+      const { [id]: old, ...others } = now.todos.weekGoals;
+      return { todos: { weekGoals: change ? { ...others, [id]: { goal: DEFAULT_GOAL, allowance: null, ...old, ...change } } : others } };
+    });
   // Vorschlag beim Einschalten: so viel wie letzte Woche geschafft (wenn es mehr als eine Handvoll war)
   const suggest = (id: string) => {
     const last = stars?.[id]?.lastWeek ?? 0;
@@ -52,7 +52,7 @@ export function WeekGoalSettings() {
                     min={1}
                     max={MAX_GOAL}
                     label={`Aufgaben je Woche für ${m.name}`}
-                    onChange={(v) => set(m.id, { ...g, goal: v })}
+                    onChange={(v) => set(m.id, { goal: v })}
                   />
                 </SetRow>
                 <SetRow
@@ -63,11 +63,7 @@ export function WeekGoalSettings() {
                       : 'Freiwillig – leer lassen für ohne'
                   }
                 >
-                  <AllowanceInput
-                    value={g.allowance}
-                    label={`Taschengeld für ${m.name}`}
-                    onChange={(v) => set(m.id, { ...g, allowance: v })}
-                  />
+                  <AllowanceInput value={g.allowance} label={`Taschengeld für ${m.name}`} onChange={(v) => set(m.id, { allowance: v })} />
                 </SetRow>
               </>
             )}

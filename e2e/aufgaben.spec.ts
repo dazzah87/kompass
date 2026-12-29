@@ -1,6 +1,20 @@
 // Aufgaben & Listen: Spalten je Person, Rückgängig, „Mein Tag“, Vorlagen, Stufen.
-import { swipeLeft, test, expect, auth, IPAD, IPHONE, freshData, noon, trackFetches, fetchCount } from './helpers.ts';
+import {
+  adminApi,
+  swipeLeft,
+  test,
+  expect,
+  auth,
+  IPAD,
+  IPHONE,
+  freshData,
+  noon,
+  trackFetches,
+  fetchCount,
+  preparePage,
+} from './helpers.ts';
 import { UNDO_MS } from '../src/lib/undo.ts';
+import { now } from './clock.ts';
 
 freshData();
 
@@ -177,15 +191,8 @@ test.describe('Aufgaben & Listen', () => {
           w.said.push(t);
         };
       });
+      await adminApi('/todos', { title: 'Undo-Test', list: 'chores', memberId: null, repeat: 'none' });
       await page.goto('/#/chores');
-      await page.evaluate(() =>
-        fetch('/api/todos', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title: 'Undo-Test', list: 'chores', memberId: null, repeat: 'none' }),
-        }),
-      );
-      await page.reload();
       const row = page.locator('.item', { hasText: 'Undo-Test' });
       await row.getByRole('button', { name: /“ erledigt$/ }).click();
       await expect(row).toHaveClass(/done/);
@@ -209,15 +216,8 @@ test.describe('Aufgaben & Listen', () => {
 
   test('Aufgabe antippen ⇒ bearbeiten; wöchentliche Erinnerung mit Wochentag und Uhrzeit', async ({ page }) => {
     await page.setViewportSize(IPHONE);
+    await adminApi('/todos', { title: 'Tonne raus', list: 'chores', memberId: null, repeat: 'weekly' });
     await page.goto('/#/chores');
-    await page.evaluate(() =>
-      fetch('/api/todos', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: 'Tonne raus', list: 'chores', memberId: null, repeat: 'weekly' }),
-      }),
-    );
-    await page.reload();
     await page.getByRole('button', { name: '„Tonne raus“ bearbeiten' }).first().click();
     const modal = page.locator('.modal');
     await modal.getByRole('switch', { name: 'Erinnerung aufs Handy' }).click();
@@ -444,6 +444,7 @@ test.describe('Aufgaben & Listen', () => {
     // zweites Gerät (anderer Browser): dieselbe Beförderung wird dort nicht noch einmal gefeiert
     const other = await browser.newContext({ storageState: auth('admin'), viewport: IPHONE, baseURL: test.info().project.use.baseURL });
     const p2 = await other.newPage();
+    await preparePage(p2);
     let total2 = 9;
     await p2.route('**/api/todos/stars', async (r) => {
       const real = (await (await r.fetch()).json()) as Record<string, { week: number; total: number }>;
@@ -466,15 +467,8 @@ test.describe('Aufgaben & Listen', () => {
 
   test('Rückgängig nach kurzem App-Wechsel: Aufgabe wird wiederhergestellt statt stiller Nichtreaktion', async ({ page }) => {
     await page.setViewportSize(IPAD);
+    await adminApi('/todos', { title: 'Spät-Undo', list: 'chores', memberId: null, repeat: 'none' });
     await page.goto('/#/chores');
-    await page.evaluate(() =>
-      fetch('/api/todos', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: 'Spät-Undo', list: 'chores', memberId: null, repeat: 'none' }),
-      }),
-    );
-    await page.reload();
     const row = page.locator('.item', { hasText: 'Spät-Undo' });
     await row.getByRole('button', { name: /“ erledigt$/ }).click();
     await swipeLeft(page, row);
@@ -501,7 +495,7 @@ test.describe('Aufgaben & Listen', () => {
           .then((r) => r.json())
           .then((ms: { id: string; parent?: boolean }[]) => ms.filter((m) => !m.parent).at(-1)!.id),
       );
-    const wd = ((new Date().getDay() + 6) % 7) + 1; // 1 = Mo
+    const wd = ((now().getDay() + 6) % 7) + 1; // 1 = Mo
     const mk = (title: string, weekday: number) =>
       page.evaluate(
         ({ title, weekday, kidId }) =>

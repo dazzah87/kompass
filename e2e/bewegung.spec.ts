@@ -1,6 +1,6 @@
 // Bewegung und Bediengefühl: Drücken ist überall spürbar, Fenster und Meldungen kommen und gehen weich,
 // „Bewegung reduzieren“ gilt immer, ein zweiter Finger stört das Wischen nicht.
-import { test, expect, auth, IPAD, freshData, swipeLeft, addEventToday, chooseView } from './helpers.ts';
+import { test, expect, auth, IPAD, freshData, swipeLeft, seedEventToday, chooseView, settled } from './helpers.ts';
 import type { Locator, Page } from '@playwright/test';
 
 freshData();
@@ -11,7 +11,7 @@ async function pressed(page: Page, el: Locator) {
   const before = (await el.boundingBox())!;
   await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
   await page.mouse.down();
-  await page.waitForTimeout(250); // Übergang (--dur-fast) zu Ende
+  await settled(page); // Übergang (--dur-fast) zu Ende
   const res = { scale: (await el.boundingBox())!.width / before.width, opacity: await el.evaluate((e) => +getComputedStyle(e).opacity) };
   await page.mouse.move(before.x + before.width / 2, before.y + before.height + 200);
   await page.mouse.up();
@@ -82,10 +82,9 @@ test('Fenster gleitet hoch, auch ohne @starting-style (Safari 16)', { tag: '@saf
 
 test('Verschobener Termin schießt beim Loslassen nicht über das Ziel hinaus', { tag: '@safari' }, async ({ page }) => {
   await page.setViewportSize(IPAD);
-  await page.goto('/#/calendar');
   // abends, hinter allen anderen: zieht er an einem vorbei, ordnet React ihn um und der Fehler bliebe verborgen
-  await addEventToday(page, 'Loslass-Probe', 20, 0, 60);
-  await page.reload();
+  await seedEventToday('Loslass-Probe', 20, 0, 60);
+  await page.goto('/#/calendar');
   await chooseView(page, 'Woche');
   const blk = page.locator('.blk', { hasText: 'Loslass-Probe' });
   await blk.scrollIntoViewIfNeeded();

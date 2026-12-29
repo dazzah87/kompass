@@ -1,5 +1,6 @@
 // UI-Review Dez. 2026: verborgene frühe Termine, Stundenplan am Wochenende, iPhone-Kopfzeile, Nummern-Vorschläge, Hinweise am iPhone.
-import { test, expect, auth, IPAD, IPHONE, adminApi, addEventToday, freshData, withProblems } from './helpers.ts';
+import { seedEventToday, test, expect, auth, IPAD, IPHONE, adminApi, freshData, withProblems } from './helpers.ts';
+import { now } from './clock.ts';
 
 freshData();
 test.beforeEach(async () => {
@@ -11,9 +12,8 @@ test.describe('Feinschliff', () => {
 
   test('Woche: „↑ N früher“, wenn Termine oben verborgen sind; Antippen scrollt nach oben', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPAD);
+    await seedEventToday('Frühsport', 5, 0, 45);
     await page.goto('/#/calendar');
-    await addEventToday(page, 'Frühsport', 5, 0, 45);
-    await page.reload();
     const body = page.locator('.tg-body');
     await expect(body.locator('.blk', { hasText: 'Frühsport' })).toHaveCount(1);
     await body.evaluate((el) => {
@@ -41,7 +41,7 @@ test.describe('Feinschliff', () => {
   });
 
   test('Schule: am Sonntag die kommende Woche, zurückblättern geht', async ({ page }) => {
-    const sunday = new Date();
+    const sunday = now();
     sunday.setDate(sunday.getDate() + ((7 - sunday.getDay()) % 7));
     sunday.setHours(18, 0, 0, 0);
     await page.clock.install({ time: sunday });

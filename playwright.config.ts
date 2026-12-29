@@ -1,11 +1,14 @@
 // Oberflaechen-Tests im echten Browser (iPad- und iPhone-Groesse). Start: npm run e2e
 import { defineConfig } from '@playwright/test';
 
-export const E2E_PORT = 8790;
+/** Eigener Port je Lauf (E2E_PORT=8791 …): so lassen sich lokal mehrere Teile gleichzeitig prüfen (--shard) */
+export const E2E_PORT = Number(process.env.E2E_PORT ?? 8790);
 /** Eine Zeitzone für alles: Testlauf (noon(), setHours), Testserver (erbt die Umgebung) und Browser (timezoneId).
  *  Sonst stünde auf einem Rechner in UTC „12:00“ als 13:00 im Browser, und 23:00 wäre dort schon der nächste Tag. */
 export const E2E_ZONE = 'Europe/Berlin';
 process.env.TZ = E2E_ZONE;
+// Feste Uhr einmal bestimmen (nach der Zeitzone): Testlauf und Testserver erben sie über die Umgebung
+await import('./scripts/testClock.ts');
 /** Referenzbilder je Umgebung: Chromium-Versionen glätten Schrift minimal anders, daher eigene Bilder für
  *  GitHub Actions („ci“) und vorinstalliertes Chromium („lokal“, E2E_CHROMIUM) – so bleibt der Vergleich streng. */
 const ENGINE = process.env.E2E_CHROMIUM ? 'lokal' : 'ci';

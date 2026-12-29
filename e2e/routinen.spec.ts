@@ -1,8 +1,9 @@
 // Routinen: Aufgaben der Abendroutine stehen nur von 18:00 bis 05:00 da, die der Morgenroutine bis 12:00; oben die Routine wählen zeigt sie auch sonst (blass).
 import { test, expect, auth, IPAD, IPHONE, adminApi, freshData } from './helpers.ts';
+import { now } from './clock.ts';
 
 freshData();
-const at = (h: number, m = 0) => new Date(new Date().setHours(h, m, 0, 0));
+const at = (h: number, m = 0) => new Date(now().setHours(h, m, 0, 0));
 const TITLE = 'Schlafanzug anziehen';
 
 test.describe('Routinen', () => {

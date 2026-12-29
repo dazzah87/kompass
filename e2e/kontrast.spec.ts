@@ -2,7 +2,7 @@
 // Rechnet mit den Farben, die der Browser wirklich zeigt (Mischungen, Deckkraft, durchscheinende Hintergründe).
 // Ergänzt die Rechnung über alle Personenfarben in src/styles/theme.test.ts.
 import type { Page } from '@playwright/test';
-import { adminApi, auth, chooseView, expect, forceTheme, freshData, IPAD, IPHONE, test } from './helpers.ts';
+import { adminApi, auth, chooseView, expect, forceTheme, freshData, IPAD, IPHONE, test, settled } from './helpers.ts';
 
 freshData();
 test.use({ storageState: auth('admin') });
@@ -74,7 +74,7 @@ const setTheme = async (page: Page, theme: string) => {
   await page.evaluate((t) => {
     document.documentElement.dataset.theme = t;
   }, theme);
-  await page.waitForTimeout(250); // Übergänge der Farben abwarten
+  await settled(page); // Übergänge der Farben abwarten
 };
 
 for (const theme of ['light', 'dark']) {

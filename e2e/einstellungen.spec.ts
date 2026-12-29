@@ -15,6 +15,7 @@ import {
   trackFetches,
   fetchCount,
   withProblems,
+  preparePage,
 } from './helpers.ts';
 import { backupProblem, findProblems, type BackupStatus } from '../shared/problems.ts';
 import { deliveryProblems, holidayProblem } from '../shared/health.ts';
@@ -23,6 +24,7 @@ import { sleepProblems, type ReminderHealth } from '../shared/sleep.ts';
 const TZ = process.env.TZ ?? 'Europe/Berlin';
 import { UNDO_MS } from '../src/lib/undo.ts';
 import { E2E_PORT } from '../playwright.config.ts';
+import { now } from './clock.ts';
 
 freshData();
 
@@ -284,7 +286,7 @@ test.describe('Einstellungen', () => {
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Familie' }).click();
     await page.getByRole('button', { name: /Nutzer 3/ }).click();
-    const born = new Date().getFullYear() - 7;
+    const born = now().getFullYear() - 7;
     await page.getByLabel('Geburtstag', { exact: true }).fill(`${born}-01-01`);
     await page.getByLabel('Geburtstag', { exact: true }).blur();
     await expect(page.getByRole('button', { name: /Nutzer 3/ })).toContainText('7 Jahre');
@@ -350,7 +352,7 @@ test.describe('Einstellungen', () => {
       await r.fulfill({
         json: {
           ...real,
-          jobs: [{ key: 'calendars', lastOkAt: new Date(Date.now() - 2 * 86_400_000).toISOString() }],
+          jobs: [{ key: 'calendars', lastOkAt: new Date(+now() - 2 * 86_400_000).toISOString() }],
           devices: [
             ...real.devices,
             {
@@ -358,7 +360,7 @@ test.describe('Einstellungen', () => {
               user: 'Flur',
               role: 'display',
               device: 'iPad',
-              lastSeenAt: new Date().toISOString(),
+              lastSeenAt: now().toISOString(),
               app: '0.0.1+0000000',
               current: false,
               installed: true,
@@ -369,7 +371,7 @@ test.describe('Einstellungen', () => {
               user: 'Nutzer 7',
               role: 'member',
               device: null,
-              lastSeenAt: new Date().toISOString(),
+              lastSeenAt: now().toISOString(),
               app: null,
               current: false,
               installed: null,
@@ -704,6 +706,7 @@ test.describe('Einstellungen', () => {
     })) as { id: string };
     const ctx = await browser.newContext({ viewport: IPAD, storageState: { cookies: [], origins: [] } }); // eigenes Login, nicht das des Admins
     const page = await ctx.newPage();
+    await preparePage(page);
     await erweitert(page);
     await page.goto('/');
     await page.evaluate(() =>
@@ -1027,6 +1030,7 @@ test.describe('Einstellungen', () => {
       viewport: IPHONE,
     });
     const page = await ctx.newPage();
+    await preparePage(page);
     await erweitert(page);
     await page.request.post('/api/auth/login', {
       data: { username: 'nutzer1', password: 'geheim-passwort-1' },

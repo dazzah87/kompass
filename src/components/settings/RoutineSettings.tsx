@@ -12,11 +12,13 @@ export function RoutineSettings() {
   const save = useSaveSettings();
   const undo = useUndo();
   const list = s.todos.routines;
-  const put = (routines: Routine[]) => save.mutate({ todos: { routines } });
-  const change = (id: string, p: Partial<Routine>) => put(list.map((r) => (r.id === id ? { ...r, ...p } : r)));
+  // Immer vom zuletzt gespeicherten Stand aus: Name ändern und gleich einen Schalter antippen darf nichts verlieren
+  const put = (next: (now: Routine[]) => Routine[]) => save.mutate((now) => ({ todos: { routines: next(now.todos.routines) } }));
+  const change = (id: string, p: Partial<Routine>) => put((now) => now.map((r) => (r.id === id ? { ...r, ...p } : r)));
   const remove = (r: Routine) => {
-    put(list.filter((x) => x.id !== r.id));
-    undo.after(`„${r.name}“ gelöscht`, () => put(list));
+    const at = list.indexOf(r);
+    put((now) => now.filter((x) => x.id !== r.id));
+    undo.after(`„${r.name}“ gelöscht`, () => put((now) => [...now.slice(0, at), r, ...now.slice(at)]));
   };
   return (
     <Card
@@ -79,7 +81,7 @@ export function RoutineSettings() {
         </div>
       ))}
       {list.length < MAX_ROUTINES && (
-        <button type="button" className="btn ghost" onClick={() => put([...list, newRoutine(list)])}>
+        <button type="button" className="btn ghost" onClick={() => put((now) => [...now, newRoutine(now)])}>
           <Plus size={20} /> Routine
         </button>
       )}

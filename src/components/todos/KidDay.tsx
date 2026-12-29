@@ -61,7 +61,7 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
   const tap = (t: Todo, card: Element) => {
     if (!guard.take(t.id, 500)) return;
     if (!t.done && !later(t) && !t.noStar && !goal) flyStar(card, target.current);
-    // letzte offene Aufgabe: Sternenregen, bewusst ohne Ansage (Wunsch der Familie) – „Vorlesen“ sagt das Lob weiterhin
+    // letzte offene Aufgabe: Kompass aus den Bildern des Tages, bewusst ohne Ansage (Wunsch der Familie) – „Vorlesen“ sagt das Lob weiterhin
     if (!t.done) markJust(t.id);
     if (finishesDay(todos, [t.id])) setCheer(true);
     void save([t]);
@@ -155,7 +155,7 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
           )}
         </div>
       </div>
-      {cheer && <KidCheer onDone={endCheer} />}
+      {cheer && <KidCheer member={member} todos={todos} onDone={endCheer} />}
       {shop && <RewardShop member={member} spendable={count?.spendable ?? 0} onClose={() => setShop(false)} />}
       {tpl && <TemplatePicker member={member} kid todos={all.filter((t) => t.list === 'chores')} onClose={() => setTpl(false)} />}
     </dialog>,

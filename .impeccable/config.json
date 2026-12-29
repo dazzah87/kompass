@@ -1,9 +1,24 @@
 {
   "hook": {
-    "enabled": false,
+    "enabled": true,
     "limits": {
       "maxFindings": 5,
       "maxChars": 8000
     }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/styles/layout/phone.css"
+        ],
+        "createdAt": "2026-12-29T22:04:03.327Z",
+        "reason": "Agent: CSS-Dreieck (Pfeil über dem aktiven Knopf der Leiste), kein Kartenrand"
+      }
+    ]
   }
 }

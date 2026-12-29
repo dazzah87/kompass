@@ -118,6 +118,7 @@ test.describe('Routinen', () => {
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Aufgaben' }).click();
     await expect(page.getByLabel('Name der Routine')).toHaveCount(2);
+    await expect(page.getByLabel('Name der Routine „Abendroutine“')).toHaveValue('Abendroutine'); // jede Zeile eigener Name
     await expect(page.getByLabel('Abendroutine ab')).toHaveValue('18:00');
     await expect(page.getByLabel('Morgenroutine bis')).toHaveValue('12:00');
     // ohne eigenes Ende: dieselbe Auswahl, zeigt das Ende durch die nächste Routine

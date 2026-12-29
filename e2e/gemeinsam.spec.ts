@@ -25,13 +25,19 @@ test('gemeinsamer Termin: beide Farben an der Leiste, einer allein ohne', { tag:
   const stripe = (title: string) =>
     page.locator('.adbar', { hasText: title }).evaluate((e) => getComputedStyle(e, '::after').backgroundImage);
   await expect(page.locator('.adbar', { hasText: 'Gemeinsam' })).toBeVisible();
-  expect(await stripe('Gemeinsam')).toMatch(/gradient.*148, 202, 254.*128, 214, 208/);
+  expect(await stripe('Gemeinsam')).toMatch(/gradient.*0, 128, 213.*0, 150, 143/);
   expect(await stripe('Ferienlager')).toBe('none');
 });
 
 test('Tagesansicht: Karte „Jetzt“ hat bei gemeinsamen Terminen die Farbleiste links', { tag: '@safari' }, async ({ page }) => {
   const at = (min: number) => new Date(+noon() + min * 60_000).toISOString();
-  await adminApi('/events', { title: 'Läuft zusammen', start: at(-30), end: at(60), allDay: false, memberIds: ['m-1', 'm-2'] });
+  const { id } = (await adminApi('/events', {
+    title: 'Läuft zusammen',
+    start: at(-30),
+    end: at(60),
+    allDay: false,
+    memberIds: ['m-1', 'm-2'],
+  })) as { id: string };
   await page.goto('/#/calendar');
   await chooseView(page, 'Tag');
   const card = page.locator('.dn-now', { hasText: 'Läuft zusammen' });
@@ -41,5 +47,19 @@ test('Tagesansicht: Karte „Jetzt“ hat bei gemeinsamen Terminen die Farbleist
     return { width: s.width, colors: s.backgroundImage };
   });
   expect(stripe.width).toBe('6px');
-  expect(stripe.colors).toMatch(/gradient.*148, 202, 254.*128, 214, 208/);
+  expect(stripe.colors).toMatch(/gradient.*0, 128, 213.*0, 150, 143/);
+  await adminApi(`/events/${id}`, undefined, 'DELETE');
+});
+
+test('dunkles Design: Streifen hebt sich auch vom laufenden Termin in voller Personenfarbe ab', async ({ page }) => {
+  const at = (min: number) => new Date(+noon() + min * 60_000).toISOString();
+  await adminApi('/events', { title: 'Läuft allein', start: at(-30), end: at(60), allDay: false, memberIds: ['m-1'] });
+  await page.goto('/#/calendar');
+  await chooseView(page, 'Woche');
+  const blk = page.locator('.blk.running', { hasText: 'Läuft allein' });
+  await expect(blk).toBeVisible();
+  await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
+  const [stripe, face] = await blk.evaluate((e) => [getComputedStyle(e, '::after'), getComputedStyle(e)].map((s) => s.backgroundColor));
+  expect(stripe).toMatch(/^oklch\(0\.585 /);
+  expect(face).not.toBe(stripe);
 });

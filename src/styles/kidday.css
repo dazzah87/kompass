@@ -1,5 +1,6 @@
 /* Reihenfolge wichtig: spätere Dateien überschreiben frühere */
 @import './kidday/main.css';
+@import './kidday/cheer.css';
 @import './kidday/party.css';
 @import './kidday/rank.css';
 @import './kidday/map.css';

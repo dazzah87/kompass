@@ -1,9 +1,11 @@
 // Zwölf kleine Monate: Wochenende, Feiertage, Schulferien, Urlaub, Dienstreisen und Geburtstage auf einen Blick (nur ansehen).
+import { useRef, useState } from 'react';
 import type { Member } from '../../../shared/types';
 import type { PlanDay } from '../../../shared/vacation';
 import { awayPaint } from '../../../shared/vacationAway';
 import { tripWho } from '../../../shared/vacationFeed';
 import { addDay, weekday } from '../../../shared/zone';
+import { yearKeyDay } from '../../lib/yearKeys';
 import { cssVars } from '../ui';
 import { MONTHS } from './planParts';
 
@@ -38,8 +40,15 @@ function label(day: string, p: PlanDay | undefined, members: Member[]): string {
   return [`${Number(day.slice(8))}.${Number(day.slice(5, 7))}.`, ...parts.filter(Boolean)].join(' · ');
 }
 
-type MonthProps = { first: string; days: Map<string, PlanDay>; members: Member[]; today: string; picked: string | null };
-function Month({ first, days, members, today, picked }: MonthProps) {
+type MonthProps = {
+  first: string;
+  days: Map<string, PlanDay>;
+  members: Member[];
+  today: string;
+  picked: string | null;
+  stop: string | null;
+};
+function Month({ first, days, members, today, picked, stop }: MonthProps) {
   const cells: (string | null)[] = Array.from({ length: weekday(first) - 1 }, () => null);
   for (let d = first; d.slice(0, 7) === first.slice(0, 7); d = addDay(d, 1)) cells.push(d);
   return (
@@ -63,6 +72,13 @@ function Month({ first, days, members, today, picked }: MonthProps) {
               className={cls(p, d === today, d === picked)}
               style={p?.away.length ? cssVars({ '--away': awayPaint(p.away, members) }) : undefined}
               title={label(d, p, members)}
+              // wählbar (`stop` gesetzt): ein Knopf je Tag, aber nur einer in der Tab-Reihe – weiter geht es mit den Pfeilen
+              {...(stop && {
+                role: 'button',
+                tabIndex: d === stop ? 0 : -1,
+                'aria-label': label(d, p, members),
+                'aria-pressed': d === picked,
+              })}
             >
               {Number(d.slice(8))}
             </span>
@@ -93,13 +109,32 @@ export function YearGrid({
   const click = onDay
     ? (e: React.MouseEvent) => {
         const d = (e.target as HTMLElement).closest<HTMLElement>('[data-day]')?.dataset.day;
-        if (d) onDay(d);
+        if (!d) return;
+        setAt(d);
+        onDay(d);
       }
     : undefined;
+  const box = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState<string | null>(null);
+  const first = months[0] ?? today;
+  const end = addDay(`${(months.at(-1) ?? today).slice(0, 7)}-28`, 4); // sicher im Folgemonat
+  const last = addDay(`${end.slice(0, 7)}-01`, -1);
+  const inside = (d: string | null) => (d && d >= first && d <= last ? d : null);
+  const stop = onDay ? (inside(at) ?? inside(picked) ?? inside(today) ?? first) : null;
+  const keys = (e: React.KeyboardEvent) => {
+    if (!onDay || !stop) return;
+    const next = yearKeyDay(e.key, stop, first, last);
+    if (next) {
+      setAt(next);
+      box.current?.querySelector<HTMLElement>(`[data-day="${next}"]`)?.focus();
+    } else if (e.key === 'Enter' || e.key === ' ') onDay(stop);
+    else return;
+    e.preventDefault();
+  };
   return (
-    <div className={`year-grid${onDay ? ' pickable' : ''}`} onClick={click}>
+    <div ref={box} className={`year-grid${onDay ? ' pickable' : ''}`} onClick={click} onKeyDown={keys}>
       {months.map((m) => (
-        <Month key={m} first={m} days={days} members={members} today={today} picked={picked} />
+        <Month key={m} first={m} days={days} members={members} today={today} picked={picked} stop={stop} />
       ))}
     </div>
   );

@@ -35,7 +35,7 @@ export function arcPoint(t: number): { x: number; y: number } {
 /** Himmel als Hintergrund der Startkarte: klar, bedeckt (auch Regen, Schnee), Dämmerung, Nacht */
 export type SkyTone = 'clear' | 'grey' | 'dusk' | 'night';
 
-/** `sky` = Stand jetzt; null für einen anderen Tag (dann zählt nur das Wetter) oder ohne Auf- und Untergang */
+/** `sky` = Stand jetzt; null ohne Auf- und Untergang (dann zählt nur das Wetter) */
 export function skyTone(code: number, sky: Sky | null): SkyTone {
   if (sky && !sky.day) return 'night';
   if (code >= 3) return 'grey';

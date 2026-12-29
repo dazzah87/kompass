@@ -1,7 +1,7 @@
 /* Sonnenbogen rechts neben der großen Uhr (SkyArc.tsx) */
 .sky {
   --sun: #ffd05c;
-  flex: 0 1 190px;
+  flex: 0 1 150px;
   min-width: 0;
   display: grid;
   grid-template-columns: 1fr auto;

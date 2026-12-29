@@ -46,12 +46,9 @@
 :is(input, select, textarea):focus-visible {
   outline-offset: 0;
 }
-/* Leiste: --primary ist im hellen Design ihre eigene Farbe (Ring unsichtbar) – dort Messing; vor dem Himmel der Startkarte weiß (theme.test.ts) */
+/* Leiste: --primary ist im hellen Design ihre eigene Farbe (Ring unsichtbar) – dort Messing (theme.test.ts) */
 .side :focus-visible {
   outline-color: var(--brass);
-}
-.bd-clock :focus-visible {
-  outline-color: #fff;
 }
 /* Punkte der Leiste: Ring innen, damit er auf der Lasche liegt statt über ihren Rand; dort im Hellen dunkler (≥ 3:1 auf dem Blatt) */
 .side .nav-btn:focus-visible {

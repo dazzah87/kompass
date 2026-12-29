@@ -329,6 +329,9 @@ test('Wand-iPad: auch mit allen Bereichen und Wetter bleibt alles im Bild', { ta
   await expect(page.locator('.bd-days li').first()).toBeVisible();
   // Sonnenbogen neben der Uhr: Zeiten vom Wetterdienst
   await expect(page.getByRole('img', { name: 'Sonnenaufgang 08:14, Sonnenuntergang 15:53' })).toBeVisible();
+  // Uhr und Wetter: zwei Karten, die Uhrzeit ist das Größte auf der Seite
+  await expect(page.locator('.bd-clock .bd-wx')).toHaveCount(0);
+  expect(await page.locator('.bd-time').evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(72);
   // Musik: eigene Karte unter den Bereichen, keine Zeile in der Liste
   await expect(page.locator('.bd-music')).toContainText('Zuletzt gehört');
   // beide Spalten gleich breit
@@ -339,12 +342,12 @@ test('Wand-iPad: auch mit allen Bereichen und Wetter bleibt alles im Bild', { ta
   await expect.poll(cut).toBeLessThanOrEqual(1);
   const music = (await page.locator('.bd-music').boundingBox())!;
   expect(music.y + music.height).toBeLessThanOrEqual(WALL.height);
-  // Wetter: Vorlesen nennt die Werte; der Fokusrahmen ist auf Petrol zu sehen (Messing)
+  // Wetter: Vorlesen nennt die Werte; der Fokusrahmen hebt sich von der Karte ab
   const wx = page.getByRole('button', { name: /^Wetter: -?\d+°, .+ Vorhersage zeigen$/ });
   await wx.focus();
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Tab');
-  const ring = await wx.evaluate((e) => [getComputedStyle(e).outlineColor, getComputedStyle(e.closest('.bd-clock')!).backgroundColor]);
+  const ring = await wx.evaluate((e) => [getComputedStyle(e).outlineColor, getComputedStyle(e.closest('.bd-weather')!).backgroundColor]);
   expect(ring[0]).not.toBe(ring[1]);
   // niedriges Fenster (iPad in Safari mit Leisten)
   await page.setViewportSize({ width: 1024, height: 670 });
@@ -365,15 +368,16 @@ test('Wand-iPad: auch mit allen Bereichen und Wetter bleibt alles im Bild', { ta
   await expect(page.locator('.bd-areas .st-school .st-line-val')).toHaveText(/morgen (ab \d\d:\d\d|frei)/);
 });
 
-test('Startkarte: Tag antippen zeigt sein Wetter, nach 30 Sekunden wieder heute', { tag: '@safari' }, async ({ page }) => {
+test('Wetter: Tag antippen zeigt sein Wetter, noch einmal oder nach 30 Sekunden wieder heute', { tag: '@safari' }, async ({ page }) => {
   await adminApi('/settings', { features: { weather: true } }, 'PUT');
   await page.clock.install({ time: midweek() });
   await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: WEATHER }));
   await page.setViewportSize(WALL);
   await page.goto('/#/start');
   const days = page.locator('.bd-days button');
-  await expect(days).toHaveCount(4);
-  await expect(days.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(days).toHaveCount(3);
+  const picked = page.locator('.bd-days button[aria-pressed=true]');
+  await expect(picked).toHaveCount(0);
   const wx = page.locator('.bd-wx');
   await expect(wx).toContainText('bis ');
   const box = (await days.nth(2).boundingBox())!;
@@ -382,8 +386,13 @@ test('Startkarte: Tag antippen zeigt sein Wetter, nach 30 Sekunden wieder heute'
   await expect(days.nth(2)).toHaveAttribute('aria-pressed', 'true');
   await expect(wx).toHaveAttribute('aria-label', /^Wetter am [A-Z][a-z]+tag: /);
   await expect(wx).toContainText('nachts');
+  await expect(wx).toContainText(/^.*[A-Z][a-z]+tag: /);
+  await days.nth(2).click();
+  await expect(picked).toHaveCount(0);
+  await days.nth(1).click();
+  await expect(picked).toHaveCount(1);
   await page.clock.fastForward(31_000);
-  await expect(days.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(picked).toHaveCount(0);
   await expect(wx).toContainText('bis ');
 });
 

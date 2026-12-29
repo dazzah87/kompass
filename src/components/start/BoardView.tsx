@@ -1,4 +1,4 @@
-// Startseite als „Tafel“ (iPad mit Kalender), zwei gleich breite Spalten: links Uhr mit Wetter, die übrigen Bereiche als je
+// Startseite als „Tafel“ (iPad mit Kalender), zwei gleich breite Spalten: links Uhr, darunter Wetter, die übrigen Bereiche als je
 // eine Zeile (Aufgaben, Listen, Vorfreude …) und die Musik als eigene Karte, rechts die nächsten Tage. Die Termine werden hier einmal geholt.
 import type { ReactNode } from 'react';
 import { addDays, startOfDay } from 'date-fns';

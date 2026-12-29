@@ -33,32 +33,37 @@
     min-width: 0;
     overflow: hidden;
   }
+  /* Unten keine Lasche: der offene Bereich ist weiß mit Messing-Pfeil am oberen Rand */
+  .nav-tab,
+  .side .nav-on {
+    display: none;
+  }
   .nav-btn {
     border-radius: var(--radius-md);
-    height: auto;
+    min-height: 0;
     padding: var(--space-sm) 0;
     flex: 1 1 0;
     min-width: 0;
     font-size: var(--fs-xs);
   } /* „Aufgaben“ in 12 px braucht die volle Breite */
-  .nav-label {
-    display: block;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .nav-btn.active {
+    color: var(--side-active);
+  }
+  .side:not([data-moving]) .nav-btn.active .nav-label {
+    background: none;
   }
   /* höchstens vier Bereiche + „Mehr“ – der Rest steht im „Mehr“-Menü */
   .nav-extra {
     display: none;
   }
   .nav-btn.active::after {
-    right: auto;
+    content: '';
+    position: absolute;
     top: 0;
     left: 50%;
     translate: -50% 0;
-    border: 8px solid transparent;
-    border-top: 9px solid var(--brass);
+    border: 7px solid transparent;
+    border-top: 6px solid var(--brass); /* flach: berührt den Ring des Kompasses nicht */
     border-bottom: 0;
   }
   .fab {
@@ -68,6 +73,12 @@
     z-index: var(--z-fab);
     width: 60px;
     height: 60px;
+    /* weißer Rand, Haarlinie und Schatten: hebt sich vom Inhalt darunter ab, auch auf hellem Papier */
+    border: 3px solid #fff;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.14),
+      0 8px 20px rgb(0 0 0 / 0.28),
+      0 2px 5px rgb(0 0 0 / 0.16);
   }
   .hdr {
     flex-wrap: wrap;

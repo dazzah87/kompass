@@ -68,7 +68,7 @@ export function AgendaList({ days, events }: { days: Date[]; events: CalendarEve
                 style={cssVars(eventVars(members, e))}
                 onClick={() => openEvent(e)}
               >
-                <span className="ag-time">
+                <span className={`ag-time${time ? '' : ' untimed'}`}>
                   {time}
                   <small>{sub}</small>
                 </span>

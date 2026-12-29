@@ -276,6 +276,21 @@ test.describe('Durchgang mit Impeccable (28.12.2026)', () => {
     }
   });
 
+  test('iPhone-Liste: Ende dünner als der Beginn, „ganztägig“ passt in die Zeitspalte', { tag: '@safari' }, async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/calendar');
+    const timed = page.locator('.ag-item', { hasText: 'Termin 12' }).first().locator('.ag-time');
+    await expect(timed).toHaveCSS('font-weight', '700');
+    await expect(timed.locator('small')).toHaveCSS('font-weight', '500');
+    await expect(timed.locator('small')).toHaveCSS('font-size', '14px');
+    const allDay = page.locator('.ag-item', { hasText: 'Gemeinsam' }).first().locator('.ag-time');
+    // die echte Schrift der App: die breite Testschrift passt hier nicht
+    await page.addStyleTag({ content: '* { font-family: var(--font) !important; }' });
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await expect(allDay).toHaveText('ganztägig');
+    expect(await allDay.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  });
+
   test('iPhone quer: Leiste lässt sich bis „Neu“ schieben', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize({ width: 844, height: 390 });
     await page.goto('/#/calendar');

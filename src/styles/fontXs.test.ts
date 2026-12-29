@@ -15,12 +15,12 @@ const ALLOWED: Record<string, string[]> = {
     '.mchip .mt',
     '.mbar',
     '.mmore',
-    '.ag-time > small:only-child',
+    '.ag-time.untimed small',
     '.ag-who .avatar',
     '.blk .away-chip',
   ],
-  // Zusatzzeile unter Aufgaben, Abschnitts-Überschrift in Großbuchstaben, Plaketten an Personen
-  'components.css': ['.item .meta', '.sep', '.member-pick .avatar.on::after', '.member-pick .fam'],
+  // Abschnitts-Überschrift in Großbuchstaben, Plaketten an Personen
+  'components.css': ['.sep', '.member-pick .avatar.on::after', '.member-pick .fam'],
   'forms.css': ['.wx-day b'],
   // Leiste (Punkte und „Neu laden“), Monatsansicht am iPhone, Plakette am Ring
   'layout.css': ['.nav-btn', '.side-tool', '.ring-btn .tag', '.month .mchip', '.mkw', '.month .mbar'],

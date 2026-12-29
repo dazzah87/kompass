@@ -74,6 +74,7 @@
   font-size: var(--fs-md);
 }
 .ag-time small {
+  font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
   opacity: 0.85;
 } /* gedimmte Terminschrift: ≥ 4,5:1 auf jeder Personenfarbe (theme.test.ts) */
@@ -84,6 +85,7 @@
   min-width: 0;
 }
 .ag-body b {
+  text-wrap: balance;
   color: var(--ev-title);
   font-size: var(--fs-md);
 }
@@ -173,10 +175,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ag-time > small:only-child {
+/* nur „ganztägig“, keine Uhrzeit darüber: 14 px wären breiter als die Zeitspalte am iPhone. Klasse statt :only-child, das auch neben einer Uhrzeit greift (Text zählt nicht als Kind) */
+.ag-time.untimed small {
   font-size: var(--fs-xs);
   font-weight: var(--fw-bold);
-  opacity: 0.8;
 }
 /* Grundlinie aus dem Namen, nicht aus dem Foto: sonst rutscht die zweite Person (mit Komma davor) samt Ort tiefer */
 .ag-who {

@@ -241,7 +241,7 @@ dialog:is(.modal-bg, .kidday)::backdrop {
   width: 6px;
   height: 34px;
   border-radius: var(--radius-sm);
-  background: var(--bar);
+  background: var(--stripe-c);
   flex: none;
 }
 .res b {

@@ -21,16 +21,20 @@
   /* --crs = Personenstreifen in hellen Terminen: ≥ 3:1 auch auf der getönten Fläche; gleiche Formel in src/lib/color.ts */
   --crs: oklch(from var(--c, #dcdfe6) min(calc(l - 0.12), 0.585) min(calc(c * 1.8), 0.16) h);
 }
-/* --bar = Farbleiste einer Person oder mehrerer (--who aus eventVars); im hellen Design kräftig, sonst verschwimmt sie mit dem Termin */
+/* --stripe-c = Farbleiste einer Person oder mehrerer (--who aus eventVars); im hellen Design kräftig, sonst verschwimmt sie mit dem Termin */
 *,
 *::before,
 *::after {
-  --bar: var(--who, var(--c));
+  --stripe-c: var(--who, var(--c));
 }
 [data-theme='light'] *,
 [data-theme='light'] *::before,
 [data-theme='light'] *::after {
-  --bar: var(--who-l, var(--crs));
+  --stripe-c: var(--who-l, var(--crs));
+}
+/* läuft gerade: volle Personenfarbe, auch im dunklen Design – ein Streifen in derselben Farbe wäre dort unsichtbar */
+:is(.blk, .ag-item).running::after {
+  --stripe-c: var(--who-l, var(--crs));
 }
 /* iPadOS 16/17 (Safari ohne relative Farben): dieselbe Farbe abgedunkelt – ähnlich, aber nicht exakt wie oben */
 @supports not (color: oklch(from red l c h)) {

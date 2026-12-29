@@ -1,5 +1,5 @@
 // „Wer fährt, wer holt ab?“: freiwillig bei Terminen mit Kind – im Termin wählen, im Kalender ein kleines Auto.
-import { test, expect, auth, IPAD, adminApi, addEventToday, chooseView, freshData } from './helpers.ts';
+import { test, expect, auth, IPAD, adminApi, seedEventToday, chooseView, freshData } from './helpers.ts';
 
 freshData();
 
@@ -8,11 +8,10 @@ test.describe('Wer fährt?', () => {
 
   test('iPad: Bringen und Abholen eintragen, Auto am Termin, wieder herausnehmen', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPAD);
-    await page.goto('/#/calendar');
-    const kid = await addEventToday(page, 'Schwimmkurs', 15, 0, 60, ['m-3']);
-    const adult = await addEventToday(page, 'Zahnarzt Erwachsene', 9, 0, 30, ['m-2']);
+    const kid = await seedEventToday('Schwimmkurs', 15, 0, 60, ['m-3']);
+    const adult = await seedEventToday('Zahnarzt Erwachsene', 9, 0, 30, ['m-2']);
     try {
-      await page.reload();
+      await page.goto('/#/calendar');
       await chooseView(page, 'Woche');
       // Termin ohne Kind: nichts zum Fahrdienst
       await page.locator('.blk', { hasText: 'Zahnarzt Erwachsene' }).click();

@@ -1,8 +1,13 @@
 // Wand-Display (Kinder): abhaken ja, löschen und bearbeiten nein; „Mein Tag“ direkt aus der Leiste.
 import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, swipeLeft, chooseView, midweek } from './helpers.ts';
+import { now } from './clock.ts';
 
 /** Tag in Ortszeit wie im Browser (Europe/Berlin) – in UTC wäre es kurz nach Mitternacht noch der Vortag */
-const localDay = (n: number) => new Date(Date.now() + n * 86400_000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+const localDay = (n: number) => {
+  const d = now();
+  d.setDate(d.getDate() + n); // Kalendertage, nicht 24 Stunden (Tag der Zeitumstellung)
+  return d.toLocaleDateString('sv-SE');
+};
 
 freshData();
 
@@ -10,7 +15,7 @@ test.describe('Wand-Display (Kinder)', () => {
   test.use({ storageState: auth('wall') });
 
   test('Abendmodus „Auto“: am Wand-iPad abends warm gedimmt, mittags nicht', async ({ page }) => {
-    const evening = new Date();
+    const evening = now();
     evening.setHours(19, 30, 0, 0);
     await page.clock.install({ time: evening });
     await page.setViewportSize(IPAD);
@@ -18,7 +23,7 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(page.locator('.main')).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('pk.prefs'))).toBeNull();
     await expect(page.getByTestId('evening')).toHaveCount(1); // Auto + Wand-Login
-    await page.clock.setSystemTime(new Date(new Date().setHours(12, 0, 0, 0)));
+    await page.clock.setSystemTime(new Date(now().setHours(12, 0, 0, 0)));
     await page.reload();
     await expect(page.locator('.main')).toBeVisible();
     await expect(page.getByTestId('evening')).toHaveCount(0);

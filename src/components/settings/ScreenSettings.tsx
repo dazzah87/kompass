@@ -76,12 +76,12 @@ export function ScreenSettings() {
                     min={0}
                     max={23}
                     label="Abendmodus ab"
-                    onChange={(v) => save.mutate({ display: { evening: { ...ev, from: v } } })}
+                    onChange={(v) => save.mutate({ display: { evening: { from: v } } })}
                   />{' '}
                   Uhr
                 </>
               )}
-              <Switch on={ev.on} onChange={(on) => save.mutate({ display: { evening: { ...ev, on } } })} label="Abendmodus" />
+              <Switch on={ev.on} onChange={(on) => save.mutate({ display: { evening: { on } } })} label="Abendmodus" />
             </span>
           </SetRow>
         )}
@@ -91,8 +91,8 @@ export function ScreenSettings() {
               label="Ruhemodus"
               from={q.from}
               to={q.to}
-              onFrom={(v) => save.mutate({ display: { quiet: { ...q, from: v } } })}
-              onTo={(v) => save.mutate({ display: { quiet: { ...q, to: v } } })}
+              onFrom={(v) => save.mutate({ display: { quiet: { from: v } } })}
+              onTo={(v) => save.mutate({ display: { quiet: { to: v } } })}
             />
           </SetRow>
         )}

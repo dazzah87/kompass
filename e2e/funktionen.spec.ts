@@ -1,5 +1,6 @@
 // Funktionen sortieren: die Reihenfolge unter Einstellungen → Funktionen ist die der Leiste; der Kalender bleibt ganz oben.
 import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
+import { now } from './clock.ts';
 
 freshData();
 test.use({ storageState: auth('admin') });
@@ -19,7 +20,11 @@ test('Pfeile sortieren die Leiste (iPad und iPhone), Kalender fest oben, bleibt 
   // erster Bereich kann nicht über den Kalender, letzter nicht weiter nach unten
   await expect(card.getByRole('button', { name: 'Schule nach oben' })).toBeDisabled();
   await expect(card.getByRole('button', { name: 'Musik nach unten' })).toBeDisabled();
-  // Musik über die anderen nach oben
+  // Musik über die anderen nach oben – schnell getippt, während der Server noch speichert: kein Tipp geht verloren
+  await page.route('**/api/settings', async (r) => {
+    if (r.request().method() === 'PUT') await new Promise((done) => setTimeout(done, 150));
+    await r.fallback();
+  });
   for (const _ of [1, 2, 3, 4, 5]) await card.getByRole('button', { name: 'Musik nach oben' }).click();
   await expect(nav).toHaveText(['Kalender', 'Musik', 'Schule', 'Aufgaben', 'Listen']);
   await card.getByRole('button', { name: 'Aufgaben nach unten' }).click();
@@ -44,7 +49,7 @@ test('Pfeile sortieren die Leiste (iPad und iPhone), Kalender fest oben, bleibt 
 test('Kalender ausschalten: fehlt in der Leiste und im Plus-Menü, Startseite ohne „Heute“, alte Links landen auf der Startseite', async ({
   page,
 }) => {
-  const day = new Date(Date.now() + 86_400_000);
+  const day = new Date(+now() + 86_400_000);
   const start = new Date(day.setHours(10, 0, 0, 0));
   await adminApi('/events', {
     title: 'Versteckttermin',
@@ -67,4 +72,27 @@ test('Kalender ausschalten: fehlt in der Leiste und im Plus-Menü, Startseite oh
   await expect(dlg.getByRole('button', { name: /Versteckttermin/ })).toHaveCount(0);
   await page.keyboard.press('Escape');
   await adminApi('/settings', { features: { calendar: true } }, 'PUT');
+});
+
+test('Schnell nacheinander ändern: zweites Bundesland und Name einer Routine gehen nicht verloren, während der Server noch speichert', async ({
+  page,
+}) => {
+  await adminApi('/settings', { holidays: { school: true, schoolRegions: ['BE'] } }, 'PUT');
+  await page.route('**/api/settings', async (r) => {
+    if (r.request().method() === 'PUT') await new Promise((done) => setTimeout(done, 150));
+    await r.fallback();
+  });
+  await page.goto('/#/settings');
+  await page.locator('.tab', { hasText: 'Kalender' }).click();
+  const states = page.getByRole('group', { name: 'Schulferien-Bundesländer' });
+  await states.getByRole('button', { name: 'Brandenburg' }).click();
+  await states.getByRole('button', { name: 'Hamburg' }).click();
+  await expect(states.locator('[aria-pressed="true"]')).toHaveText(['BE', 'BB', 'HH']);
+  await page.locator('.tab', { hasText: 'Aufgaben' }).click();
+  await page.getByLabel('Name der Routine').first().fill('Frühstart');
+  await page.getByRole('switch', { name: 'Abendroutine: erst ab Uhrzeit' }).click(); // verlässt das Feld und ändert gleich noch etwas
+  await expect(page.getByLabel('Abendroutine ab')).toHaveCount(0);
+  await expect(page.getByLabel('Name der Routine').first()).toHaveValue('Frühstart');
+  await page.reload();
+  await expect(page.getByLabel('Name der Routine').first()).toHaveValue('Frühstart');
 });

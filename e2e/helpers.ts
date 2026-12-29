@@ -4,9 +4,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { E2E_PORT } from '../playwright.config.ts';
 import type { Problem } from '../shared/problems.ts';
+import { now } from './clock.ts';
 
 export { expect };
-export const auth = (who: 'admin' | 'wall') => join(import.meta.dirname, '.auth', `${who}.json`);
+export const auth = (who: 'admin' | 'wall') => join(import.meta.dirname, '.auth', String(E2E_PORT), `${who}.json`);
 export const IPAD = { width: 1180, height: 820 };
 export const IPAD_PORTRAIT = { width: 820, height: 1180 };
 export const IPHONE = { width: 390, height: 844 };
@@ -36,7 +37,7 @@ export const erweitert = (page: Page) =>
     if (localStorage.getItem('pk.advanced') === null) localStorage.setItem('pk.advanced', '1');
   });
 /** Heute 12:00 in der Zone der Tests (playwright.config.ts stellt TZ für Testlauf, Server und Browser gleich) */
-export const noon = () => new Date(new Date().setHours(12, 0, 0, 0));
+export const noon = () => new Date(now().setHours(12, 0, 0, 0));
 /** Mittwoch dieser Woche 12:00 – für Tests, die „diese Schulwoche“ meinen (am Wochenende zeigt der Stundenplan schon die nächste) */
 export const midweek = () => {
   const d = noon();
@@ -44,11 +45,20 @@ export const midweek = () => {
   return d;
 };
 
+/** Uhr auf Mittag, kein Internet: nur der Testserver antwortet. Für jede selbst geöffnete Seite (`browser.newContext`) aufrufen.
+ *  Tests, die mehr brauchen, leiten selbst um (später angemeldet = zuerst gefragt) */
+export async function preparePage(page: Page) {
+  await page.clock.setSystemTime(noon());
+  await page.route(
+    (url) => /^https?:$/.test(url.protocol) && url.hostname !== 'localhost',
+    (r) => r.abort(),
+  );
+}
+
 export const test = base.extend<{ stable: void }>({
   stable: [
     async ({ page }, use) => {
-      await page.clock.setSystemTime(noon());
-      await page.route('https://api.open-meteo.com/**', (r) => r.abort());
+      await preparePage(page);
       // Testumgebung ohne Netz zu OpenHolidays: Ferien gelten als vorhanden (sonst stünde überall „Schulferien fehlen“); eigene Tests leiten selbst um
       await page.route('**/api/holidays/health', (r) => r.fulfill({ json: { schoolMissing: false, error: null, fetchedAt: null } }));
       // … ebenso in den fertigen Hinweisen des Servers; Tests mit eigenen Hinweisen nutzen `withProblems`
@@ -132,6 +142,17 @@ export async function addEventToday(
     },
     { title, h, m, minutes, memberIds },
   );
+}
+
+/** Termin heute anlegen, BEVOR die Seite geöffnet wird – spart das Neuladen. In Safaris Technik brach ein Neuladen direkt nach
+ *  dem Öffnen öfter ab („Frame load interrupted“), deshalb Testdaten möglichst so anlegen (Aufgaben: `adminApi('/todos', …)`). */
+export async function seedEventToday(title: string, h: number, m: number, minutes: number, memberIds: string[] = []): Promise<string> {
+  const s = now();
+  s.setHours(h, m, 0, 0);
+  const end = new Date(+s + minutes * 60_000);
+  return (
+    (await adminApi('/events', { title, start: s.toISOString(), end: end.toISOString(), allDay: false, memberIds })) as { id: string }
+  ).id;
 }
 
 /** Nichts ragt seitlich heraus, und die Pille des aktuellen Zeitraums ist ganz sichtbar */
@@ -230,3 +251,22 @@ export const forceTheme = (page: Page, theme: 'light' | 'dark') =>
     const s = (await (await r.fetch()).json()) as Record<string, unknown>;
     await r.fulfill({ json: { ...s, theme } });
   });
+
+/** Wartet, bis alle laufenden Übergänge und Bewegungen zu Ende sind – statt einer geratenen Wartezeit (Endlos-Bewegungen zählen nicht) */
+export const settled = (page: Page) =>
+  page.evaluate(async () => {
+    const frame = () => new Promise((r) => requestAnimationFrame(r));
+    await frame();
+    await frame(); // eben Ausgelöstes ist jetzt gestartet
+    const running = document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
+    await Promise.all(running.map((a) => a.finished.catch(() => undefined)));
+  });
+
+/** Termin im Raster anfassen: Finger drauf und halten, bis er sich ziehen lässt. Gibt die Lage beim Anfassen zurück */
+export async function grab(page: Page, blk: Locator) {
+  const box = (await blk.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 10);
+  await page.mouse.down();
+  await expect(blk).toHaveClass(/dragging/);
+  return box;
+}

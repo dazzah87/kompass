@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, auth, chooseView, adminApi, freshData, IPAD, IPHONE } from './helpers.ts';
+import { now } from './clock.ts';
 
 freshData();
 test.beforeEach(async () => {
@@ -10,7 +11,7 @@ test.beforeEach(async () => {
 test.use({ storageState: auth('admin'), viewport: { width: 1024, height: 768 } }); // kleines Wand-iPad
 
 const day = (offset: number) => {
-  const d = new Date();
+  const d = now();
   d.setDate(d.getDate() + offset);
   return d;
 };
@@ -64,7 +65,7 @@ test('Woche: vergangener Termin über einem früheren ist ganz grau – auch die
 });
 
 test('Monat: unter vielen Balken steht „+N weitere“ ganz sichtbar neben der Tageszahl', async ({ page }) => {
-  const mon = day(-((new Date().getDay() + 6) % 7)); // Montag dieser Woche: immer im Monat zu sehen
+  const mon = day(-((now().getDay() + 6) % 7)); // Montag dieser Woche: immer im Monat zu sehen
   const end = new Date(mon);
   end.setDate(end.getDate() + 7);
   for (const t of ['Urlaub A', 'Urlaub B', 'Ferien C', 'Kita zu D'])
@@ -89,7 +90,7 @@ test('Monat: unter vielen Balken steht „+N weitere“ ganz sichtbar neben der 
 });
 
 test('Monat: Symbol vorn hängt am Titel, das Wort darf trotzdem trennen (kein „Wochenein / kauf“)', async ({ page }) => {
-  await timed('🛒 Wocheneinkauf', at(new Date().getDate() > 1 ? -1 : 1, 9), 60); // nicht heute: die Kachel ist voll (setup.ts)
+  await timed('🛒 Wocheneinkauf', at(now().getDate() > 1 ? -1 : 1, 9), 60); // nicht heute: die Kachel ist voll (setup.ts)
   await page.goto('/#/calendar');
   await chooseView(page, 'Monat');
   const title = page.locator('.mchip .mtt', { hasText: 'Wocheneinkauf' }).first();

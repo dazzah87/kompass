@@ -2,11 +2,12 @@
 // Ohne echtes Google-Konto: Konto und Termin werden im Browser untergeschoben, der Server-Teil ist in server/sync/people.test.ts geprüft.
 import type { Page } from '@playwright/test';
 import { test, expect, auth, IPAD, IPHONE, chooseView, freshData } from './helpers.ts';
+import { now } from './clock.ts';
 
 freshData();
 
 const at = (h: number, m: number) => {
-  const d = new Date();
+  const d = now();
   d.setHours(h, m, 0, 0);
   return d.toISOString();
 };

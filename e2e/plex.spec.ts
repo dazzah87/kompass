@@ -1,7 +1,7 @@
 // Bereich „Musik“ mit Plex: ein Player (Bühne links, Regal rechts; iPhone Leiste unten). Plex ist hier simuliert (die
 // Testumgebung hat keinen Plex-Server, die Antworten des Kompass-Rechners kommen aus page.route); Ton „läuft“ ohne Netz.
 import type { Page } from '@playwright/test';
-import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, expectWheelScrolls } from './helpers.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, expectWheelScrolls, settled } from './helpers.ts';
 
 freshData();
 const SHOTS = process.env.HOME_SHOTS; // Ordner für Bilder (nur auf Wunsch)
@@ -187,7 +187,7 @@ test.describe('Musik mit Plex', () => {
     await bar.getByRole('button', { name: /Player öffnen/ }).click();
     const sheet = page.getByRole('dialog', { name: 'Player' });
     await expect(sheet.getByRole('button', { name: 'Nächster Titel' })).toBeVisible();
-    await page.waitForTimeout(600); // Fenster fertig eingeblendet
+    await settled(page);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/musik-iphone-offen.png` });
   });
 
@@ -216,20 +216,20 @@ test.describe('Musik mit Plex', () => {
     await page.locator('.plex-tile').nth(2).click();
     await page.getByRole('button', { name: /Lied 3/ }).click();
     await page.getByRole('button', { name: 'Alben' }).click();
-    await page.waitForTimeout(600);
+    await settled(page);
     await page.screenshot({ path: `${SHOTS}/musik-ipad-hell.png` });
     await page.locator('.plex-tile').nth(2).click();
     await page.evaluate(() => {
       document.documentElement.dataset.theme = 'dark';
     });
-    await page.waitForTimeout(600);
+    await settled(page);
     await page.screenshot({ path: `${SHOTS}/musik-ipad-dunkel-album.png` });
     await page.evaluate(() => {
       document.documentElement.dataset.theme = 'light';
     });
     await page.setViewportSize({ width: IPHONE.width, height: IPHONE.height });
     await page.getByRole('button', { name: 'Alben' }).click();
-    await page.waitForTimeout(400);
+    await settled(page);
     await page.screenshot({ path: `${SHOTS}/musik-iphone.png` });
   });
 });

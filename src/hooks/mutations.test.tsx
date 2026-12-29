@@ -95,6 +95,18 @@ describe('weitere Änderungen', () => {
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['events'] });
   });
 
+  it('Einstellungen: schnelle Änderungen hintereinander bauen aufeinander auf', async () => {
+    const { qc, wrapper } = setup();
+    qc.setQueryData(['settings'], { n: 0 });
+    // Server antwortet erst später mit dem gespeicherten Stand
+    const send = vi.spyOn(api, 'saveSettings').mockImplementation((p) => new Promise((done) => setTimeout(() => done(p as never), 5)));
+    const { result } = renderHook(() => useSaveSettings(), { wrapper });
+    const more = (now: unknown) => ({ n: (now as { n: number }).n + 1 }) as never;
+    await act(() => Promise.all([1, 2, 3].map(() => result.current.mutateAsync(more))));
+    expect(send.mock.calls.map(([p]) => p)).toEqual([{ n: 1 }, { n: 2 }, { n: 3 }]);
+    expect(qc.getQueryData(['settings'])).toEqual({ n: 3 });
+  });
+
   it('useFamilyMutation lädt danach die genannten Daten neu und trägt errorShown weiter', async () => {
     const { qc, wrapper } = setup();
     const invalidate = vi.spyOn(qc, 'invalidateQueries');

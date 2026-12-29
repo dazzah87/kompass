@@ -69,7 +69,12 @@ Neue Tests: in die passende Datei, Hilfen (`IPAD`, `IPHONE`, `chooseView`, `addE
 - „Ist nicht da“ erst nach einem sichtbaren Zeichen, dass die Seite fertig ist (z. B. eine andere Karte derselben Liste).
 - „Es ging keine Anfrage ab“: `trackFetches(page)` vor `page.goto`, danach `fetchCount(page, /^DELETE \/api\/…/)`.
 - Fristen (z. B. 6 s für „Rückgängig“): `page.clock.install(…)` vor `page.goto`, dann `page.clock.runFor(UNDO_MS + 500)` statt echt zu warten.
-- Uhrzeit: Browser startet jeden Test auf heute 12:00 (`noon()`), der Testserver läuft mit echter Zeit am selben Tag. `playwright.config.ts` stellt Testlauf, Server und Browser auf eine Zone (`E2E_ZONE`), damit `setHours(…)` überall dieselbe Uhrzeit meint – auch auf einem Rechner in UTC.
+- Uhrzeit: **Feste Uhr** (`scripts/testClock.ts`): Unit-Tests, Testlauf und Testserver stehen auf Mi 09.12.2026, 12:00, der Browser startet jeden Test auf 12:00 desselben Tages (`noon()`). In Browser-Tests `now()` aus `e2e/clock.ts` statt `new Date()` (eslint achtet darauf). `playwright.config.ts` stellt Testlauf, Server und Browser auf eine Zone (`E2E_ZONE`), damit `setHours(…)` überall dieselbe Uhrzeit meint – auch auf einem Rechner in UTC.
+- Anderer Tag zum Gegenprüfen (nach Änderungen an Datum oder Uhrzeit): `TEST_NOW=2026-12-31T23:00 npm run e2e` (der Lauf soll nicht über Mitternacht gehen, die Testtermine liegen auf dem Starttag), echte Uhr mit `TEST_NOW=echt`.
+- Weitere Seiten im selben Test (`browser.newContext`): `preparePage(page)` stellt Uhr und Internet-Sperre ein wie bei der Hauptseite.
+- Bewegungen: `settled(page)` wartet, bis alle Übergänge zu Ende sind. Termin ziehen: `grab(page, blk)`.
+- Testdaten vor `page.goto` anlegen (`seedEventToday`, `adminApi`), nicht danach mit `page.reload()`: Safaris Technik bricht das Neuladen sonst manchmal ab.
+- Kein Internet: `scripts/testServer.ts` und `e2e/helpers.ts` sperren fremde Adressen, Antworten mit `page.route` vorgeben.
 
 ### Bildvergleich (freiwillig, ausgelagert)
 
@@ -89,7 +94,7 @@ Feste Uhrzeit (Mi 13.03.2030, 10:30) und eigene Termine ⇒ jedes Bild ist jedes
 Check auf `main` prüft das Ergebnis. Ein Bildvergleich ist dafür nicht nötig; Screenshots iPad/iPhone ansehen reicht.
 
 **Schneller:** In GitHub laufen die Oberflächen-Tests in vier Teilen gleichzeitig (`--shard=1/4` … `4/4`, je mit eigenem Testserver);
-lokal geht dasselbe mit `npm run e2e -- --shard=1/4`.
+lokal geht dasselbe mit `npm run e2e -- --shard=1/4`, mehrere gleichzeitig mit eigenem Anschluss je Teil (`E2E_PORT=8791 …`).
 
 Schlägt ein Browser-Test fehl, liegen Screenshots im Artefakt `playwright-ergebnisse`.
 

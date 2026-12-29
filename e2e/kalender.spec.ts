@@ -1,6 +1,7 @@
 // Kalender: Ansichten (Tag, Woche, 2 Wochen, Monat, iPhone-Liste), Termine anlegen/ziehen/wischen, Überschneidungen, Karte.
 import { join } from 'node:path';
 import {
+  seedEventToday,
   test,
   expect,
   auth,
@@ -17,8 +18,10 @@ import {
   WEATHER,
   trackFetches,
   fetchCount,
+  grab,
 } from './helpers.ts';
 import { UNDO_MS } from '../src/lib/undo.ts';
+import { now } from './clock.ts';
 
 freshData();
 // Jeder Test beginnt mit demselben Datenstand: Termine früherer Tests (gleiche Uhrzeit, Überschneidungen) machten
@@ -162,7 +165,7 @@ test.describe('Kalender', () => {
     await expect(dlg).toHaveCount(0);
     expect(posts).toBe(1);
     const day = 86400_000,
-      q = `from=${new Date(Date.now() - 2 * day).toISOString()}&to=${new Date(Date.now() + 2 * day).toISOString()}`;
+      q = `from=${new Date(+now() - 2 * day).toISOString()}&to=${new Date(+now() + 2 * day).toISOString()}`;
     const all = (await adminApi(`/events?${q}`, undefined, 'GET')) as { title: string }[];
     expect(all.filter((e) => e.title === 'Doppelt getippt')).toHaveLength(1);
   });
@@ -187,9 +190,8 @@ test.describe('Kalender', () => {
 
   test('Zweimal kurz hintereinander ziehen: kein Schein-Konflikt mit der eigenen ersten Verschiebung', async ({ page }) => {
     await page.setViewportSize(IPAD);
+    await seedEventToday('Zweimal-Zug', 8, 0, 60);
     await page.goto('/#/calendar');
-    await addEventToday(page, 'Zweimal-Zug', 8, 0, 60);
-    await page.reload();
     await chooseView(page, 'Woche');
     const blk = page.locator('.blk', { hasText: 'Zweimal-Zug' });
     await gridToTop(page);
@@ -199,10 +201,7 @@ test.describe('Kalender', () => {
       await r.continue().catch(() => {});
     });
     const drag = async () => {
-      const box = (await blk.boundingBox())!;
-      await page.mouse.move(box.x + box.width / 2, box.y + 10);
-      await page.mouse.down();
-      await page.waitForTimeout(600);
+      const box = await grab(page, blk);
       await page.mouse.move(box.x + box.width / 2, box.y + 10 + 46, { steps: 6 });
       await page.mouse.up();
     };
@@ -219,7 +218,7 @@ test.describe('Kalender', () => {
     const live = page.waitForResponse((r) => r.url().endsWith('/api/stream'));
     await page.goto('/#/calendar');
     await live;
-    const day = new Date();
+    const day = now();
     day.setHours(0, 0, 0, 0);
     const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const next = new Date(day);
@@ -437,7 +436,7 @@ test.describe('Kalender', () => {
   });
 
   test('Neu → Termin beginnt zur nächsten vollen Stunde, nicht minutengenau', async ({ page }) => {
-    await page.clock.setSystemTime(new Date(new Date().setHours(12, 52, 0, 0))); // „krumme“ Uhrzeit
+    await page.clock.setSystemTime(new Date(now().setHours(12, 52, 0, 0))); // „krumme“ Uhrzeit
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await page.getByRole('button', { name: 'Neu', exact: true }).click();
@@ -470,7 +469,7 @@ test.describe('Kalender', () => {
 
   test('Termin aus einem Abo mit Link: Knopf „Zu-/Absage in SpielerPlus“ öffnet das Original in neuem Tab', async ({ page }) => {
     await page.setViewportSize(IPAD);
-    const start = new Date();
+    const start = now();
     start.setHours(20, 15, 0, 0); // nicht in der Sammelkarte des Tests davor (19 Uhr)
     await page.route(/\/api\/events\?/, async (r) => {
       const res = await r.fetch();
@@ -532,9 +531,8 @@ test.describe('Kalender', () => {
 
   test('Woche: Raster wächst mit den Terminen – Termin um 5 Uhr erweitert die immer sichtbaren 8–18 Uhr', async ({ page }) => {
     await page.setViewportSize(IPAD);
+    const id = await seedEventToday('Frühdienst', 5, 0, 30);
     await page.goto('/#/calendar');
-    const id = await addEventToday(page, 'Frühdienst', 5, 0, 30);
-    await page.reload();
     await chooseView(page, 'Woche');
     // vorher fest ab 6 Uhr (erste Beschriftung 7) – jetzt beginnt das Raster spätestens um 5 Uhr
     await expect.poll(async () => Number(await page.locator('.tg-body .hours span').first().textContent())).toBeLessThanOrEqual(6);
@@ -549,9 +547,8 @@ test.describe('Kalender', () => {
     page,
   }) => {
     await page.setViewportSize(IPAD);
+    const id = await seedEventToday('Adventsmarktbesuch', 16, 0, 120);
     await page.goto('/#/calendar');
-    const id = await addEventToday(page, 'Adventsmarktbesuch', 16, 0, 120);
-    await page.reload();
     await chooseView(page, 'Woche');
     const tx = page.locator('.blk', { hasText: 'Adventsmarktbesuch' }).locator('.tx');
     await expect(tx).toBeVisible();
@@ -565,9 +562,8 @@ test.describe('Kalender', () => {
     page,
   }) => {
     await page.setViewportSize(IPAD);
+    const id = await seedEventToday('Langer Vormittag', 8, 30, 330); // läuft um 10 Uhr (2 h vor „jetzt“ = 12 Uhr)
     await page.goto('/#/calendar');
-    const id = await addEventToday(page, 'Langer Vormittag', 8, 30, 330); // läuft um 10 Uhr (2 h vor „jetzt“ = 12 Uhr)
-    await page.reload();
     await chooseView(page, 'Woche');
     const blk = page.locator('.blk', { hasText: 'Langer Vormittag' });
     await expect(blk).toBeVisible();
@@ -587,7 +583,7 @@ test.describe('Kalender', () => {
   });
 
   test('Tag am iPad: Ganztägiges als Leiste oben (Chips), nicht unter „Jetzt“/„Gleich“; mehrtägig mit Uhrzeit ebenso', async ({ page }) => {
-    const d = new Date();
+    const d = now();
     const reise = (await adminApi('/events', {
       title: 'Reise-Test',
       start: new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, 8).toISOString(),
@@ -682,9 +678,12 @@ test.describe('Kalender', () => {
     const cell = page.locator('.mcell.today');
     await expect(cell.locator('.mmore')).toBeVisible(); // volle Kachel (setup.ts: zwölf Termine heute)
     const bar = page.locator('.mbar', { hasText: 'Ferienlager' }).first();
-    const barB = (await bar.boundingBox())!;
-    const chipB = (await cell.locator('.mchip').first().boundingBox())!;
-    expect(chipB.y).toBeGreaterThanOrEqual(barB.y + barB.height - 1);
+    // toPass: die Ansicht zoomt beim Wechsel noch kurz, erst danach stimmen beide Maße zusammen
+    await expect(async () => {
+      const barB = (await bar.boundingBox())!;
+      const chipB = (await cell.locator('.mchip').first().boundingBox())!;
+      expect(chipB.y).toBeGreaterThanOrEqual(barB.y + barB.height - 1);
+    }).toPass({ timeout: 5000 });
     const day = (await cell.locator('.mday').boundingBox())!;
     expect(day.height).toBeGreaterThanOrEqual(27); // 28 px wie in --dlab gerechnet
   });
@@ -705,9 +704,8 @@ test.describe('Kalender', () => {
     page,
   }) => {
     await page.setViewportSize(IPAD);
+    const id = await seedEventToday('Dienstreise', 8, 0, 58 * 60);
     await page.goto('/#/calendar');
-    const id = await addEventToday(page, 'Dienstreise', 8, 0, 58 * 60);
-    await page.reload();
     await chooseView(page, '2 Wochen');
     await expect(page.locator('.mbar', { hasText: 'Dienstreise' }).first()).toBeVisible();
     await expect(page.locator('.mchip', { hasText: 'Dienstreise' })).toHaveCount(0);
@@ -1031,17 +1029,13 @@ test.describe('Kalender', () => {
 
   test('Ziehen ohne Netz: Meldung, Termin springt an die alte Stelle zurück', async ({ page }) => {
     await page.setViewportSize(IPAD);
+    await seedEventToday('Offline-Zieh', 8, 0, 60);
     await page.goto('/#/calendar');
-    await addEventToday(page, 'Offline-Zieh', 8, 0, 60);
-    await page.reload();
     await chooseView(page, 'Woche');
     const blk = page.locator('.blk', { hasText: 'Offline-Zieh' });
     await gridToTop(page);
-    const box = (await blk.boundingBox())!;
     await page.route('**/api/**', (r) => r.abort('internetdisconnected')); // Speichern und Neuladen scheitern
-    await page.mouse.move(box.x + box.width / 2, box.y + 10);
-    await page.mouse.down();
-    await page.waitForTimeout(600);
+    const box = await grab(page, blk);
     await page.mouse.move(box.x + box.width / 2, box.y + 10 + 46, { steps: 6 });
     await page.mouse.up();
     await expect(page.locator('.toast')).toContainText('nicht verschoben');
@@ -1080,24 +1074,20 @@ test.describe('Kalender', () => {
   test('Ziehen, während ein anderes Gerät den Termin geändert hat: nicht still überschrieben, Termin springt zurück', async ({ page }) => {
     await page.route('**/api/stream', (r) => r.abort()); // dieses Gerät erfährt von der Änderung am Handy nichts
     await page.setViewportSize(IPAD);
+    const id = await seedEventToday('Konflikt-Zug', 8, 0, 60);
     await page.goto('/#/calendar');
-    const id = await addEventToday(page, 'Konflikt-Zug', 8, 0, 60);
-    await page.reload();
     await chooseView(page, 'Woche');
     const blk = page.locator('.blk', { hasText: 'Konflikt-Zug' });
     await gridToTop(page);
     const before = (await adminApi(`/events/${id}`, { notes: 'am Handy ergänzt' }, 'PATCH')) as { start: string };
-    const box = (await blk.boundingBox())!;
-    await page.mouse.move(box.x + box.width / 2, box.y + 10);
-    await page.mouse.down();
-    await page.waitForTimeout(600);
+    const box = await grab(page, blk);
     await page.mouse.move(box.x + box.width / 2, box.y + 10 + 46, { steps: 6 });
     await page.mouse.up();
     await expect(page.locator('.toast')).toContainText(
       'nicht verschoben – Dieser Termin wurde inzwischen auf einem anderen Gerät geändert',
     );
     const saved = (await adminApi(
-      `/events?from=${new Date(Date.now() - 86_400_000).toISOString()}&to=${new Date(Date.now() + 86_400_000).toISOString()}`,
+      `/events?from=${new Date(+now() - 86_400_000).toISOString()}&to=${new Date(+now() + 86_400_000).toISOString()}`,
       undefined,
       'GET',
     )) as { id: string; start: string; notes?: string }[];
@@ -1108,27 +1098,19 @@ test.describe('Kalender', () => {
 
   test('Termin lange halten und ziehen: verschoben, mit Rückgängig', async ({ page }) => {
     await page.setViewportSize(IPAD);
+    await seedEventToday('Zieh-Test', 8, 0, 60);
     await page.goto('/#/calendar');
-    await addEventToday(page, 'Zieh-Test', 8, 0, 60);
-    await page.reload();
     await chooseView(page, 'Woche'); // Zeitraster (Tag zeigt am iPad „Jetzt & gleich“)
     const blk = page.locator('.blk', { hasText: 'Zieh-Test' });
     await gridToTop(page);
-    const box = (await blk.boundingBox())!;
-    await page.mouse.move(box.x + box.width / 2, box.y + 10);
-    await page.mouse.down();
-    await page.waitForTimeout(600);
-    await expect(blk).toHaveClass(/dragging/);
+    const box = await grab(page, blk);
     await page.mouse.move(box.x + box.width / 2, box.y + 10 + 46, { steps: 6 }); // +1 Std. (46 px je Stunde bei „Normal“)
     await page.mouse.up();
     await expect(page.locator('.toast')).toContainText('09:00–10:00');
     await expect(page.locator('.modal')).toHaveCount(0); // kein Formular nach dem Ziehen
     // nur lange halten, nicht bewegen: nichts speichern, keine Meldung
     await page.getByRole('button', { name: 'Rückgängig' }).waitFor({ state: 'detached', timeout: 8000 });
-    const b0 = (await blk.boundingBox())!;
-    await page.mouse.move(b0.x + b0.width / 2, b0.y + 10);
-    await page.mouse.down();
-    await page.waitForTimeout(600);
+    await grab(page, blk);
     await page.mouse.up();
     await page.waitForTimeout(300);
     await expect(page.locator('.toast')).toHaveCount(0);
@@ -1137,14 +1119,12 @@ test.describe('Kalender', () => {
     await expect(blk.locator('.bm')).toHaveText('09:00 – 10:00'); // eine Stunde: wie alle „von – bis“ über dem Titel
     // Rückgängig nach erneutem Ziehen
     await gridToTop(page);
-    const b2 = (await blk.boundingBox())!;
-    await page.mouse.move(b2.x + b2.width / 2, b2.y + 10);
-    await page.mouse.down();
-    await page.waitForTimeout(600);
+    const b2 = await grab(page, blk);
     await page.mouse.move(b2.x + b2.width / 2, b2.y + 10 + 29, { steps: 4 });
     await page.mouse.up();
+    const saved = page.waitForResponse((r) => r.request().method() !== 'GET' && r.url().includes('/api/'));
     await page.getByRole('button', { name: 'Rückgängig' }).click();
-    await page.waitForTimeout(500);
+    await saved;
     await page.reload();
     await chooseView(page, 'Woche');
     await expect(blk.locator('.bm')).toHaveText('09:00 – 10:00'); // eine Stunde: wie alle „von – bis“ über dem Titel
@@ -1171,9 +1151,8 @@ test.describe('Kalender', () => {
 
   test('iPhone: Tagesliste lässt sich nicht seitlich verschieben (auch mit „Heute“-Hintergrund)', async ({ page }) => {
     await page.setViewportSize(IPHONE);
+    await seedEventToday('Termin mit einem sehr langen Ort', 12, 30, 60);
     await page.goto('/#/calendar');
-    await addEventToday(page, 'Termin mit einem sehr langen Ort', 12, 30, 60);
-    await page.reload();
     await chooseView(page, 'Woche');
     const list = page.locator('.agenda');
     await list.locator('.ag-day.today .ag-item').first().waitFor();
@@ -1192,9 +1171,8 @@ test.describe('Kalender', () => {
 
   test('Termin über Mitternacht: „ab“/„bis“ statt „22:00 – 01:00“; Warnzeichen wird im Termin erklärt', async ({ page }) => {
     await page.setViewportSize(IPAD);
+    await seedEventToday('Nachtfahrt', 22, 0, 180);
     await page.goto('/#/calendar');
-    await addEventToday(page, 'Nachtfahrt', 22, 0, 180);
-    await page.reload();
     await chooseView(page, 'Woche'); // Zeitraster (Tag zeigt am iPad „Jetzt & gleich“)
     const segs = page.locator('.blk', { hasText: 'Nachtfahrt' }).locator('.bm');
     await expect(segs.first()).toHaveText('ab 22:00');

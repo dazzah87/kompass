@@ -2,16 +2,17 @@
 // Ohne echtes Google-Konto: Termine werden im Browser untergeschoben, das Mitlesen ist in server/sync/*.test.ts geprüft.
 import type { Page } from '@playwright/test';
 import { test, expect, auth, IPAD, IPHONE, adminApi, freshData } from './helpers.ts';
+import { now } from './clock.ts';
 
 freshData();
 
 const at = (h: number, m: number) => {
-  const d = new Date();
+  const d = now();
   d.setHours(h, m, 0, 0);
   return d.toISOString();
 };
 const tomorrow = (n = 1) => {
-  const d = new Date();
+  const d = now();
   d.setDate(d.getDate() + n);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
@@ -130,8 +131,8 @@ test.describe('Erinnerung je eigenem Termin', () => {
       await pick.selectOption({ label: '1 Tag vorher' });
       await dlg.getByRole('button', { name: 'Speichern' }).click();
       await expect(dlg).toHaveCount(0);
-      const from = new Date(Date.now() - 2 * 86400_000).toISOString(),
-        to = new Date(Date.now() + 9 * 86400_000).toISOString();
+      const from = new Date(+now() - 2 * 86400_000).toISOString(),
+        to = new Date(+now() + 9 * 86400_000).toISOString();
       const saved = (
         (await adminApi(`/events?from=${from}&to=${to}`, undefined, 'GET')) as {
           id: string;

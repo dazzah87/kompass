@@ -1,11 +1,12 @@
 // Termine für mehrere Personen: neutral mit einem Abschnitt der Farbleiste je Person; Urlaub mit ausgewählten Personen am Wand-iPad.
 import { test, expect, auth, adminApi, chooseView, freshData, noon } from './helpers.ts';
+import { now } from './clock.ts';
 
 freshData();
 test.use({ storageState: auth('wall'), viewport: { width: 1024, height: 748 } });
 
 const key = (offset: number) => {
-  const d = new Date();
+  const d = now();
   d.setDate(d.getDate() + offset);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };

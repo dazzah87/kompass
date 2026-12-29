@@ -1,12 +1,13 @@
 // Letzter Stand bei Ausfall: Kompass-Rechner nicht erreichbar ⇒ die App zeigt weiter den zuletzt geladenen Stand
 // (mit Hinweis „Stand von …“), Blättern geht im Vorrat; abgemeldet ⇒ nichts bleibt auf dem Gerät.
 import { LIVE_PING_MS, LIVE_STALE_MS } from '../shared/live.ts';
-import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, noon } from './helpers.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, noon, preparePage } from './helpers.ts';
+import { now } from './clock.ts';
 
 freshData();
 
 const at = (daysFromToday: number, h: number) => {
-  const d = new Date();
+  const d = now();
   d.setDate(d.getDate() + daysFromToday);
   d.setHours(h, 0, 0, 0);
   return d;
@@ -88,6 +89,7 @@ test.describe('Letzter Stand bei Ausfall', () => {
     })) as { id: string };
     const ctx = await browser.newContext({ viewport: IPHONE, storageState: { cookies: [], origins: [] } }); // eigenes Login, nicht das des Admins
     const page = await ctx.newPage();
+    await preparePage(page);
     try {
       await page.goto('/');
       await page.evaluate(() =>

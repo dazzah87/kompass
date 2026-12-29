@@ -3,7 +3,7 @@
   background: var(--app);
   color: var(--text);
 }
-[data-theme='dark'] .home-cover.logo {
+[data-theme='dark'] .home-cover.has-logo {
   filter: brightness(0.85);
 }
 /* Musik ohne Plex: die Sender füllen das Regal groß und mit Namen, statt klein in der Ecke zu stehen.

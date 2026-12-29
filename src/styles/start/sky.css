@@ -11,12 +11,16 @@
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.sky svg {
+/* nachts trägt der Mond die Farbe: Weiß statt Sonnengelb */
+.sky.night {
+  --sun: #fff;
+}
+.sky > svg {
   grid-column: 1 / -1;
   width: 100%;
   overflow: visible; /* tiefe Sonne: der Schein reicht etwas über den Rand */
 }
-.sky path {
+.sky > svg path:not(.sky-area) {
   fill: none;
   stroke-linecap: round;
 }
@@ -26,13 +30,31 @@
   stroke-width: 2px;
 }
 .sky-way {
-  stroke-dasharray: 1 7;
+  stroke-dasharray: 5 6;
 }
 .sky-done {
   stroke: var(--sun);
   stroke-width: 3px;
   stroke-dasharray: 1 1;
   animation: sky-rise 1.6s var(--ease);
+}
+/* zurückgelegter Teil des Tages: getönte Fläche unter dem Bogen, blendet ein, während die Sonne wandert */
+.sky-area {
+  animation: sky-in 1.6s var(--ease);
+}
+.sky-tint {
+  stop-color: var(--sun);
+}
+.sky-end {
+  fill: var(--sun);
+}
+.sky span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.sky span svg {
+  color: var(--sun);
 }
 .sky-sun,
 .sky-glow {
@@ -44,21 +66,20 @@
   transform-origin: center;
   animation: sky-breathe 5s ease-in-out infinite;
 }
-.sky.night .sky-done {
-  stroke: #fff;
-}
-.sky.night .sky-glow {
-  fill: #fff;
-}
 .sky-back {
   fill: #17305a;
 }
-.sky .sky-moon {
+.sky > svg path.sky-moon:not(.sky-area) {
   fill: #fff;
 }
 @keyframes sky-rise {
   from {
     stroke-dashoffset: 1;
+  }
+}
+@keyframes sky-in {
+  from {
+    opacity: 0;
   }
 }
 @keyframes sky-breathe {
@@ -78,6 +99,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sky-done,
+  .sky-area,
   .sky-glow {
     animation: none;
   }

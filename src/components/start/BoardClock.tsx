@@ -50,7 +50,7 @@ export function BoardClock({ now }: { now: Date }) {
       </div>
       {on && !w && wx.isError && (
         <button type="button" className="bd-wx press" onClick={() => void wx.refetch()}>
-          <CloudOff size={28} strokeWidth={1.75} aria-hidden />
+          <CloudOff size={24} strokeWidth={1.75} aria-hidden />
           <span>
             Wetter nicht erreichbar
             <small>Antippen versucht es noch einmal</small>

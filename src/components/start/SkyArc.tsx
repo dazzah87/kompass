@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Sunrise, Sunset } from 'lucide-react';
 import { arcPoint, type Sky } from '../../lib/sky';
 import { reducedMotion } from '../../lib/starFlight';
 
@@ -9,6 +10,7 @@ const MOON = 'M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 
 export function SkyArc({ sky }: { sky: Sky }) {
   const [moves] = useState(() => !reducedMotion());
   const { x, y } = arcPoint(sky.t);
+  const [From, To] = sky.day ? [Sunrise, Sunset] : [Sunset, Sunrise];
   const text = sky.day ? `Sonnenaufgang ${sky.from}, Sonnenuntergang ${sky.to}` : `Nacht, Sonnenaufgang ${sky.to}`;
   return (
     <div className={`sky${sky.day ? '' : ' night'}`} role="img" aria-label={text}>
@@ -16,9 +18,16 @@ export function SkyArc({ sky }: { sky: Sky }) {
         <clipPath id="sky-horizon">
           <path d="M-20-20H220V82H-20z" />
         </clipPath>
+        <linearGradient id="sky-fade" x1="0" y1="14" x2="0" y2="82" gradientUnits="userSpaceOnUse">
+          <stop className="sky-tint" offset="0" stopOpacity=".42" />
+          <stop className="sky-tint" offset="1" stopOpacity=".08" />
+        </linearGradient>
+        <path className="sky-area" fill="url(#sky-fade)" d={`M18 82A82 68 0 0 1 ${x} ${y}V82Z`} />
         <path className="sky-way" d="M18 82A82 68 0 0 1 182 82" />
         <path className="sky-done" pathLength={1} d={`M18 82A82 68 0 0 1 ${x} ${y}`} />
-        <path className="sky-line" d="M4 82H196" />
+        <path className="sky-line" d="M0 82H200" />
+        <circle className="sky-end" cx="18" cy="82" r="4" />
+        <circle className="sky-end" cx="182" cy="82" r="4" />
         <g clipPath="url(#sky-horizon)">
           <g>
             {moves && (
@@ -42,8 +51,12 @@ export function SkyArc({ sky }: { sky: Sky }) {
           </g>
         </g>
       </svg>
-      <span>{sky.from}</span>
-      <span>{sky.to}</span>
+      <span>
+        <From size={16} aria-hidden /> {sky.from}
+      </span>
+      <span>
+        <To size={16} aria-hidden /> {sky.to}
+      </span>
     </div>
   );
 }

@@ -66,7 +66,7 @@ describe('Design-Skala', () => {
       (d) =>
         !own.has(d.f) &&
         /^(transition|animation)(-duration|-timing-function)?$/.test(d.prop) &&
-        !/quiet-in|spin|sky-(rise|breathe)/.test(d.value) &&
+        !/quiet-in|spin|sky-(rise|in|breathe)/.test(d.value) &&
         /\d(\.\d+)?m?s\b|\bease\b/.test(d.value.replace(/var\([^()]*\)/g, '')),
     );
     expect(off.map((d) => `${d.f}: ${d.prop}: ${d.value}`)).toEqual([]);

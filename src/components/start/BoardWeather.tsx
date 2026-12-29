@@ -23,7 +23,7 @@ export function BoardWeather({ w, picked, onPick }: { w: Weather; picked: number
         aria-expanded={!!pop.anchor}
         aria-label={`Wetter${name && ` am ${name}`}: ${temp}°, ${cur.label}, ${settings.location.name}. Vorhersage zeigen`}
       >
-        <cur.icon size={28} strokeWidth={1.75} aria-hidden />
+        <cur.icon size={24} strokeWidth={1.75} aria-hidden />
         <b>{temp}°</b>
         <span>
           {cur.label}

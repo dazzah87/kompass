@@ -72,6 +72,26 @@ def hints() -> None:
             print(f"Spickzettel: {e}", file=sys.stderr, flush=True)
 
 
+LOOP = 2.4  # ab diesem Wert wiederholt sich der Text nur noch („Kodem, Kodem, …“; Grenze wie in faster-whisper)
+
+
+def recognize(model, audio, hint: str) -> str:
+    """Ein Stück erkennen. Unklare Stellen (Lärm, zwei Stimmen) versucht faster-whisper sonst bis zu sechsmal: auf der
+    Seedbox bis zu 38 s je Stück, dann fallen die nächsten weg. Darum nur ein zweiter Versuch und eine Höchstlänge."""
+    segments, _ = model.transcribe(
+        audio,
+        language="de",
+        beam_size=1,
+        temperature=[0.0, 0.2],
+        best_of=2,
+        max_new_tokens=128,  # 10 s schnelles Sprechen sind höchstens etwa 100 Wortteile
+        vad_filter=True,
+        condition_on_previous_text=False,
+        hotwords=hint or None,
+    )
+    return " ".join(s.text.strip() for s in segments if s.compression_ratio <= LOOP).strip()
+
+
 def main() -> int:
     if len(sys.argv) != 3:
         print("Aufruf: listen.py <Modell-Ordner> <Stream-Adresse>", file=sys.stderr)
@@ -83,15 +103,7 @@ def main() -> int:
     threading.Thread(target=hints, daemon=True).start()
     while (item := chunks.get()) is not None:
         at, audio = item
-        segments, _ = model.transcribe(
-            audio,
-            language="de",
-            beam_size=1,
-            vad_filter=True,
-            condition_on_previous_text=False,
-            hotwords=HINT["text"] or None,
-        )
-        text = " ".join(s.text.strip() for s in segments).strip()
+        text = recognize(model, audio, HINT["text"])
         print(json.dumps({"at": at, "text": text[:2000]}, ensure_ascii=False), flush=True)
     return 1
 

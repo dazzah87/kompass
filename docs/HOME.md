@@ -35,7 +35,7 @@ und die Schlagzeilen, die der Sender in seiner Themenzeile im Stream mitschickt,
 
 **Mithören:** Der Kompass-Rechner hört Inforadio selbst mit, solange jemand die Karte offen hat (`server/addons/news/listen.ts`
 startet `scripts/listen.py`; nach 90 s ohne Abruf ist Schluss). Die Spracherkennung (faster-whisper, Modell „small“ – genauere schafft die Seedbox nicht in Echtzeit, gemessen am 16.12.2026 je 10-s-Stück: small 5,8 s, medium 29,9 s, large-v3-turbo 48,7 s) läuft
-nur auf diesem Rechner und schreibt alle 10 Sekunden mit, was gesagt wurde (das Thema kommt aus den letzten 20 Sekunden,
+nur auf diesem Rechner. Unklare Stellen versucht sie höchstens ein zweites Mal, sonst fielen die nächsten Stücke weg; Text, der sich nur noch wiederholt, wird verworfen (`recognize` in `scripts/listen.py`). Parakeet v3 (NVIDIA) lief am 29.12.2026 eine halbe Stunde zum Vergleich mit: schneller und vollständiger, aber nicht mehr richtige Karten und ohne Spickzettel – deshalb bleibt Whisper. Die Erkennung schreibt alle 10 Sekunden mit, was gesagt wurde (das Thema kommt aus den letzten 20 Sekunden,
 die Karte fragt dann alle 5 Sekunden nach); nichts davon wird gespeichert, nur die letzten
 3 Minuten liegen im Speicher. Aus dem Text werden die auffälligsten Hauptwörter zum Thema, etwa „Landwirte · Sternfahrt ·
 Traktoren“ (`shared/addons/news/heard.ts`) – auch für jede einzelne Meldung in den Nachrichten. Werbung und Musik ergeben meist keine

@@ -21,8 +21,8 @@ Bis zur Beta darf sich das Design ändern (`CLAUDE.md`). Was sich ändert, ände
 ## Form „Fläche & Kreis“
 
 - **Helle Karten liegen auf getönten Flächen.** Kein Rahmen um eine Fläche. Karten darin haben höchstens eine feine Linie und einen Hauch Schatten.
-- **Inhalt ist weich gerundet, außen runder als innen:** Flächen, Spalten und Fenster stärker, Karten und Termine weniger, Chips am wenigsten.
-- **Die Startseite ist eckiger** (Wunsch des Nutzers, 29.12.2026): Flächen mit der mittleren, Termine, Schilder und „in 40 Min“ mit der kleinsten Rundung, passend zum Kalender.
+- **Inhalt ist weich gerundet, außen runder als innen:** Flächen, Spalten und Fenster etwas stärker, Karten und Termine weniger, Chips am wenigsten.
+- **Ecken überall gleich und nur leicht rund** (Wunsch des Nutzers, 29.12.2026): Startseite, Listen, Aufgaben und Einstellungen wirkten neben dem Kalender zu rund. Große Flächen sind seitdem kaum runder als Karten, Schilder wie „in 40 Min“ am wenigsten.
 - **Die Personenfarbe ist ein runder Strich in der Karte** (`.u-stripe`), keine Kante.
 - **Was man antippt, ist rund:** Knöpfe, Reiter, Suche und Symbol-Knöpfe als Pille oder Kreis. Personen und Haken sind ebenfalls rund.
 - **„Mein Tag“ der Kinder ist noch weicher**, mit großen Flächen. Es ist der einzige Bereich mit eigener Formsprache.

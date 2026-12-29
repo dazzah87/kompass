@@ -97,7 +97,7 @@
   text-align: left;
   color: var(--evtext);
   background: var(--ev-bg);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
 }
 .bd-ev time {
   grid-area: z;

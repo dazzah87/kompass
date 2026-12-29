@@ -32,6 +32,41 @@
   }
 }
 
+/* Zeilen, die an ihren Platz gleiten (GlideList.tsx): Erledigtes ist halb durchsichtig und zieht unter den offenen durch */
+.glide-list {
+  isolation: isolate;
+}
+.glide-list > .item-wrap:has(> .item:not(.done)) {
+  z-index: 1;
+}
+
+/* Umschalter und Reiter: Die Markierung wandert zum gewählten Knopf (SlideMark.tsx, src/lib/glide.ts). In Ruhe trägt sie der
+   Knopf selbst, ::before ist nur unterwegs sichtbar. Der gewählte Knopf liegt unter den anderen, damit sie deren Schrift nie verdeckt. */
+.slide-mark {
+  isolation: isolate;
+}
+.slide-mark > button {
+  position: relative;
+  z-index: 1;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    color var(--dur) var(--ease);
+}
+.slide-mark > button:is(.on, [aria-selected='true']) {
+  z-index: 0;
+}
+.slide-mark > button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--primary);
+  opacity: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
 /* Öffnen: Fenster gleitet leicht hoch (@keyframes, damit es auch am Wand-iPad mit Safari 16 so ist). Die Fläche
    dahinter blendet nur ein, wo es @starting-style gibt – mit ihrer Unschärfe wäre das am alten iPad teuer. */
 @media (prefers-reduced-motion: no-preference) {

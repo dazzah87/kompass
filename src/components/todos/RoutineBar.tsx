@@ -1,6 +1,7 @@
 // Aufgaben-Tafel: oben Routine wählen („Alle“, „Morgenroutine“ …) und Hinweis auf Routinen, die gerade nicht dran sind.
 import { Clock } from 'lucide-react';
 import type { Routine } from '../../../shared/routines';
+import { SlideMark } from '../SlideMark';
 
 /** Nur Routinen, die auch Aufgaben haben; value = gewählte Routine (null = alle) */
 export function RoutineBar({
@@ -14,7 +15,7 @@ export function RoutineBar({
 }) {
   if (!routines.length) return null;
   return (
-    <div className="seg routine-bar" role="radiogroup" aria-label="Routine">
+    <SlideMark className="seg routine-bar" role="radiogroup" aria-label="Routine">
       {[null, ...routines].map((r) => {
         const on = value === (r?.id ?? null);
         return (
@@ -30,7 +31,7 @@ export function RoutineBar({
           </button>
         );
       })}
-    </div>
+    </SlideMark>
   );
 }
 

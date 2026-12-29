@@ -10,9 +10,11 @@ export function PinDialog({ onDone }: { onDone: (until: number | null) => void }
   const [keys] = useState(() => shuffledDigits());
   const [pin, setPin] = useState('');
   const [err, setErr] = useState('');
+  const [wrong, setWrong] = useState(false); // PIN falsch ⇒ die Punkte wackeln (nicht bei Störung oder Sperre)
   const [busy, setBusy] = useState(false);
   const press = (d: string) => {
     setErr('');
+    setWrong(false);
     setPin((p) => (p.length < 6 ? p + d : p));
   };
   const submit = async () => {
@@ -22,6 +24,7 @@ export function PinDialog({ onDone }: { onDone: (until: number | null) => void }
       onDone(Date.now() + (await familyApi.unlock(pin)).left);
     } catch (e) {
       setErr(e instanceof ApiError ? e.message : 'PIN konnte nicht geprüft werden. Bitte noch einmal eingeben.');
+      setWrong(e instanceof ApiError && e.status === 401);
       setPin('');
     } finally {
       setBusy(false);
@@ -32,7 +35,7 @@ export function PinDialog({ onDone }: { onDone: (until: number | null) => void }
       <p className="hint pin-hint">
         <Lock size={16} /> Nur für Eltern – damit nichts aus Versehen gelöscht oder geändert wird.
       </p>
-      <div className="pin-dots" aria-label={`${pin.length} Ziffern eingegeben`}>
+      <div className={`pin-dots${wrong ? ' wrong' : ''}`} aria-label={`${pin.length} Ziffern eingegeben`}>
         {Array.from({ length: 6 }, (_, i) => (
           <span key={i} className={i < pin.length ? 'on' : i < 4 ? 'req' : ''} />
         ))}

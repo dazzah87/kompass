@@ -113,7 +113,7 @@
   filter: grayscale(1);
   opacity: 0.55;
 }
-/* Mehr Leben (nur ohne „Bewegung reduzieren“): Bild hüpft und Haken springt beim Abhaken, Stern oben funkelt, Stufen-Symbol schwebt */
+/* Mehr Leben (nur ohne „Bewegung reduzieren“): Bild hüpft und Haken wird gezeichnet beim Abhaken, Stern oben funkelt, Stufen-Symbol schwebt */
 .kid-twinkle {
   display: inline-block;
   font-style: normal;
@@ -122,8 +122,12 @@
   .kid-card.just .pic {
     animation: kid-hop 0.6s ease-out;
   }
-  .kid-card.just::after {
+  .kid-card.just .kid-tick {
     animation: kid-check 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .kid-card.just .kid-tick path {
+    stroke-dasharray: 24;
+    animation: kid-draw 0.35s ease-out 0.2s both;
   }
   .kid-twinkle {
     animation: kid-twinkle 4s ease-in-out infinite;
@@ -146,6 +150,16 @@
 @keyframes kid-check {
   from {
     transform: scale(0.5);
+  }
+}
+/* Haken wie von Hand: erst der kurze, dann der lange Strich. Der Pfad ist 22,6 lang und beginnt am langen Ende, daher
+   läuft der Versatz von 24 bis 48 (negativer Versatz ist in älterem Safari kaputt). */
+@keyframes kid-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 48;
   }
 }
 @keyframes kid-twinkle {

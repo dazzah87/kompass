@@ -7,6 +7,7 @@ import { formatDuration, type PlexItem, type PlexKind, type PlexSort, type PlexT
 import { plexApi, plexCoverUrl } from '../apiPlex';
 import { errMsg } from '../../../lib/mutationErrors';
 import { radio, shuffled } from '../lib/radio';
+import { SlideMark } from '../../../components/SlideMark';
 
 const ICON = { album: Disc3, artist: UserRound };
 /** Reihenfolge der Alben bleibt beim Wechsel der Reiter (bis zum Neuladen) */
@@ -159,14 +160,14 @@ export function PlexShelf({ kind }: { kind: PlexKind }) {
   return (
     <>
       {kind === 'album' && (
-        <div className="seg plex-sort" role="group" aria-label="Reihenfolge">
+        <SlideMark className="seg plex-sort" role="group" aria-label="Reihenfolge">
           <button type="button" className={sort === 'new' ? 'on' : ''} aria-pressed={sort === 'new'} onClick={() => pick('new')}>
             Neueste
           </button>
           <button type="button" className={sort === 'title' ? 'on' : ''} aria-pressed={sort === 'title'} onClick={() => pick('title')}>
             A–Z
           </button>
-        </div>
+        </SlideMark>
       )}
       {q.data ? <Grid items={q.data.items} onOpen={(o) => setPath([o])} /> : <p className="muted shelf-empty">Lädt …</p>}
     </>

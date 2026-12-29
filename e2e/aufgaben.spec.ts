@@ -261,7 +261,11 @@ test.describe('Aufgaben & Listen', () => {
     expect(spoken).not.toMatch(/⭐|🎉|🌙/);
     expect(spoken).not.toMatch(/Du hast \d/);
     const card = day.locator('.kid-card:not(.done)').first();
+    const label = (await card.getAttribute('aria-label'))!;
     await card.click();
+    // Haken wird gezeichnet; die Zahl steigt, wenn der Stern oben ist
+    const tick = day.getByRole('button', { name: label, exact: true }).locator('.kid-tick path');
+    await expect(tick).toHaveCSS('animation-name', 'kid-draw');
     await expect(day.locator('.kid-stars')).toContainText(String(before + 1));
     await page.waitForTimeout(950);
     await page.screenshot({ path: 'test-results/mein-tag-ipad.png' });

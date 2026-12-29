@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Baby, CalendarDays, CircleCheckBig, KeyRound, Monitor, Shield, SlidersHorizontal, Users } from 'lucide-react';
 import { useApp } from '../../ctx';
+import { SlideMark } from '../SlideMark';
 import { Switch } from '../ui';
 import { AccountSettings } from './AccountSettings';
 import { CalendarSettings } from './CalendarSettings';
@@ -93,7 +94,7 @@ export function SettingsView() {
 
   return (
     <div className="settings">
-      <nav className="tabs">
+      <SlideMark as="nav" className="tabs">
         {visible.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -109,7 +110,7 @@ export function SettingsView() {
             <Switch on={advanced} onChange={toggleAdvanced} label="Erweiterte Einstellungen" /> Erweitert
           </label>
         )}
-      </nav>
+      </SlideMark>
       <div className="pane">
         <ProblemBanner
           tab={tab}

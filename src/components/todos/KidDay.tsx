@@ -2,11 +2,12 @@
 // Oben eine große Zahl: alle Sterne (mit Stufen) bzw. Sterne der Woche (ohne Stufen); die Woche sonst als kleine Sterne-Reihe.
 // Kind mit Wochenziel (ältere Kinder): statt Sternen, Stufen und Belohnungen nur der Weg zum eigenen Ziel der Woche.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Gift, ListPlus, Users, Volume2, X } from 'lucide-react';
+import { Check, Gift, ListPlus, Users, Volume2, X } from 'lucide-react';
 import { choreIcon, finishesDay, readAloud, slotOf, SLOTS, starsFromTomorrow } from '../../../shared/kidday';
 import { canSpeak, speak, stopSpeaking } from '../../addons/tts/speak';
 import { cardSay, headStars, KID_RETRY } from '../../../shared/kidSay';
-import { flyStar } from '../../lib/starFlight';
+import { FLIGHT_MS, flyStar } from '../../lib/starFlight';
+import { useCountUp } from '../../lib/countUp';
 import { KidCheer } from './KidCheer';
 import { RewardShop } from './RewardShop';
 import { KidCountdown } from './KidCountdown';
@@ -42,7 +43,7 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
   const [just, setJust] = useState<string | null>(null); // eben abgehakt ⇒ Bild hüpft, Haken springt herein
   const endCheer = useCallback(() => setCheer(false), []);
   const target = useRef<HTMLSpanElement>(null);
-  const bump = useBump(count === undefined ? undefined : head.n);
+  const { shown, bump } = useCountUp(count === undefined ? undefined : head.n, goal ? 0 : FLIGHT_MS);
   const open = todos.filter((t) => !t.done).length;
   const today = dayKey(new Date());
   // hier am Wand-iPad heute angelegt ⇒ Stern erst ab morgen (Regel wie am Server)
@@ -95,7 +96,7 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
         <div className="kid-stars">
           <span className="sr-only">{head.say}</span>
           <span aria-hidden key={bump} ref={target} className={bump ? 'kid-n bump' : 'kid-n'}>
-            <i className="kid-twinkle">{goal ? '🎯' : '⭐'}</i> {head.n}
+            <i className="kid-twinkle">{goal ? '🎯' : '⭐'}</i> {shown ?? head.n}
           </span>
           {head.label && <small aria-hidden>{head.label}</small>}
         </div>
@@ -147,6 +148,11 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
                           <Users size={16} /> für alle
                         </span>
                       )}
+                      {t.done && (
+                        <span className="kid-tick" aria-hidden>
+                          <Check size={24} strokeWidth={4} />
+                        </span>
+                      )}
                       {later(t) && <span className="when">{goal ? 'zählt ab morgen' : '⭐ ab morgen'}</span>}
                     </button>
                   );
@@ -174,15 +180,4 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
     </dialog>,
     document.body,
   );
-}
-
-/** Zählt hoch, sobald die Sternzahl steigt (nicht beim ersten Laden, nicht beim Einlösen) – neuer Wert ⇒ Zahl hüpft */
-function useBump(n: number | undefined) {
-  const prev = useRef(n);
-  const [bump, setBump] = useState(0);
-  useEffect(() => {
-    if (n !== undefined && prev.current !== undefined && n > prev.current) setBump((b) => b + 1);
-    prev.current = n;
-  }, [n]);
-  return bump;
 }

@@ -4,6 +4,7 @@ import { moveNav, type NavFeature } from '../../../shared/navOrder';
 import type { Settings } from '../../../shared/settings';
 import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
+import { GlideList } from '../GlideList';
 import { Switch } from '../ui';
 import { Card, SetRow } from './common';
 import { AREA_NAME } from '../../lib/areas';
@@ -45,7 +46,7 @@ export function FeatureList() {
   const order = s.navOrder;
 
   const row = (k: NavFeature, i: number): ReactNode => (
-    <div key={k} className="feature-row">
+    <div key={k} className="feature-row" data-glide={k}>
       <SetRow title={TITLE[k]} hint={hint(k, s)}>
         <div className="feature-move">
           <button
@@ -91,7 +92,7 @@ export function FeatureList() {
       >
         <Switch on={s.features.calendar} onChange={(v) => save.mutate({ features: { calendar: v } })} label="Kalender" />
       </SetRow>
-      {order.map(row)}
+      <GlideList ids={order}>{order.map(row)}</GlideList>
     </Card>
   );
 }

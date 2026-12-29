@@ -153,3 +153,75 @@ test('Zweiter Finger beim Wischen: die Zeile bleibt beim ersten', async ({ page 
   await page.mouse.up();
   await expect(row).toBeVisible();
 });
+
+/** Bremst alle Bewegungen (Dauer 1,5 s), damit man mitten hineinsehen kann */
+const slow = (page: Page) => page.addStyleTag({ content: ':root { --dur: 1.5s !important }' });
+/** Bewegungen am Element (Name des Übergangs egal): Ziel ::before oder das Element selbst */
+const moves = (el: Locator) =>
+  el.evaluate((e) =>
+    e.getAnimations({ subtree: true }).flatMap((a) => {
+      const k = a.effect as KeyframeEffect;
+      return a instanceof CSSTransition ? [] : [{ pseudo: k.pseudoElement, from: String(k.getKeyframes()[0]!.transform ?? '') }];
+    }),
+  );
+
+test('Abgehakte Aufgabe gleitet nach unten, die anderen rücken auf', { tag: '@safari' }, async ({ page }) => {
+  await page.setViewportSize(IPAD);
+  await page.goto('/#/chores');
+  await addTodo(page, 'Gleit-Probe 1');
+  await addTodo(page, 'Gleit-Probe 2');
+  await slow(page);
+  const wrap = (t: string) => page.locator('.item-wrap', { hasText: t });
+  const [one, two] = [wrap('Gleit-Probe 1'), wrap('Gleit-Probe 2')];
+  const before = (await two.boundingBox())!.y;
+  await one.getByRole('button', { name: 'erledigt' }).click();
+  await expect(one.locator('.item')).toHaveClass(/done/);
+  expect((await moves(one)).map((m) => m.from)).toContainEqual(expect.stringMatching(/translate\(0px, -\d/)); // kommt von oben
+  const mid = (await two.boundingBox())!.y;
+  // Erledigtes ist halb durchsichtig: Es zieht unter der offenen durch
+  expect([await one.evaluate((e) => getComputedStyle(e).zIndex), await two.evaluate((e) => getComputedStyle(e).zIndex)]).toEqual([
+    'auto',
+    '1',
+  ]);
+  await settled(page);
+  const after = (await two.boundingBox())!.y;
+  expect(after).toBeLessThan(before);
+  expect(mid).toBeGreaterThan(after); // war unterwegs, nicht gesprungen
+  expect((await one.boundingBox())!.y).toBeGreaterThan(after);
+});
+
+test('Reiter: Markierung wandert zum gewählten, danach trägt sie der Knopf', { tag: '@safari' }, async ({ page }) => {
+  await page.setViewportSize(IPAD);
+  await page.goto('/#/calendar');
+  await chooseView(page, 'Tag');
+  await settled(page);
+  const month = page.getByRole('tab', { name: 'Monat' });
+  const bg = () => month.evaluate((e) => getComputedStyle(e).backgroundColor);
+  await slow(page);
+  await month.click();
+  await expect(month).toHaveAttribute('aria-selected', 'true');
+  expect((await moves(month)).filter((m) => m.pseudo === '::before')).toEqual([
+    { pseudo: '::before', from: expect.stringMatching(/translate\(-\d/) as unknown },
+  ]);
+  expect(await bg()).toBe('rgba(0, 0, 0, 0)');
+  await settled(page);
+  expect(await bg()).not.toBe('rgba(0, 0, 0, 0)');
+});
+
+test('„Bewegung reduzieren“: Aufgaben und Reiter stehen sofort am Ziel', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize(IPAD);
+  await page.goto('/#/chores');
+  await addTodo(page, 'Still-Probe');
+  const row = page.locator('.item-wrap', { hasText: 'Still-Probe' });
+  await slow(page);
+  await row.getByRole('button', { name: 'erledigt' }).click();
+  await expect(row.locator('.item')).toHaveClass(/done/);
+  expect(await moves(row)).toEqual([]);
+  await page.goto('/#/calendar');
+  await chooseView(page, 'Tag');
+  const month = page.getByRole('tab', { name: 'Monat' });
+  await month.click();
+  await expect(month).toHaveAttribute('aria-selected', 'true');
+  expect(await moves(month)).toEqual([]);
+});

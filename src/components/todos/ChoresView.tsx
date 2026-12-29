@@ -11,7 +11,7 @@ import { cssVars, Face, RingAvatar } from '../ui';
 import { TodoModal } from '../lazy';
 import { TodoRow, sortTodos } from './TodoRow';
 import { TemplatePicker } from './TemplatePicker';
-import { FadeScroll } from './FadeScroll';
+import { GlideList } from '../GlideList';
 
 /** Aufgaben (Haushalt) – eine Spalte pro Person, wie an der Kuehlschranktafel */
 export function ChoresView() {
@@ -73,7 +73,7 @@ export function ChoresView() {
                   </div>
                 </div>
               </div>
-              <FadeScroll>
+              <GlideList className="scroll" ids={mine.map((t) => t.id)} scope={pick ?? ''}>
                 {mine.length === 0 && (
                   <div className="empty">{todos.isPending ? 'Lade …' : later.length ? 'Gerade nichts zu tun' : 'Keine Aufgaben'}</div>
                 )}
@@ -81,7 +81,7 @@ export function ChoresView() {
                   <TodoRow key={t.id} t={t} members={members} showMember={false} later={!due(t)} />
                 ))}
                 <RoutineLater items={later} onPick={setPick} />
-              </FadeScroll>
+              </GlideList>
               <div className="col-foot">
                 {canCreate && (
                   <button className="btn ghost add-todo press" onClick={() => setAddFor(col.id)}>

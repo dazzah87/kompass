@@ -12,6 +12,9 @@ export function flightPath(from: Box, to: Box) {
 
 export const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** Dauer, bis der Stern oben ankommt – dann steigt die Zahl (src/lib/countUp.ts) */
+export const FLIGHT_MS = 700;
+
 export function flyStar(from: Element, to: Element | null) {
   if (!to || reducedMotion()) return;
   const { x, y, dx, dy } = flightPath(from.getBoundingClientRect(), to.getBoundingClientRect());
@@ -33,7 +36,7 @@ export function flyStar(from: Element, to: Element | null) {
       { transform: `translate(${dx * 0.4}px, ${dy * 0.4 - 70}px) scale(1.6)`, offset: 0.35 },
       { transform: `translate(${dx}px, ${dy}px) scale(0.7)`, opacity: 0.8 },
     ],
-    { duration: 750, easing: 'ease-in' },
+    { duration: FLIGHT_MS + 50, easing: 'ease-in' },
   );
   const done = () => el.remove();
   anim.onfinish = done;

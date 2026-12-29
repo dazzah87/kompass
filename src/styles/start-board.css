@@ -1,10 +1,10 @@
 /* Startseite als „Tafel“ (src/components/start/Board*.tsx, iPad mit Kalender): zwei Spalten –
-   links Uhr/Wetter und darunter die Bereiche als Zeilen, rechts breit die nächsten Tage. */
+   gleich breit: links Uhr/Wetter, die Bereiche als Zeilen und die Musik, rechts die nächsten Tage. */
 .bd {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(280px, 5fr) minmax(0, 7fr); /* gut 40 / 60 – links passt so „Urlaub Ostsee in 9 Tagen“ auch am Wand-iPad */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-lg);
   padding: var(--space-hair) var(--space-hair) var(--space-lg);
 }
@@ -119,4 +119,31 @@
 }
 .bd-days small {
   color: var(--side-text);
+}
+
+/* Musik: eigene Karte unter den Bereichen; ohne zuletzt gehörten Sender gibt es sie nicht */
+.bd-music {
+  flex: none;
+}
+.bd-music:has(.idle) {
+  display: none;
+}
+.bd-music .st-tile {
+  margin: 0;
+  background: none;
+}
+.bd-music .st-head {
+  padding-inline: var(--space-xl);
+}
+.bd-music .st-body {
+  padding: 0 var(--space-xl) var(--space-lg);
+}
+/* Wand-iPad: flacher, damit alles ohne Scrollen passt */
+@media (max-height: 780px) {
+  .bd-music .st-head {
+    padding-block: 0;
+  }
+  .bd-music .st-body {
+    padding-bottom: var(--space-md);
+  }
 }

@@ -269,10 +269,16 @@ test('Wand-iPad: auch mit allen Bereichen und Wetter bleibt alles im Bild', { ta
   await expect(page.locator('.bd-days li').first()).toBeVisible();
   // Sonnenbogen neben der Uhr: Zeiten vom Wetterdienst
   await expect(page.getByRole('img', { name: 'Sonnenaufgang 08:14, Sonnenuntergang 15:53' })).toBeVisible();
-  await expect(page.locator('.bd-areas .st-home')).toContainText('Zuletzt gehört');
-  await expect(page.locator('.bd-areas .st-tile:visible h2')).toHaveText(['Schule', 'Aufgaben', 'Listen', 'Vorfreude', 'Lokales', 'Musik']);
+  // Musik: eigene Karte unter den Bereichen, keine Zeile in der Liste
+  await expect(page.locator('.bd-music')).toContainText('Zuletzt gehört');
+  // beide Spalten gleich breit
+  const [left, right] = [await page.locator('.bd-side').boundingBox(), await page.locator('.bd-agenda').boundingBox()];
+  expect(Math.abs(left!.width - right!.width)).toBeLessThanOrEqual(1);
+  await expect(page.locator('.bd-areas .st-tile:visible h2')).toHaveText(['Schule', 'Aufgaben', 'Listen', 'Vorfreude', 'Lokales']);
   const cut = () => page.locator('.bd-side').evaluate((e) => e.scrollHeight - e.clientHeight);
   await expect.poll(cut).toBeLessThanOrEqual(1);
+  const music = (await page.locator('.bd-music').boundingBox())!;
+  expect(music.y + music.height).toBeLessThanOrEqual(WALL.height);
   // Leiste: Neu-Knopf bleibt rund, „Aktualisieren“ gut zu treffen, nichts ragt heraus
   const size = (sel: string) => page.locator(sel).evaluate((e: HTMLElement) => [e.offsetWidth, e.offsetHeight]);
   expect(await size('.side .fab')).toEqual([64, 64]);

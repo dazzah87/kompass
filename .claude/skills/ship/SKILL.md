@@ -26,6 +26,6 @@ Ziel: `main` bleibt grün. Eine Änderung ist erst fertig, wenn sie über einen 
 - Major ⇒ erst Änderungshinweise und betroffenen Code lesen, dann übernehmen oder mit Begründung schließen. Details: `docs/TESTING.md`.
 
 ## Stolperstellen
-- Kein Bildvergleich nötig (freiwillig, nicht Teil der Prüfungen); Screenshots iPad/iPhone ansehen reicht.
+- Screenshots iPad/iPhone ansehen reicht.
 - `gh pr …` und GraphQL gehen in Cloud-Sitzungen nicht – nur `gh api` (REST).
 - Ein schon übernommener Zweig wird nicht weiterbenutzt: neuer Zweig vom aktuellen `main`.

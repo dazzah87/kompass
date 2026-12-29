@@ -179,11 +179,13 @@ test.describe('Ausfall am Wand-iPad', () => {
     // echte Schrift statt der breiteren Testschrift: mit ihr bräche das lange Datum schon ohne Schild um
     const nunito = () => page.addStyleTag({ content: 'html * { font-family: var(--font) !important; }' });
     const height = () => page.locator('.hdr').evaluate((e) => (e as HTMLElement).offsetHeight);
+    // nur die Adresse wechseln: `goto` auf dieselbe Adresse lädt neu, dann fehlt das Schild wieder 5 s lang
+    const open = (v: string) => page.evaluate((x) => void (location.hash = `#/${x}`), v);
     const before: Record<string, number> = {};
     await page.goto('/#/start');
     await nunito();
     for (const v of views) {
-      await page.goto(`/#/${v}`);
+      await open(v);
       await expect(page.locator('.parent-chip')).toBeVisible();
       await settled(page);
       before[v] = await height();
@@ -198,7 +200,7 @@ test.describe('Ausfall am Wand-iPad', () => {
     await expect(chip).toContainText('Getrennt');
     await page.screenshot({ path: 'test-results/offline-wand.png' });
     for (const v of views) {
-      await page.goto(`/#/${v}`);
+      await open(v);
       await settled(page);
       await expect(chip).toBeVisible();
       expect(await height(), v).toBe(before[v]);

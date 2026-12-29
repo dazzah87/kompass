@@ -1,5 +1,5 @@
 // Daten vom Server (React Query): Einstellungen, Personen, Termine, Aufgaben, Wetter …
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { addDays, startOfDay } from 'date-fns';
 import type { Problem } from '../../shared/problems';
@@ -32,6 +32,17 @@ export const useSyncStatus = () => useQuery({ queryKey: ['sync', 'status'], quer
 export const useStars = () => useQuery({ queryKey: ['stars'], queryFn: api.stars, refetchInterval: 10 * MIN });
 /** Vorschläge „Sitzt schon?“ (nur Eltern) – unter ['stars'], lädt also mit den Sternen neu */
 export const useSettled = () => useQuery({ queryKey: ['stars', 'settled'], queryFn: api.settled });
+/** Startseite: Aufgaben und Stundenplan schon neben den Einstellungen her holen – sonst erscheinen die Kacheln leer und
+ *  wachsen gleich danach (Termine liefert der Vorrat, `useEventsReserve`) */
+export function useStartData(on: boolean) {
+  const qc = useQueryClient();
+  const [first] = useState(on);
+  useEffect(() => {
+    if (!first) return;
+    void qc.prefetchQuery({ queryKey: ['todos'], queryFn: api.todos });
+    void qc.prefetchQuery({ queryKey: ['timetables'], queryFn: api.timetables });
+  }, [qc, first]);
+}
 export const useTimetables = () => useQuery({ queryKey: ['timetables'], queryFn: api.timetables });
 /** Aufgaben – ohne die gerade geloeschten (noch rueckgaengig machbar). Gefiltert per `select`:
  *  so bleibt die Abfrage dieselbe und es wird nur neu gezeichnet, wenn sich das Ergebnis aendert. */

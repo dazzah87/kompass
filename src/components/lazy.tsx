@@ -1,6 +1,7 @@
 // Seltener Gebrauchtes (Termin-Fenster, Einstellungen, Stundenplan, Essen, Urlaub, Nummern, „Mein Tag“, Suche, Ersteinrichtung, Wand-iPad-Anleitung) wird erst beim Öffnen geladen (kleineres Startpaket, schneller nach Updates).
 // Die App speichert alle Teile trotzdem vorab (Service Worker) – offline geht weiterhin alles.
-import { lazy, Suspense, type ComponentProps, type ComponentType } from 'react';
+import { lazy, Suspense, useState, type ComponentProps, type ComponentType } from 'react';
+import type { Settings } from '../../shared/types';
 import { reloadAfterChunkError } from '../lib/swUpdate';
 
 const RELOAD_KEY = 'kompass:chunk-reload';
@@ -24,21 +25,30 @@ function reloadForNewVersion(): boolean {
 
 /** Benannten Export einer Datei erst bei Bedarf laden. `quiet`: beim Laden nichts zeigen (Fenster über der Seite – „Lade …“ stünde sonst unten im Bild) */
 function later<P extends object>(load: () => Promise<ComponentType<P>>, quiet = false) {
+  let ready: ComponentType<P> | undefined;
+  const get = async () => (ready ??= await load());
   const C = lazy(async () => {
     try {
-      return { default: await load() };
+      return { default: await get() };
     } catch (e) {
       if (reloadForNewVersion()) return new Promise<never>(() => undefined); // bis zum Neuladen „Lade …“ zeigen
       throw e;
     }
   });
-  return function Later(props: P) {
+  function Later(props: P) {
+    // schon geladen ⇒ sofort zeigen: über Suspense blitzte auch dann kurz „Lade …“ auf. Beim Einhängen festgelegt, sonst
+    // tauschte React die offene Ansicht mitten in der Benutzung aus
+    const [Now] = useState(() => ready);
+    if (Now) return <Now {...props} />;
     return (
       <Suspense fallback={quiet ? null : <div className="empty">Lade …</div>}>
         <C {...(props as ComponentProps<typeof C>)} />
       </Suspense>
     );
-  };
+  }
+  /** Schon mal holen, ohne etwas zu zeigen. Klappt es nicht, lädt das Öffnen selbst (mit Fehlerbehandlung). */
+  Later.preload = () => get().catch(() => undefined);
+  return Later;
 }
 
 export const SettingsView = later(() => import('./settings').then((m) => m.SettingsView));
@@ -67,3 +77,33 @@ export const LoginScreen = later(() => import('./Auth').then((m) => m.LoginScree
 export const SetupScreen = later(() => import('./Auth').then((m) => m.SetupScreen));
 // Hinweis „Bereich ausgeblendet“: selten nötig, Prüfung bleibt im Startpaket (AutoHiddenBar.tsx)
 export const AutoHiddenPanel = later(() => import('./AutoHiddenPanel').then((m) => m.AutoHiddenPanel), true);
+
+/** Bereiche, die gleich gebraucht werden: nach dem Start in Ruhe nacheinander holen, dann öffnen sie beim ersten Tippen
+ *  sofort. Ohne Einstellungen und Musik (groß bzw. selten). Liefert das Abbrechen. */
+export function warmUp(f: Settings['features'], wait = 2500): () => void {
+  const parts = [
+    StartView,
+    EventModal,
+    f.chores && ChoresView,
+    f.chores && TodoModal,
+    f.lists && ListsView,
+    f.school && TimetableView,
+    f.vacation && VacationView,
+    f.contacts && ContactsView,
+  ].filter((p) => !!p);
+  let timer = window.setTimeout(next, wait);
+  let stopped = false;
+  function next() {
+    // eins nach dem anderen mit Pause, damit ein Tippen dazwischen nicht warten muss
+    void parts
+      .shift()
+      ?.preload()
+      .then(() => {
+        if (!stopped) timer = window.setTimeout(next, 150);
+      });
+  }
+  return () => {
+    stopped = true;
+    clearTimeout(timer);
+  };
+}

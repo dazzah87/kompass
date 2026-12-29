@@ -4,14 +4,22 @@ import { reducedMotion } from '../../lib/starFlight';
 
 const MOON = 'M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401';
 
+/** Radius des Scheins im Bild (200 × 84); Breite und Höhe dazu in sky.css */
+const GLOW = 17;
+
 /** Sonnenbogen: tags die Sonne zwischen Auf- und Untergang, nachts der Mond. Beim Öffnen wandert sie vom Horizont an ihren Platz
- *  (SVG-Bewegung statt CSS: gleiche Bahn auch in Safari 16; ohne sie steht die Sonne einfach dort), danach atmet nur der Schein. */
+ *  (SVG-Bewegung statt CSS: gleiche Bahn auch in Safari 16; ohne sie steht die Sonne einfach dort), danach atmet nur der Schein.
+ *  Der Schein liegt als eigenes Element hinter dem Bild: Bewegung innerhalb eines SVG malt Safari auf dem Hauptprozessor
+ *  Bild für Bild neu, am Wand-iPad den ganzen Tag. So übernimmt sie der Grafikchip. */
 export function SkyArc({ sky }: { sky: Sky }) {
   const [moves] = useState(() => !reducedMotion());
   const { x, y } = arcPoint(sky.t);
   const text = sky.day ? `Sonnenaufgang ${sky.from}, Sonnenuntergang ${sky.to}` : `Nacht, Sonnenaufgang ${sky.to}`;
   return (
     <div className={`sky${sky.day ? '' : ' night'}`} role="img" aria-label={text}>
+      <div className="sky-air" aria-hidden>
+        <i className="sky-glow" style={{ left: `${(x - GLOW) / 2}%`, top: `${((y - GLOW) / 84) * 100}%` }} />
+      </div>
       <svg viewBox="0 0 200 84" aria-hidden>
         <clipPath id="sky-horizon">
           <path d="M-20-20H220V82H-20z" />
@@ -37,7 +45,6 @@ export function SkyArc({ sky }: { sky: Sky }) {
                 path={`M${18 - x} ${82 - y}A82 68 0 0 1 0 0`}
               />
             )}
-            <circle className="sky-glow" cx={x} cy={y} r="17" />
             {sky.day ? (
               <circle className="sky-sun" cx={x} cy={y} r="10" />
             ) : (

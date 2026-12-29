@@ -15,8 +15,17 @@
 .sky.night {
   --sun: #fff;
 }
+.sky > svg,
+.sky-air {
+  grid-area: 1 / 1 / 2 / -1;
+  position: relative;
+}
+/* Schein hinter der Sonne: unter dem Horizont (82 von 84) abgeschnitten, sonst darf er überstehen */
+.sky-air {
+  clip-path: inset(-20px -20px 2.4% -20px);
+  animation: sky-in 0.6s 1.2s var(--ease) backwards; /* erscheint, wenn die Sonne an ihrem Platz ankommt (SkyArc.tsx: 1,6 s) */
+}
 .sky > svg {
-  grid-column: 1 / -1;
   width: 100%;
   overflow: visible; /* tiefe Sonne: der Schein reicht etwas über den Rand */
 }
@@ -48,14 +57,18 @@
 .sky-end {
   fill: var(--sun);
 }
-.sky-sun,
-.sky-glow {
+.sky-sun {
   fill: var(--sun);
 }
+/* genau eine Bewegung, nur transform und opacity: mit dem Einblenden zusammen auf einem Element rechnete der Browser
+   jedes Bild auf dem Hauptprozessor statt auf dem Grafikchip */
 .sky-glow {
+  position: absolute;
+  width: 17%;
+  height: 40.5%;
+  border-radius: 50%;
+  background: var(--sun);
   opacity: 0.28;
-  transform-box: fill-box;
-  transform-origin: center;
   animation: sky-breathe 5s ease-in-out infinite;
 }
 .sky-back {
@@ -92,6 +105,7 @@
 @media (prefers-reduced-motion: reduce) {
   .sky-done,
   .sky-area,
+  .sky-air,
   .sky-glow {
     animation: none;
   }

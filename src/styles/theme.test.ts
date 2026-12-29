@@ -291,9 +291,9 @@ describe('Fokusring in der Leiste', () => {
   it('Gegenprobe: --primary auf der Leiste im hellen Design ist unsichtbar', () => {
     expect(ratio(tokens('light')['--primary']!, tokens('light')['--side']!)).toBeLessThan(1.1);
   });
-  it('touch.css setzt Messing für die Leiste', () => {
+  it('touch.css setzt Messing für Leiste und Startkarte (beide in --side)', () => {
     const touch = flat(sheet('touch.css'));
-    expect(touch).toContain('.side :focus-visible { outline-color: var(--brass); }');
+    expect(touch).toContain('.side :focus-visible, .bd-clock :focus-visible { outline-color: var(--brass); }');
   });
 });
 

@@ -174,6 +174,13 @@ test('iPad: höheres Fenster zeigt mehr Termine, in keiner Größe ist etwas abg
     const cut = await page.locator('.bd-agenda').evaluate((e) => e.scrollHeight - e.clientHeight);
     expect(cut, `${width}×${height}`).toBeLessThanOrEqual(1);
   }
+  // wenige Zeilen, aber zweimal „und … weitere“ (niedriges Fenster): auch dann nichts abgeschnitten
+  for (const height of [670, 640, 600]) {
+    await page.setViewportSize({ width: 1024, height });
+    await expect
+      .poll(() => page.locator('.bd-agenda').evaluate((e) => e.scrollHeight - e.clientHeight), `Höhe ${height}`)
+      .toBeLessThanOrEqual(1);
+  }
 });
 
 test('iPhone: langer Titel steht über zwei Zeilen statt nach dem ersten Wort abgeschnitten', async ({ page }) => {
@@ -279,6 +286,17 @@ test('Wand-iPad: auch mit allen Bereichen und Wetter bleibt alles im Bild', { ta
   await expect.poll(cut).toBeLessThanOrEqual(1);
   const music = (await page.locator('.bd-music').boundingBox())!;
   expect(music.y + music.height).toBeLessThanOrEqual(WALL.height);
+  // Wetter: Vorlesen nennt die Werte; der Fokusrahmen ist auf Petrol zu sehen (Messing)
+  const wx = page.getByRole('button', { name: /^Wetter: -?\d+°, .+ Vorhersage zeigen$/ });
+  await wx.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  const ring = await wx.evaluate((e) => [getComputedStyle(e).outlineColor, getComputedStyle(e.closest('.bd-clock')!).backgroundColor]);
+  expect(ring[0]).not.toBe(ring[1]);
+  // niedriges Fenster (iPad in Safari mit Leisten)
+  await page.setViewportSize({ width: 1024, height: 670 });
+  await expect.poll(cut).toBeLessThanOrEqual(1);
+  await page.setViewportSize(WALL);
   // Leiste: Neu-Knopf bleibt rund, „Aktualisieren“ gut zu treffen, nichts ragt heraus
   const size = (sel: string) => page.locator(sel).evaluate((e: HTMLElement) => [e.offsetWidth, e.offsetHeight]);
   expect(await size('.side .fab')).toEqual([64, 64]);
@@ -306,4 +324,31 @@ test('iPad: „Aufgaben“ zählt nur, was heute dran ist – eine Aufgabe für 
   await add('Heute', today);
   await page.reload();
   await expect(line).toHaveText(`${before + 1} offen`);
+});
+
+test('iPhone im Querformat: Kacheln zum Scrollen statt der Tafel, die dort nicht passt', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/#/start');
+  await expect(page.locator('.st-cols')).toBeVisible();
+  await expect(page.locator('.bd')).toHaveCount(0);
+  await page.setViewportSize(IPAD);
+  await expect(page.locator('.bd')).toBeVisible(); // Gegenprobe
+});
+
+test('Tafel: Wetter und Termine fallen aus ⇒ Hinweis mit Knopf statt stiller Lücke', async ({ page }) => {
+  await adminApi('/settings', { features: { weather: true } }, 'PUT');
+  let down = true;
+  await page.route('https://api.open-meteo.com/**', (r) => (down ? r.abort() : r.fulfill({ json: WEATHER })));
+  await page.route('**/api/events?**', (r) => (down ? r.fulfill({ status: 500, json: { error: 'kaputt' } }) : r.continue()));
+  await page.setViewportSize(WALL);
+  await page.goto('/#/start');
+  const wx = page.getByRole('button', { name: /Wetter nicht erreichbar/ });
+  await expect(wx).toBeVisible({ timeout: 20_000 });
+  const status = page.locator('.bd-agenda').getByRole('status');
+  await expect(status).toContainText('nicht erreichbar', { timeout: 20_000 });
+  down = false;
+  await wx.click();
+  await expect(page.locator('.bd-days li').first()).toBeVisible();
+  await status.getByRole('button', { name: 'Neu laden' }).click();
+  await expect(page.locator('.bd-day').first()).toBeVisible();
 });

@@ -46,8 +46,9 @@
 :is(input, select, textarea):focus-visible {
   outline-offset: 0;
 }
-/* Leiste: --primary ist im hellen Design die Farbe der Leiste selbst (Ring unsichtbar) – dort Messing (theme.test.ts) */
-.side :focus-visible {
+/* Leiste und Startkarte: --primary ist im hellen Design ihre eigene Farbe (Ring unsichtbar) – dort Messing (theme.test.ts) */
+.side :focus-visible,
+.bd-clock :focus-visible {
   outline-color: var(--brass);
 }
 /* Suchfeld ohne eigenen Rahmen: der Ring gehört um das ganze Feld */

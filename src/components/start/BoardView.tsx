@@ -26,7 +26,7 @@ export function BoardView({ children, music }: { children: ReactNode; music?: Re
         </section>
         {music && <div className="bd-card bd-music">{music}</div>}
       </div>
-      <BoardAgenda events={events} now={now} q={q} />
+      <BoardAgenda events={events} now={now} q={q} onRetry={() => void q.refetch()} />
     </div>
   );
 }

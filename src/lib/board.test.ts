@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from '../../shared/types';
-import { boardBudget, boardPlan, greeting, isPast, nextUp } from './board';
+import { boardBudget, boardPlan, boardRoomy, greeting, isPast, nextUp } from './board';
 
 const ev = (title: string, start: string, end: string, memberIds: string[] = [], allDay = false) =>
   ({ id: title, title, start, end, allDay, memberIds }) as CalendarEvent;
@@ -89,6 +89,16 @@ describe('boardPlan', () => {
 describe('boardBudget', () => {
   it('Wand-iPad 6 Zeilen, höhere Fenster mehr, niedrige weniger – mit Grenzen', () => {
     expect([400, 700, 748, 779, 820, 1024, 1366].map(boardBudget)).toEqual([3, 5, 6, 6, 7, 10, 10]);
+  });
+});
+
+describe('boardRoomy', () => {
+  const day = (rows: number, more = 0) => ({ day: now, rows: Array(rows).fill({}), more, past: 0 });
+  it('größer nur, wenn alles dasteht und das Fenster hoch genug ist', () => {
+    expect(boardRoomy({ today: day(2), tomorrow: day(2) }, 748)).toBe(true);
+    expect(boardRoomy({ today: day(3), tomorrow: day(2) }, 748)).toBe(false);
+    expect(boardRoomy({ today: day(3, 2), tomorrow: day(1) }, 748)).toBe(false); // „und 2 weitere“ braucht selbst Platz
+    expect(boardRoomy({ today: day(2), tomorrow: day(1) }, 670)).toBe(false);
   });
 });
 

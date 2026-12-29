@@ -1,10 +1,11 @@
 // Mitte: Heute und Morgen untereinander, begrenzt auf das, was ohne Scrollen passt; danach nur „Als Nächstes“ als Text.
 // Vergangenes steht nicht mehr einzeln da; der laufende oder nächste Termin steht groß da („in 40 Min“ bzw. „läuft“).
 // Antippen öffnet den Termin, Überschrift und „und … weitere“ den Kalender.
+import { RefreshCw } from 'lucide-react';
 import type { CalendarEvent, Member } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useWindowHeight } from '../../hooks';
-import { boardBudget, boardPlan, nextUp, type BoardDay } from '../../lib/board';
+import { boardBudget, boardPlan, boardRoomy, nextUp, type BoardDay } from '../../lib/board';
 import { eventVars, eventPeople, fmt } from '../../lib/date';
 import { moreText, staleText, type DayRow, type TileQuery } from '../../lib/start';
 import { Face, cssVars } from '../ui';
@@ -33,7 +34,12 @@ function Row({ r, up }: { r: DayRow; up?: string }) {
       {!bar && (
         <time>
           {r.label} – {fmt(new Date(r.e.end), 'HH:mm')}
-          {up && <span className="bd-in">{up}</span>}
+          {up && (
+            <>
+              {' '}
+              <span className="bd-in">{up}</span>
+            </>
+          )}
         </time>
       )}
       <b>{r.e.title}</b>
@@ -66,16 +72,26 @@ function Day({ d, name, up }: { d: BoardDay; name: string; up?: { id: string; te
   );
 }
 
-export function BoardAgenda({ events, now, q }: { events: CalendarEvent[]; now: Date; q: TileQuery }) {
+type AgendaProps = { events: CalendarEvent[]; now: Date; q: TileQuery; onRetry: () => void };
+export function BoardAgenda({ events, now, q, onRetry }: AgendaProps) {
   const { go, members } = useApp();
   const stale = staleText(q);
-  const p = boardPlan(events, now, boardBudget(useWindowHeight()));
-  // wenig los: Termine größer setzen statt Fläche frei zu lassen
-  const roomy = p.today.rows.length + p.tomorrow.rows.length <= 4;
+  const height = useWindowHeight();
+  const p = boardPlan(events, now, boardBudget(height));
+  const roomy = boardRoomy(p, height);
   return (
     <section className={`bd-card bd-agenda${roomy ? ' roomy' : ''}`} aria-label="Heute und morgen">
       {stale && <p className="st-stale">{stale}</p>}
-      {q.data === undefined && <p className="bd-calm">{q.isError ? 'Gerade nicht erreichbar' : 'Lädt …'}</p>}
+      {q.data === undefined && (
+        <div className="bd-wait" role="status">
+          <p className="bd-calm">{q.isError ? 'Termine gerade nicht erreichbar. Kompass versucht es weiter.' : 'Lädt …'}</p>
+          {q.isError && (
+            <button type="button" className="btn ghost sm" onClick={onRetry}>
+              <RefreshCw size={16} aria-hidden /> Neu laden
+            </button>
+          )}
+        </div>
+      )}
       {q.data !== undefined && (
         <>
           <Day d={p.today} name="Heute" up={nextUp(p.today.rows, now)} />

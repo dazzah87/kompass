@@ -1,5 +1,6 @@
 // App-Fabrik: Sicherheits-Header, Groessenlimits, Anmeldepflicht, alle API-Bereiche und die gebaute Oberflaeche (dist/).
 import { existsSync } from 'node:fs';
+import { compress } from 'hono/compress';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { staticCacheControl } from './cacheHeaders.ts';
 import { Hono } from 'hono';
@@ -102,6 +103,8 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
   });
 
   if (serveWeb) {
+    // gepackt verschicken (rund ein Drittel der Größe) – nur feste Dateien, nie Antworten mit Familiendaten oder die Live-Verbindung
+    app.use('/assets/*', compress());
     app.use('*', serveStatic({ root: './dist' }));
     app.get('*', serveStatic({ path: './dist/index.html' }));
   }

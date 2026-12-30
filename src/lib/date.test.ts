@@ -132,7 +132,7 @@ describe('Beteiligte Personen', () => {
       { ...m('b', 'Papa'), color: '#80d6d0' },
     ];
     const all = [a, b];
-    expect(eventVars(all, { memberIds: ['a', 'weg'] })).toEqual({ '--c': a.color });
+    expect(eventVars(all, { memberIds: ['a', 'weg'] })).toEqual({ '--c': a.color, '--who-l': stripeColor(a.color) });
     expect(eventVars(all, { memberIds: [] })).toEqual({ '--c': FAMILY_COLOR });
     expect(eventVars(all, { memberIds: ['a', 'b'] })).toEqual({
       '--c': FAMILY_COLOR,

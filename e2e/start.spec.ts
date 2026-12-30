@@ -494,3 +494,36 @@ test('iPad, wenig los: Ganztägiges steht ganz lesbar in eigenen Zeilen; „spä
   await expect(page.locator('.bd-wx')).not.toContainText('später');
   await adminApi('/settings', { features: { weather: false } }, 'PUT');
 });
+
+test('„Schule“ am Wand-iPad: zwei und drei Kinder passen ganz in die Zeile, auch mit verschiedenen Zeiten', async ({ page }) => {
+  const plan = (id: string, start: string) =>
+    adminApi(
+      `/timetables/${id}`,
+      {
+        periods: [{ start, end: '09:35' }],
+        cells: Object.fromEntries([1, 2, 3, 4, 5].map((d) => [`${d}-0`, { subject: 'Mathe' }])),
+      },
+      'PUT',
+    );
+  await page.clock.setSystemTime(midweek()); // 12 Uhr: die Schule ist aus, morgen zählt
+  await page.setViewportSize(WALL);
+  const line = page.locator('.bd-areas .st-school .st-line-val');
+  const over = () => line.evaluate((e) => e.scrollWidth - e.clientWidth);
+  await plan('m-1', '08:00');
+  await page.goto('/#/start');
+  await expect(line.locator('.avatar')).toHaveCount(2);
+  await expect(line).toHaveText(/^\D+ morgen ab 08:00$/); // gleiche Zeit: ein Text für beide
+  expect(await over()).toBeLessThanOrEqual(0);
+  await plan('m-1', '08:50');
+  await page.reload();
+  await expect(line).toHaveText(/^\D+ morgen 08:00\D+08:50$/);
+  expect(await over()).toBeLessThanOrEqual(0);
+  const third = (await adminApi('/members', { name: 'Nutzer 4' })) as { id: string };
+  await plan(third.id, '07:10');
+  await page.reload();
+  await expect(line.locator('.avatar')).toHaveCount(3);
+  await page.screenshot({ path: 'test-results/schule-drei.png' });
+  expect(await over()).toBeLessThanOrEqual(0);
+  const side = page.locator('.bd-side');
+  expect(await side.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+});

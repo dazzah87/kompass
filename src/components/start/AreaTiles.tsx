@@ -12,7 +12,7 @@ import { useEventsReserve, useNow, useRoutineClock, useTimetables, useTodos } fr
 import { useContacts } from '../../hooks/family';
 import { dayKey, memberOf } from '../../lib/date';
 import { focusWhenReady } from '../../lib/focus';
-import { awayOnly, openByPerson, openOf, openToday, schoolRows, schoolShort } from '../../lib/start';
+import { awayOnly, openByPerson, openOf, openToday, schoolGroups, schoolRows, schoolShort } from '../../lib/start';
 import { NAV_ENTRY } from '../nav';
 import { Face, cssVars } from '../ui';
 import { Tile } from './Tile';
@@ -57,21 +57,29 @@ function Person({ id, text, jump }: { id: string; text: string; jump?: boolean }
 }
 
 /** Kurzfassung mit Gesichtern: wer gemeint ist, sieht man auch ohne Lesen */
-function Who({ list, label }: { list: { id: string; text: string }[]; label?: string }) {
+function Who({ list, label }: { list: { ids: string[]; text: string }[]; label?: string }) {
   const { members } = useApp();
   return (
     <span className="st-who">
-      {list.map(({ id, text }) => {
-        const m = memberOf(members, id);
-        return (
-          <span key={id} className="st-one">
-            <span className="avatar" role="img" aria-label={m?.name ?? 'Alle'} style={cssVars({ '--s': '28px', '--c': m?.color })}>
-              {m ? <Face member={m} /> : <Users size={16} aria-hidden />}
-            </span>{' '}
-            {text}
-          </span>
-        );
-      })}
+      {list.map(({ ids, text }) => (
+        <span key={ids.join()} className="st-one">
+          {ids.map((id) => {
+            const m = memberOf(members, id);
+            return (
+              <span
+                key={id}
+                className="avatar"
+                role="img"
+                aria-label={m?.name ?? 'Alle'}
+                style={cssVars({ '--s': '28px', '--c': m?.color })}
+              >
+                {m ? <Face member={m} /> : <Users size={16} aria-hidden />}
+              </span>
+            );
+          })}{' '}
+          {text}
+        </span>
+      ))}
       {label && <span className="sr-only">{label}</span>}
     </span>
   );
@@ -97,7 +105,7 @@ export function ChoresTile() {
     <Tile
       item={NAV_ENTRY.chores}
       q={q}
-      line={<Who list={rows.map((r) => ({ id: r.id, text: String(r.open) }))} label="offen" />}
+      line={<Who list={rows.map((r) => ({ ids: [r.id], text: String(r.open) }))} label="offen" />}
       idle={rows.length ? undefined : 'alles erledigt'}
     >
       {rows.map((r) => (
@@ -142,15 +150,12 @@ export function SchoolTile() {
     const of = (list: typeof today) => list.find((r) => r.memberIds.includes(id));
     const row = of(today);
     const short = schoolShort(row, of(tomorrow), now);
-    return { id, text: row ? `${row.count} Std. · ${short}` : 'heute frei', short };
+    // nach Schulschluss zählt nur noch morgen: die Stundenzahl von heute stünde sonst neben der Zeit von morgen
+    const running = row && Date.parse(row.end) > +now;
+    return { id, text: running ? `${row.count} Std. · ${short}` : row ? short : 'heute frei', short };
   });
   return (
-    <Tile
-      item={NAV_ENTRY.school}
-      q={q}
-      line={<Who list={rows.map((r) => ({ id: r.id, text: r.short }))} />}
-      idle={rows.length ? undefined : 'noch kein Stundenplan'}
-    >
+    <Tile item={NAV_ENTRY.school} q={q} line={<Who list={schoolGroups(rows)} />} idle={rows.length ? undefined : 'noch kein Stundenplan'}>
       {rows.map((r) => (
         <Person key={r.id} id={r.id} text={r.text} />
       ))}

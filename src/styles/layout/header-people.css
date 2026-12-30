@@ -168,6 +168,14 @@
   align-self: flex-start;
   margin-bottom: var(--space-md);
 }
+/* Wand-iPad (1024 px) mit dem Knopf „Eltern“: kurz fassen, sonst rutschen die Knöpfe rechts in eine zweite Zeile und die
+   Startseite wird unten abgeschnitten. Den Stand nennt das Antippen */
+@media (min-width: 1001px) and (max-width: 1179px) {
+  .hdr:has(.hdr-right .hide-compact) .offline-when,
+  .hdr:has(.offline-chip) .hdr-right .hide-compact {
+    display: none;
+  }
+}
 .offline-pop {
   width: 340px;
   max-width: calc(100vw - 2 * var(--space-lg));

@@ -21,6 +21,7 @@ export function OfflineChip({ online }: { online: boolean }) {
     if (show) document.ariaNotify?.(`Keine Verbindung zum Kompass-Rechner – ${standText(lastContact(), Date.now())}.`);
   }, [show]);
   if (!show) return null;
+  const stand = standShort(lastContact(), Date.now());
   return (
     <>
       <button
@@ -29,8 +30,12 @@ export function OfflineChip({ online }: { online: boolean }) {
         onPointerDown={pop.onPointerDown}
         onClick={pop.toggle}
         aria-expanded={!!pop.anchor}
+        aria-label={`Getrennt · ${stand}`}
       >
-        <CloudOff size={20} aria-hidden /> Getrennt · {standShort(lastContact(), Date.now())}
+        <CloudOff size={20} aria-hidden />
+        <span>
+          Getrennt<span className="offline-when"> · {stand}</span>
+        </span>
       </button>
       {pop.anchor && (
         <Popover anchor={pop.anchor} onClose={pop.close} className="offline-pop">

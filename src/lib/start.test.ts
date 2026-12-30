@@ -9,6 +9,7 @@ import {
   schoolDay,
   schoolRow,
   schoolRows,
+  schoolGroups,
   schoolShort,
   staleText,
   startsIn,
@@ -172,6 +173,14 @@ describe('Startseite: Schultage in „Heute“', () => {
     expect(schoolShort(row, next, new Date(2026, 11, 17, 8, 45))).toBe('morgen ab 08:00');
     expect(schoolShort(row, undefined, new Date(2026, 11, 17, 8, 45))).toBe('morgen frei');
     expect(schoolShort(undefined, next, now)).toBe('frei');
+  });
+  it('mehrere Kinder: gleiche Zeiten zusammen, sonst ohne Wiederholung', () => {
+    const g = (...shorts: string[]) => schoolGroups(shorts.map((short, i) => ({ id: `k${i}`, short })));
+    expect(g('morgen ab 08:00')).toEqual([{ ids: ['k0'], text: 'morgen ab 08:00' }]);
+    expect(g('morgen ab 08:00', 'morgen ab 08:00')).toEqual([{ ids: ['k0', 'k1'], text: 'morgen ab 08:00' }]);
+    expect(g('morgen ab 08:00', 'morgen ab 08:50').map((x) => x.text)).toEqual(['morgen 08:00', '08:50']);
+    // „bis“ und „frei“ bleiben eindeutig: nichts ohne „morgen“ nach etwas von heute
+    expect(g('bis 12:30', 'morgen ab 08:00', 'morgen frei').map((x) => x.text)).toEqual(['bis 12:30', 'morgen 08:00', 'morgen frei']);
   });
   it('eigener „Schulfrei“-Termin: nur für dieses Kind frei', () => {
     expect(schoolRows([plan], [allDay({ memberIds: ['kind'], local: { schoolFree: true } })], now, day)).toEqual([]);

@@ -180,6 +180,19 @@ export function schoolShort(row: SchoolRow | undefined, tomorrow: SchoolRow | un
   return tomorrow ? `morgen ab ${fmt(new Date(tomorrow.start), 'HH:mm')}` : 'morgen frei';
 }
 
+/** Kinder mit gleicher Kurzfassung stehen zusammen („🦊🐼 morgen ab 08:00“). Unterscheiden sie sich, fällt weg, was sich wiederholt
+ *  („🦊 morgen 08:00  🐼 08:50“) – zwei volle Texte passen am Wand-iPad nicht in die Zeile */
+export function schoolGroups(rows: { id: string; short: string }[]): { ids: string[]; text: string }[] {
+  const texts = [...new Set(rows.map((r) => r.short))];
+  return texts.map((short, i) => {
+    const again = /^morgen ab /.test(texts[i - 1] ?? '');
+    return {
+      ids: rows.filter((r) => r.short === short).map((r) => r.id),
+      text: texts.length > 1 ? short.replace(/^morgen ab /, again ? '' : 'morgen ') : short,
+    };
+  });
+}
+
 /** „und 1 weiterer“ / „und 3 weitere“ (Termine) */
 export const moreText = (n: number) => `und ${n} ${n === 1 ? 'weiterer' : 'weitere'}`;
 
@@ -189,7 +202,7 @@ export const rowSpan = (height: number, gap: number, unit: number) => Math.max(1
 
 /** Abfrage einer Kachel, so weit sie für „nicht aktuell“ zählt */
 export type TileQuery = { isError: boolean; data?: unknown; error?: unknown; dataUpdatedAt?: number };
-/** Der Kompass-Rechner antwortet, aber mit Fehler (ist er ganz weg, zeigt das die Offline-Leiste): den alten Stand kennzeichnen –
+/** Der Kompass-Rechner antwortet, aber mit Fehler (ist er ganz weg, zeigt das das Schild „Getrennt“): den alten Stand kennzeichnen –
  *  sonst stünde am Wand-iPad nach Stunden „Heute steht nichts mehr an“, obwohl nur das Neuladen scheitert */
 export function staleText(q: TileQuery): string | null {
   const answered = typeof (q.error as { status?: unknown } | null)?.status === 'number';

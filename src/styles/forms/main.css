@@ -15,7 +15,7 @@
 .field textarea {
   height: 48px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--field-line);
   background: var(--soft);
   padding: 0 var(--space-lg);
   width: 100%;

@@ -121,7 +121,7 @@
 .inline-input {
   height: 44px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--field-line);
   background: var(--app);
   padding: 0 var(--space-md);
 }

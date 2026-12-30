@@ -164,7 +164,7 @@ export async function sendToParents(msg: PushMessage): Promise<number> {
 
 export const testMessage = (): PushMessage => ({
   title: APP_NAME,
-  body: 'Erinnerungen sind auf diesem Gerät eingeschaltet. 👍',
+  body: 'Erinnerungen sind auf diesem Gerät eingeschaltet.',
   url: '/',
   tag: 'test',
 });

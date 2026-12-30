@@ -91,7 +91,7 @@ describe('Beschriftung und Nachricht', () => {
     expect(remindLabel(todo({ repeat: 'daily', remind: { time: '08:00' } }))).toBe('08:00');
     expect(remindLabel(todo({ remind: null }))).toBe('');
     expect(todoMessage(todo({}))).toEqual({
-      title: '☑︎ Müll rausbringen',
+      title: 'Müll rausbringen',
       body: 'Noch offen (seit 18:00 Uhr)',
       url: '/#/chores',
       tag: 'todo-t1',

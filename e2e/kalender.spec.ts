@@ -32,7 +32,7 @@ test.describe('Kalender', () => {
     await page.goto('/#/calendar');
     const text = page.locator('.period-btn .period-text');
     await expect(text).toHaveText(/^KW \d+$/); // statt Datum, das am iPhone abgeschnitten wurde
-    await expect(page.getByRole('button', { name: /^Zeitraum \d+\..*– Ansicht wählen$/ })).toBeVisible(); // vorgelesen: voller Zeitraum
+    await expect(page.getByRole('button', { name: /^Zeitraum KW \d+, \d+\..*– Ansicht wählen$/ })).toBeVisible(); // vorgelesen: wie sichtbar, dazu der volle Zeitraum
     await expectTidyHeader(page);
     await chooseView(page, '2 Wochen');
     await expect(text).toHaveText(/^KW \d+–\d+$/);

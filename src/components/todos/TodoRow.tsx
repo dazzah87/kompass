@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Bell, Check, Clock, Repeat, Trash2 } from 'lucide-react';
 import { routineOf } from '../../../shared/routines';
 import { useSwipeRow } from './useSwipeRow';
@@ -60,11 +60,13 @@ export function TodoRow({
   const { canManage, settings } = useApp();
   const routine = routineOf(t, settings.todos.routines);
   const [edit, setEdit] = useState(false);
+  const metaId = useId();
   const del = useTodoDelete(t);
   const swipe = useSwipeRow(canManage, del);
   const who = todoPeople(t)
     .map((id) => memberOf(members, id))
     .filter((x): x is Member => !!x);
+  const meta = (showMember && who.length > 0) || t.repeat !== 'none' || !!t.remind || !!routine || !!t.noStar;
   return (
     <div className={`item-wrap${swipe.armed ? ' armed' : ''}`} data-glide={t.id}>
       {swipe.offset < 0 && (
@@ -105,6 +107,8 @@ export function TodoRow({
           role={canManage ? 'button' : undefined}
           tabIndex={canManage ? 0 : undefined}
           aria-label={canManage ? `„${t.title}“ bearbeiten` : undefined}
+          // „Wöchentlich“, Person, Erinnerung: mit eigenem Namen läse VoiceOver sie sonst nicht vor
+          aria-describedby={canManage && meta ? metaId : undefined}
           onKeyDown={
             canManage
               ? (e) => {
@@ -116,8 +120,8 @@ export function TodoRow({
           }
         >
           {t.title}
-          {((showMember && who.length > 0) || t.repeat !== 'none' || t.remind || routine || t.noStar) && (
-            <div className="meta">
+          {meta && (
+            <div className="meta" id={metaId}>
               {showMember && who.length > 0 && (
                 <span className="who">
                   {who.map((m) => (

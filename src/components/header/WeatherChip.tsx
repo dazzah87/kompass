@@ -34,7 +34,7 @@ export function WeatherChip() {
         className="wx-chip press"
         onPointerDown={pop.onPointerDown}
         onClick={pop.toggle}
-        aria-label="Wetter"
+        aria-label={`Wetter: ${Math.round(d.current.temp)}°, ${cur.label}. Vorhersage zeigen`}
         aria-expanded={!!pop.anchor}
       >
         <cur.icon size={24} strokeWidth={2} /> {Math.round(d.current.temp)}°

@@ -19,6 +19,8 @@ export function MiniPlayer() {
   }, []); // Safari meldet AirPlay-Boxen erst, wenn es einen Player gibt
   const cover = p.track?.cover;
   const station = p.station ?? p.last;
+  const name = p.title ?? p.last?.name ?? 'Nichts läuft';
+  const line = p.connecting ?? p.line ?? (p.last ? 'Zuletzt gehört' : null);
   return (
     <>
       <div className="mini-player" role="group" aria-label="Player">
@@ -26,7 +28,7 @@ export function MiniPlayer() {
           type="button"
           className="mini-open"
           onClick={() => setOpen(true)}
-          aria-label={`Player öffnen${p.title ? `: ${p.title}` : ''}`}
+          aria-label={`Player öffnen: ${[name, line].filter(Boolean).join(', ')}`}
         >
           {station ? (
             <Cover key={station.id} s={station} />
@@ -36,8 +38,8 @@ export function MiniPlayer() {
             </span>
           )}
           <span className="mini-txt">
-            <b>{p.title ?? p.last?.name ?? 'Nichts läuft'}</b>
-            {(p.connecting ?? p.line ?? p.last) && <span className="muted">{p.connecting ?? p.line ?? 'Zuletzt gehört'}</span>}
+            <b>{name}</b>
+            {line && <span className="muted">{line}</span>}
           </span>
         </button>
         {p.airplay && (

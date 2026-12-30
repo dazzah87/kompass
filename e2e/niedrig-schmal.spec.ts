@@ -31,6 +31,8 @@ test(
     const [a, b] = [(await day(9).boundingBox())!, (await day(16).boundingBox())!];
     expect(b.y - a.y).toBeGreaterThanOrEqual(44);
     expect(a.height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator('.vacation')).toHaveClass(/sh-down/); // Hinweis aufs Weiterscrollen
+    await expect(page.locator('.sh-mark')).toBeVisible();
     const last = page.locator('.ym').last().locator('[data-day]').last();
     await last.scrollIntoViewIfNeeded();
     await expect(last).toBeInViewport({ ratio: 1 });

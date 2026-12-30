@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Seite rutscht nach dem Tippen zurück (30.12.):** Das iPad schiebt die Seite hoch, wenn man in ein Feld weit unten tippt, und ließ sie danach manchmal so stehen, mit grauem Streifen unten. Kompass setzt sie jetzt zurück, sobald kein Feld mehr aktiv ist.
 - **Aufgeräumt (30.12.), ohne sichtbare Änderung:** Zwei Schnittstellen, die niemand mehr nutzte (`/push/health`, `/holidays/health`), sind weg; ihre Angaben stehen seit Längerem in `/problems`. Ungenutzte Stile und Exporte sind entfernt, das Starten und Beenden der Hilfsprogramme für „Kurz gemeldet“ steht nur noch an einer Stelle. Ein Test meldet Ungenutztes ab jetzt von selbst.
 - **Startseite: ganztägige Einträge auf einer Linie (30.12.):** Einträge ohne Person haben vorn das Familiensymbol, der Text beginnt überall an derselben Stelle.
 - **Weniger Emojis (30.12.):** Ferien, Feiertage und Geburtstage stehen ohne Rucksack, Konfetti und Torte im Kalender. Die Startseite lässt Emojis am Anfang eines Titels weg, gespeichert bleiben sie. Auch die Jahresansicht, die Erinnerungen an Aufgaben und die Anleitungen für Kalender kommen ohne Emojis aus.

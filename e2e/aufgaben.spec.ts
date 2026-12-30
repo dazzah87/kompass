@@ -58,6 +58,21 @@ test.describe('Aufgaben & Listen', () => {
     }
   });
 
+  test('nach dem Tippen rutscht die hochgeschobene Seite wieder an ihren Platz', { tag: '@safari' }, async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/lists');
+    const field = page.locator('.addbar input').first();
+    await field.click();
+    // wie iPadOS: Seite um 55 Punkte hochschieben (im Testbrowser gibt es keine Bildschirmtastatur)
+    await page.evaluate(() => {
+      document.documentElement.style.height = 'calc(100% + 55px)';
+      window.scrollTo(0, 55);
+    });
+    expect(await page.evaluate(() => scrollY)).toBe(55);
+    await field.blur();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  });
+
   test('Listen: ein To-Do für mehrere Personen', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/lists');

@@ -7,8 +7,8 @@ import { dayKey, fmt } from './fmt';
 export { dayKey, fmt };
 export const parseKey = (k: string) => parseISO(k); // 'YYYY-MM-DD' -> lokale Mitternacht
 
-export const evStart = (e: CalendarEvent) => parseISO(e.start);
-export const evEnd = (e: CalendarEvent) => parseISO(e.end);
+const evStart = (e: CalendarEvent) => parseISO(e.start);
+const evEnd = (e: CalendarEvent) => parseISO(e.end);
 
 export function onDay(e: CalendarEvent, day: Date): boolean {
   const ds = startOfDay(day).getTime();

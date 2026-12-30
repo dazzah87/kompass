@@ -15,7 +15,7 @@ export const CACHE_MAX = 400;
 /** So viele Anfragen dürfen warten, sonst „gerade beschäftigt“ */
 export const MAX_WAITING = 6;
 
-export type TtsErrorKind = 'bad' | 'off' | 'busy' | 'failed';
+type TtsErrorKind = 'bad' | 'off' | 'busy' | 'failed';
 export class TtsError extends Error {
   readonly kind: TtsErrorKind;
   constructor(kind: TtsErrorKind, message: string) {

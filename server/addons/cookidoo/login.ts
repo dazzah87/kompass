@@ -4,7 +4,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { CookidooLink } from '../../schema.ts';
 
-export const CIAM = 'https://ciam.prod.cookidoo.vorwerk-digital.com';
+const CIAM = 'https://ciam.prod.cookidoo.vorwerk-digital.com';
 const CLIENT_ID = 'mobile-android'; // öffentliche Kennung der App, kein Geheimnis (RFC 6749, 2.2)
 const REDIRECT = 'com.vorwerk.cookidoo://code-grant';
 const SCOPE = 'openid profile email offline offline_access';

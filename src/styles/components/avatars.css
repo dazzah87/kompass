@@ -80,10 +80,6 @@ a.btn {
   color: var(--cs);
   font-size: var(--fs-md);
 }
-.accent-text {
-  color: var(--primary);
-  font-weight: var(--fw-bold);
-}
 /* Aufgaben-Spalten: in schmalen Spalten (4 Personen am iPad) etwas kompakter, damit Woerter seltener getrennt werden */
 .board > .card {
   container-type: inline-size;

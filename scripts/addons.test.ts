@@ -11,7 +11,7 @@ const walk = (d: string): string[] =>
   );
 const FILES = ['server', 'shared', 'src'].flatMap(walk).filter((f) => !/\.test\.tsx?$/.test(f));
 /** Name des Zusatzes, zu dem die Datei gehört – sonst „core“ */
-export const owner = (file: string) => /^(?:server|shared|src)\/addons\/([^/]+)\//.exec(file)?.[1] ?? 'core';
+const owner = (file: string) => /^(?:server|shared|src)\/addons\/([^/]+)\//.exec(file)?.[1] ?? 'core';
 
 /** Kern-Dateien, die einen Zusatz einbinden dürfen (Start, Routen, Schalter, Kacheln) */
 const ENTRY: Record<string, string[]> = {
@@ -36,7 +36,7 @@ const ENTRY: Record<string, string[]> = {
 const BETWEEN = ['music -> news', 'news -> music'];
 
 /** Alle Stellen, an denen eine Datei in einen fremden Zusatz greift */
-export function crossings(files: string[], read: (f: string) => string): { from: string; to: string; file: string }[] {
+function crossings(files: string[], read: (f: string) => string): { from: string; to: string; file: string }[] {
   const known = new Set(files);
   return files.flatMap((file) =>
     [...read(file).matchAll(/(?:from|import\()\s*'(\.[^']+)'/g)].flatMap((m) => {

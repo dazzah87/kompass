@@ -55,7 +55,7 @@ export interface RawResponse {
   data?: Buffer;
   type?: string;
 }
-export interface RequestOptions {
+interface RequestOptions {
   method?: string;
   headers?: Record<string, string>;
   body?: string;

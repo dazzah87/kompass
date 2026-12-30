@@ -5,7 +5,7 @@
 // schickt dort seine Schlagzeilen, nicht das, was gerade gesagt wird).
 
 /** Sender, zu denen es Kurzmeldungen gibt */
-export const NEWS_STATIONS: readonly string[] = ['info'];
+const NEWS_STATIONS: readonly string[] = ['info'];
 export const hasNews = (stationId: string | null | undefined) => !!stationId && NEWS_STATIONS.includes(stationId);
 
 /** Eine Meldung aus einer Quelle */

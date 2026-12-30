@@ -32,7 +32,7 @@ export interface EventForm {
 
 /** Entwurf; vacation = „Urlaub eintragen“ (ganztägig, eine Woche vorbelegt bzw. bis `end`, für einen selbst – trägt der
  *  andere dieselben Tage ein, legt der Server beides zu „Urlaub gemeinsam“ zusammen) */
-export type EventDraftInput = { start: Date; allDay?: boolean; memberIds?: string[]; vacation?: boolean; end?: Date };
+type EventDraftInput = { start: Date; allDay?: boolean; memberIds?: string[]; vacation?: boolean; end?: Date };
 const isEvent = (x: CalendarEvent | EventDraftInput): x is CalendarEvent => 'id' in x;
 
 function fromLocal(

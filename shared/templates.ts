@@ -25,9 +25,9 @@ type Source = {
 };
 
 /** Höchstens so viele Titel gehen an die App */
-export const MAX_TEMPLATES = 200;
+const MAX_TEMPLATES = 200;
 /** Ab so vielen Zeichen wird vorgeschlagen */
-export const MIN_QUERY = 2;
+const MIN_QUERY = 2;
 
 const norm = (s: string) => s.trim().toLocaleLowerCase('de');
 /** Wörter ohne Emoji und Satzzeichen: „⚽ Fußball-Training“ ⇒ fußball, training */

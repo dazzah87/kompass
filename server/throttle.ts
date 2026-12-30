@@ -27,7 +27,7 @@ const STALE_MS = 15 * 60_000;
  *  Pause wieder bei null los (~400 Versuche am Tag); so steigt die Sperre bis 60 Min. je Versuch (~30 am Tag). */
 const STALE_LONG_MS = 24 * 3600_000;
 /** Höchstens so viele (langsame) Passwort-/PIN-Prüfungen gleichzeitig – eine Flut legt sonst den Server lahm */
-export const MAX_VERIFYING = 4;
+const MAX_VERIFYING = 4;
 let verifying = 0;
 /** Gerade zu viele Prüfungen gleichzeitig? */
 export const verifyBusy = () => verifying >= MAX_VERIFYING;
@@ -49,7 +49,7 @@ export function pruneThrottle(now = Date.now()) {
 setInterval(() => pruneThrottle(), 5 * 60_000).unref();
 
 /** pin: Zähler der Eltern-PIN (Stand und Aufheben in parentPin.ts) – als Merkmal, nicht am Namen erkannt */
-export type Key = { key: string; limit: number; long?: boolean; pin?: boolean };
+type Key = { key: string; limit: number; long?: boolean; pin?: boolean };
 
 export function throttleKeys(c: Context, scope: 'login' | 'setup' | 'pin', username?: string): Key[] {
   const raw = clientIp(c);

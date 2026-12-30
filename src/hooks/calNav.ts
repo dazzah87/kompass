@@ -5,7 +5,7 @@ import type { CalView } from '../../shared/types';
 import type { View } from '../ctx';
 import { schoolEntry, schoolStep, schoolToday } from '../lib/schoolWeek';
 
-export type CalState = { anchor: Date; mode: CalView | null };
+type CalState = { anchor: Date; mode: CalView | null };
 
 /** `startView` gilt, solange niemand eine Ansicht gewählt hat; der Stundenplan blättert für sich und immer wochenweise.
  *  `fromToday` (Gerät: „Woche ab heute“): Woche/2 Wochen beginnen heute statt Montag – nicht im Stundenplan (Mo–Fr). */

@@ -2,7 +2,7 @@
 // Wie in iOS-Listen. Senkrechte Bewegung bleibt Scrollen.
 
 /** Ab so viel Bewegung entscheidet sich, ob gewischt oder gescrollt wird */
-export const SLOP_PX = 10;
+const SLOP_PX = 10;
 
 /** Waagrecht wischen? (sonst scrollt die Liste) */
 export const isHorizontal = (dx: number, dy: number) => Math.abs(dx) > SLOP_PX && Math.abs(dx) > Math.abs(dy) * 1.2;

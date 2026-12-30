@@ -11,10 +11,10 @@ import { today } from './config.ts';
 import { newestFirst } from './backup.ts';
 import type { BackupStatus } from '../shared/problems.ts';
 
-export { decrypt, encrypt, KDF, setOffsiteTestCost } from './offsiteCrypto.ts';
+export { decrypt, encrypt, KDF } from './offsiteCrypto.ts';
 
 export const KEEP_OFFSITE = 30;
-export const MIN_PASSWORD = 12;
+const MIN_PASSWORD = 12;
 /** Die Tageskopie wird höchstens so oft aufgefrischt (nicht bei jedem Speichern – schont iCloud & Co.) */
 export const REFRESH_MS = 3600_000;
 const NAME = /^kompass-\d{4}-\d{2}-\d{2}\.json\.enc$/;
@@ -26,7 +26,7 @@ const config = () => {
 };
 
 /** Kopien am zweiten Ort, neueste zuerst (Zukunftsdaten einer falsch gehenden Uhr zuletzt, siehe newestFirst) */
-export function listOffsite(dir: string, now = new Date()): string[] {
+function listOffsite(dir: string, now = new Date()): string[] {
   return existsSync(dir)
     ? newestFirst(
         readdirSync(dir).filter((f) => NAME.test(f)),

@@ -12,7 +12,7 @@ export interface Leave {
   carry: Record<string, number>;
 }
 
-export const MAX_LEAVE = 100;
+const MAX_LEAVE = 100;
 
 /** 0–100 Tage, auch halbe; sonst undefined */
 export const parseDays = (v: unknown): number | undefined =>

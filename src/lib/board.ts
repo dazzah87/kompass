@@ -95,7 +95,7 @@ export interface Mark {
   text: string;
   soon: boolean;
 }
-export function markOf(e: CalendarEvent, now: Date): Mark {
+function markOf(e: CalendarEvent, now: Date): Mark {
   const wait = Date.parse(e.start) - now.getTime();
   return { id: e.id, text: wait <= 0 ? 'läuft' : startsIn(e.start, now), soon: isSoon(e.start, now) };
 }

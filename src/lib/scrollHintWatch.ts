@@ -4,10 +4,10 @@
 import { dayCut, hiddenSides, markSpot, SIDES } from './scrollHint';
 
 /** Alle Flächen, die scrollen können (neue Scrollfläche ⇒ hier eintragen) */
-export const SCROLL_AREAS =
+const SCROLL_AREAS =
   '.pane, .scroll, .board, .contacts, .shelf-body, .news-body, .dn-col, .year-grid, .plan, .tabs, .results, .tg-body, .shelf-tabs, .ct-cats, .home.compact';
 /** Anteil der sichtbaren Höhe bzw. Breite, um den ein Tipp auf den Pfeil weiterscrollt (Rest bleibt als Anschluss stehen) */
-export const STEP = 0.8;
+const STEP = 0.8;
 const ARROW = { down: 'm6 9 6 6 6-6', right: 'm9 6 6 6-6 6' };
 
 /** Seiten mit weicher Kante; Tageslisten oben nur, wenn dort ein Tag angeschnitten ist */

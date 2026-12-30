@@ -32,7 +32,7 @@ export const ENDLESS_STEP = 500;
 /** Höchster gültiger Stufen-Index (Schutz gegen Unsinn am Server) */
 export const MAX_RANK_INDEX = 10_000;
 
-export interface RankState {
+interface RankState {
   index: number;
   rank: Rank;
   next: Rank;

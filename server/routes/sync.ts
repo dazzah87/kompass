@@ -16,7 +16,7 @@ import { ridesWithoutSource } from '../../shared/rides.ts';
 
 /** Zwei-Wege-Sync: Konten verbinden (OAuth / CalDAV) und verwalten. Termine schreiben: syncEvents.ts */
 
-export const origin = (c: Context) => {
+const origin = (c: Context) => {
   const proto = c.req.header('x-forwarded-proto') ?? new URL(c.req.url).protocol.replace(':', '');
   return `${proto}://${c.req.header('x-forwarded-host') ?? c.req.header('host') ?? new URL(c.req.url).host}`;
 };

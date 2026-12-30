@@ -14,7 +14,7 @@ const KNOWN = [
 const area = (file: string) => file.replace('.css', '').split('-')[0]!;
 
 /** Namen mit einer Regel, die überall gilt (`.x { … }`), die auch in einem anderen Bereich vorkommen */
-export function clashes(sheets: { area: string; css: string }[]): string[] {
+function clashes(sheets: { area: string; css: string }[]): string[] {
   const global = new Map<string, Set<string>>();
   const used = new Map<string, Set<string>>();
   const add = (m: Map<string, Set<string>>, name: string, a: string) => m.set(name, (m.get(name) ?? new Set()).add(a));

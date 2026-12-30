@@ -4,7 +4,7 @@
 import { decodeEntities } from '../../shared/text.ts';
 
 /** props: genau die angefragten Eigenschaften (fehlende = '') */
-export interface DavResponse<K extends string = string> {
+interface DavResponse<K extends string = string> {
   href: string;
   props: Record<K, string>;
 }

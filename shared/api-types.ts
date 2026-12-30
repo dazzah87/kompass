@@ -5,7 +5,7 @@ import type { FeatureUsage } from './featureUse.ts';
 import type { StorageStatus } from './storage.ts';
 
 /** Teil-Aenderung, auch fuer verschachtelte Objekte (z. B. Einstellungen) */
-export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
+type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
 /** PUT /settings: nur, was sich aendert */
 export type SettingsPatch = DeepPartial<Settings>;
 /** POST/PATCH /events (und Online-Kalender): was ein Termin enthaelt */

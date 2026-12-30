@@ -51,7 +51,7 @@ function Grid({ items, onOpen }: { items: PlexItem[]; onOpen: (o: Open) => void 
   );
 }
 
-export function Tracks({ tracks, numbered }: { tracks: PlexTrack[]; numbered?: boolean }) {
+function Tracks({ tracks, numbered }: { tracks: PlexTrack[]; numbered?: boolean }) {
   const s = useSyncExternalStore(radio.subscribe, radio.get);
   const now = s.source === 'plex' ? s.queue[s.index]?.id : undefined;
   return (

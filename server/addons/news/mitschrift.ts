@@ -11,7 +11,7 @@ const KEEP_DAYS = 7;
 const LOG_EVERY_MS = 3_600_000;
 const FILE = /^mitschrift-(\d{4}-\d{2}-\d{2})\.jsonl$/;
 
-export type MitschriftLine =
+type MitschriftLine =
   | {
       t: 'sense';
       at: string;

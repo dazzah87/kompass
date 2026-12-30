@@ -2,7 +2,7 @@
 // Blättern ⇒ der neue Zeitraum gleitet aus der Richtung herein; Tag/Woche/Monat ⇒ hinein- bzw. herauszoomen.
 import type { CalView } from '../../shared/types';
 
-export type CalMotion = '' | 'from-right' | 'from-left' | 'zoom-in' | 'zoom-out';
+type CalMotion = '' | 'from-right' | 'from-left' | 'zoom-in' | 'zoom-out';
 /** Vom Feinen zum Groben */
 const SCALE: CalView[] = ['day', 'week', '2week', 'month'];
 

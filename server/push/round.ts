@@ -10,7 +10,7 @@ export const getCheckError = () => checkError;
 let lastOk: string | null = null;
 export const lastCheckOk = () => lastOk;
 /** Höchstdauer einer Runde: Hängt eine Abfrage (Kalender-Server antwortet nie), meldet das der Hinweis am Zahnrad */
-export const CHECK_LIMIT_MS = 50_000;
+const CHECK_LIMIT_MS = 50_000;
 let running: Promise<unknown> | null = null;
 
 /** Eine Runde mit Buchführung: Fehler merken (sonst merkt niemand, dass jede Minute scheitert), Erfolg löscht ihn.

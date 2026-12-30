@@ -20,7 +20,7 @@ export function allowReport(sessionId: string, now = Date.now()): boolean {
 }
 export const resetReports = () => buckets.clear();
 
-export interface ClientError {
+interface ClientError {
   message?: string;
   stack?: string;
   view?: string;

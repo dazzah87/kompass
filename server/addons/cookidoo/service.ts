@@ -12,8 +12,8 @@ import { CookidooError } from './login.ts';
 import { bugText, messageOf, userText } from '../../errorKind.ts';
 import { cleanText } from '../../../shared/text.ts';
 
-export const POLL_MS = 60_000; // eine kleine Abfrage je Minute: Einträge aus der Cookidoo-App erscheinen bald
-export const SOON_MS = 5_000;
+const POLL_MS = 60_000; // eine kleine Abfrage je Minute: Einträge aus der Cookidoo-App erscheinen bald
+const SOON_MS = 5_000;
 
 let running: Promise<void> | null = null;
 let lastSync: string | null = null;
@@ -25,7 +25,7 @@ let failingSince: string | null = null;
 let seenShape = '';
 let selfSave = false;
 
-export interface CookidooStatus {
+interface CookidooStatus {
   connected: boolean;
   email: string | null;
   lastSync: string | null;

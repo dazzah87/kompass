@@ -35,7 +35,7 @@ export interface ReminderUser {
   memberId: string | null;
   reminders: ReminderPrefs;
 }
-export interface DueReminder {
+interface DueReminder {
   userId: string;
   event: CalendarEvent;
 }

@@ -2,7 +2,7 @@
 // Rein: Knopf-Rechteck + Menügröße + Fenster ⇒ linke obere Ecke, wie position-area in forms.css (unter dem Knopf,
 // linksbündig; passt es nicht, über dem Knopf bzw. rechtsbündig). Abstand 8 px zum Knopf und zum Rand.
 
-export interface Box {
+interface Box {
   top: number;
   left: number;
   right: number;

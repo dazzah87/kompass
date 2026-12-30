@@ -43,9 +43,6 @@
 .u-mb-8 {
   margin-bottom: var(--space-lg) !important;
 }
-.u-my-5 {
-  margin-block: var(--space-md) !important;
-}
 
 .u-fs-2xl {
   font-size: var(--fs-2xl);
@@ -82,9 +79,6 @@
 .u-block {
   display: block !important;
 }
-.u-contents {
-  display: contents !important;
-}
 .u-flex {
   display: flex !important;
 }
@@ -99,9 +93,6 @@
 }
 .u-gap-6 {
   gap: var(--space-md) !important;
-}
-.u-jc-center {
-  justify-content: center !important;
 }
 .u-jc-end {
   justify-content: flex-end !important;

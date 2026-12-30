@@ -2,7 +2,7 @@
 import { addDays, addMinutes } from 'date-fns';
 import type { CalendarEvent } from '../../shared/types';
 
-export const SNAP_MIN = 15;
+const SNAP_MIN = 15;
 export const LONG_PRESS_MS = 450;
 
 export type DragMode = 'move' | 'resize';

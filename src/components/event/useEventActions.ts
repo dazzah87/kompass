@@ -14,9 +14,8 @@ import { eventWriter, type DeleteScope } from '../../lib/eventWriter';
 import { newWriteId } from '../../lib/writeId';
 import type { PeopleScope } from '../../../shared/eventPeople';
 
-export type { DeleteScope } from '../../lib/eventWriter';
 /** Nach 409 (anderes Gerät war schneller) unter der Meldung des Servers */
-export const OVERWRITE_HINT = 'Nochmal „Speichern“ ersetzt diese Änderung durch deine.';
+const OVERWRITE_HINT = 'Nochmal „Speichern“ ersetzt diese Änderung durch deine.';
 
 const writer = eventWriter(api);
 

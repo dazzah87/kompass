@@ -74,7 +74,6 @@ describe.each(['light', 'dark'])('Abend-Schleier, Thema %s', (theme) => {
     for (const bg of ['--app', '--soft', '--soft-2']) expect(ratio(dim(muted), dim(t[bg]!)), bg).toBeGreaterThanOrEqual(4.5);
   });
   it('Beschriftung der Leiste unter dem Schleier ≥ 4,5:1', () => {
-    expect(ratio(dim(t['--side-text']!), dim(t['--side']!))).toBeGreaterThanOrEqual(4.5);
     expect(ratio(dim(t['--side-ink']!), dim(t['--side']!))).toBeGreaterThanOrEqual(4.5);
   });
 });
@@ -190,7 +189,6 @@ describe.each(['light', 'dark'])('Leiste, Thema %s', (theme) => {
   const t = tokens(theme);
   it('hebt sich vom Kartenblatt ab', () => expect(ratio(t['--side']!, t['--app']!)).toBeGreaterThanOrEqual(1.4));
   it('Leistenschrift ≥ 4,5:1', () => {
-    expect(ratio(t['--side-text']!, t['--side']!)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(t['--side-active']!, t['--side']!)).toBeGreaterThanOrEqual(4.5);
   });
   it('Namen der Bereiche gut lesbar: auf der Leiste ≥ 7:1, auf dem Feld des offenen Bereichs ≥ 7:1', () => {

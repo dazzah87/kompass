@@ -3,30 +3,28 @@
 // Emoji (`icon`) bleibt gespeichert, wird aber nicht mehr gezeigt – sechs gleiche Emojis untereinander wirkten unruhig.
 import type { Contact, ContactKind } from './contacts.ts';
 
-export const GLYPHS = [
-  'siren',
-  'shield',
-  'flame',
-  'ambulance',
-  'flask',
-  'pill',
-  'stethoscope',
-  'heart',
-  'smile',
-  'eye',
-  'hospital',
-  'paw',
-  'school',
-  'baby',
-  'trophy',
-  'music',
-  'landmark',
-  'house',
-  'key',
-  'wrench',
-  'contact',
-] as const;
-export type Glyph = (typeof GLYPHS)[number];
+export type Glyph =
+  | 'siren'
+  | 'shield'
+  | 'flame'
+  | 'ambulance'
+  | 'flask'
+  | 'pill'
+  | 'stethoscope'
+  | 'heart'
+  | 'smile'
+  | 'eye'
+  | 'hospital'
+  | 'paw'
+  | 'school'
+  | 'baby'
+  | 'trophy'
+  | 'music'
+  | 'landmark'
+  | 'house'
+  | 'key'
+  | 'wrench'
+  | 'contact';
 
 /** Symbol der Kategorie (Überschrift, Reiter, Formular) */
 export const KIND_GLYPH: Record<ContactKind, Glyph> = {

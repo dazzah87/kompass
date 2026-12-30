@@ -2,7 +2,7 @@
 // Gilt für alle Termin-Arten gleich (eigene, verbundene Konten, Kalender-Links); Schlüssel = Kennung aus `GET /events`.
 
 /** Bringt hin (`to`) bzw. holt ab (`from`): Kennung eines Erwachsenen; `end` = Ende des Termins (zum Aufräumen) */
-export interface Ride {
+interface Ride {
   to?: string;
   from?: string;
   end: string;

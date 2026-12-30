@@ -4,7 +4,7 @@
 import type { PushMessage } from './reminders.ts';
 import { addDay, localDay, zonedTime } from './zone.ts';
 
-export const EXPIRY_NOTICE_DAYS = [7, 1] as const;
+const EXPIRY_NOTICE_DAYS = [7, 1] as const;
 const DAY = 86_400_000;
 
 /** Fällt in (last, now] ein Hinweis-Zeitpunkt? Dann die Zahl der Tage (7 oder 1), sonst null */

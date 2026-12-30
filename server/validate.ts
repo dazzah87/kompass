@@ -5,9 +5,9 @@
 import { validator } from 'hono/validator';
 
 /** Ein Feld: liefert den Wert im richtigen Typ oder undefined (fehlt/falscher Typ) */
-export type Field<T> = (v: unknown) => T | undefined;
+type Field<T> = (v: unknown) => T | undefined;
 type Shape = Record<string, Field<unknown>>;
-export type Input<S extends Shape> = { [K in keyof S]?: S[K] extends Field<infer T> ? T : never };
+type Input<S extends Shape> = { [K in keyof S]?: S[K] extends Field<infer T> ? T : never };
 
 /** Eingabe passt nicht zur Form der Route – app.onError antwortet mit 400 und dieser Meldung */
 export class InvalidInput extends Error {}

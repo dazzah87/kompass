@@ -80,17 +80,7 @@ function legacyPopover(el: HTMLElement, anchor: HTMLElement | null, up: boolean 
 
 /** Meldung unten am Bildschirm, optional mit "Rueckgaengig". VoiceOver hört sie über ariaNotify: eine Live-Region,
  *  die erst mit dem Text entsteht, wird oft nicht angesagt. */
-export function ToastBar({
-  text,
-  onUndo,
-  onClose,
-  leaving,
-}: {
-  text: string;
-  onUndo?: () => void;
-  onClose: () => void;
-  leaving?: boolean;
-}) {
+function ToastBar({ text, onUndo, onClose, leaving }: { text: string; onUndo?: () => void; onClose: () => void; leaving?: boolean }) {
   const undo = Boolean(onUndo);
   useEffect(() => {
     document.ariaNotify?.(undo ? `${text}. Rückgängig möglich.` : text);

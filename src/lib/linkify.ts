@@ -1,5 +1,5 @@
 /** Text in Stuecke zerlegen; Web-Adressen (z. B. calendar.google.com) werden zu Links. */
-export type Part = { text: string; href?: string };
+type Part = { text: string; href?: string };
 
 const DOMAIN = /\b((?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|de|org|net|io|apple)(?:\/[^\s)]*)?)/gi;
 

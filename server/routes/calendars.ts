@@ -5,7 +5,6 @@ import { MAX_CALENDARS_PER_MEMBER, type CalendarProvider, type CalendarSource, t
 import type { Env } from '../auth.ts';
 import { invalidate, testFeed } from '../calendar.ts';
 import { markStale } from '../sync/service.ts';
-import { holidayHealth } from '../holidays.ts';
 import { normalizeFeedUrl } from '../net.ts';
 import { getDb, save, uid } from '../store.ts';
 import { f, json } from '../validate.ts';
@@ -47,8 +46,6 @@ let lastRefresh = 0;
 
 export const calendarRoutes = new Hono<Env>()
   .get('/calendars', (c) => c.json(getDb().calendars.map(publicSource)))
-  /** Fehlen Schulferien, scheitert der Abruf? (Hinweis am Zahnrad, nur Eltern) */
-  .get('/holidays/health', manage, (c) => c.json(holidayHealth()))
 
   .post('/calendars', manage, json(CalendarIn), (c) => {
     const b = c.req.valid('json');

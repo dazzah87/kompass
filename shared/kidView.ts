@@ -41,7 +41,7 @@ interface TodoSettings {
 
 export const kidViewOf = (t: Pick<TodoSettings, 'kidViews'>, memberId: string): KidViewId => t.kidViews?.[memberId]?.view ?? 'pictures';
 
-export interface KidDayRules {
+interface KidDayRules {
   view: KidViewId;
   /** Ziel der Woche; null = einzelne Sterne */
   goal: WeekGoal | null;
@@ -58,7 +58,7 @@ export function kidDayRules(t: TodoSettings, memberId: string): KidDayRules {
 }
 
 /** Ab diesem Alter schlägt Kompass den Eltern einmal die Liste vor (Lesen sitzt meist) */
-export const LIST_FROM_AGE = 8;
+const LIST_FROM_AGE = 8;
 
 /** Alter, wenn der Vorschlag dran ist, sonst null: Kind hat noch Bilder, ist alt genug und niemand hat „Nicht jetzt“ gesagt */
 export function suggestList(t: Pick<TodoSettings, 'kidViews'>, m: Pick<Member, 'id' | 'birthday'>, today: string): number | null {

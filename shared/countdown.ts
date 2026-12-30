@@ -23,7 +23,7 @@ const strip = (t: string) => t.replace(/^[🎒🎉🎂]\s*/u, '').replace(/\s*\(
 /** Worauf sich das Kind freuen kann (ab heute, höchstens `horizon` Tage voraus): eigener oder Familien-Urlaub,
  *  Geburtstage der Familie (eigener zuerst benannt), Beginn der Schulferien, Termine mit „Vorfreude“ (Oma kommt, Weihnachten). Nächstes zuerst, höchstens `max`. */
 /** Höchstens drei Wochen voraus: „56-mal schlafen“ ist für Kinder zu weit weg, um sich darauf zu freuen */
-export const COUNTDOWN_DAYS = 21;
+const COUNTDOWN_DAYS = 21;
 
 /** memberId null = Gerät ohne eigene Person (Wand-iPad): was irgendwen in der Familie betrifft */
 export function countdowns(events: Ev[], memberId: string | null, today: string, max = 3, horizon = COUNTDOWN_DAYS): Countdown[] {

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { changed, dayDeltaFor, dragResult, LONG_PRESS_MS, type DragMode } from '../../lib/drag';
 
-export interface DragState {
+interface DragState {
   mode: DragMode;
   dx: number;
   dy: number;

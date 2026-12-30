@@ -5,7 +5,7 @@ import type { Settings } from '../../../../shared/settings';
 import type { CalView } from '../../../../shared/types';
 import type { View } from '../../../ctx';
 
-export interface CalState {
+interface CalState {
   anchor: Date;
   mode: CalView | null;
 }

@@ -1,7 +1,7 @@
 // Zustand der Hintergrundaufgaben (Einstellungen → Verwaltung → Zustand): wann jede zuletzt geklappt hat.
 // Rein: der Server liefert die Zeitpunkte (server/jobs.ts), hier steht, ab wann das als „hängt“ gilt.
 
-export type JobKey = 'calendars' | 'reminders' | 'holidays' | 'cookidoo' | 'plex';
+type JobKey = 'calendars' | 'reminders' | 'holidays' | 'cookidoo' | 'plex';
 /** lastOkAt: zuletzt ganz geklappt (Kalender: der am längsten nicht mehr geladene), null = seit dem Start noch nie */
 export interface JobStatus {
   key: JobKey;
@@ -18,7 +18,7 @@ export const JOB_TITLES: Record<JobKey, string> = {
 
 const MIN = 60_000;
 /** Ab wann eine Aufgabe als hängend gilt – großzügig über ihrem Takt (Abgleich jede Minute, Ferien täglich) */
-export const JOB_STALE_MS: Record<JobKey, number> = {
+const JOB_STALE_MS: Record<JobKey, number> = {
   calendars: 2 * 60 * MIN, // wie der Hinweis am Zahnrad für Konten (shared/problems.ts)
   reminders: 5 * MIN,
   holidays: 3 * 24 * 60 * MIN,

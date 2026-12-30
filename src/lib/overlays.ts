@@ -3,7 +3,7 @@
 import type { CalendarEvent, TodoList } from '../../shared/types';
 import type { EventDraft } from '../ctx';
 
-export type OverlayState = { event: CalendarEvent | EventDraft | null; quick: TodoList | null; search: boolean; kidDay: string | null };
+type OverlayState = { event: CalendarEvent | EventDraft | null; quick: TodoList | null; search: boolean; kidDay: string | null };
 export const NO_OVERLAY: OverlayState = { event: null, quick: null, search: false, kidDay: null };
 
 export type OverlayStore = ReturnType<typeof createOverlayStore>;

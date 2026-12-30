@@ -1,7 +1,7 @@
 // Wand-iPad als Familien-Display einrichten (rein): Schritte der Anleitung und ob sie schon gezeigt wurde.
 // Wege in den iPad-Einstellungen nach Apple-Hilfe (Geführter Zugriff: Bedienungshilfen; Ladegrenze: support.apple.com/118418).
 
-export interface KioskStep {
+interface KioskStep {
   title: string;
   how: string;
 }
@@ -30,7 +30,7 @@ export const KIOSK_STEPS: KioskStep[] = [
 ];
 
 /** Gerätespeicher: Anleitung auf diesem Wand-iPad schon gesehen */
-export const KIOSK_SEEN_KEY = 'pk.kioskGuide';
+const KIOSK_SEEN_KEY = 'pk.kioskGuide';
 
 export function kioskSeen(storage: Pick<Storage, 'getItem'> | null): boolean {
   try {

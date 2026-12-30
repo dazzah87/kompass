@@ -14,7 +14,7 @@ import { setResting } from '../lib/system';
 import { QuietPhotos } from './QuietPhotos';
 import { overlay } from './ui';
 
-export const QUIET_IDLE_MS = 2 * 60_000;
+const QUIET_IDLE_MS = 2 * 60_000;
 
 export function QuietScreen() {
   const { settings, prefs, me } = useApp();

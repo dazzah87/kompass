@@ -2,7 +2,7 @@
 // Fehler mit Grund ins Protokoll, letzter Erfolg für die Zustands-Übersicht (server/jobs.ts). Neue Aufgaben nur hierüber.
 import { errorKind, messageOf } from './errorKind.ts';
 
-export interface JobSpec {
+interface JobSpec {
   /** Name im Protokoll und für lastOk() */
   name: string;
   /** Takt in ms */

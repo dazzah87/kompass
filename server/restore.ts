@@ -23,7 +23,7 @@ import { decrypt } from './offsiteCrypto.ts';
 import { checkBackupKey, KEY_FILE, keyText, writeKey } from './secretBox.ts';
 
 /** lockedAccounts: Kalender-Zugänge und -Links, die der Schlüssel der Sicherung nicht öffnet (danach neu verbinden/eintragen) */
-export interface RestoreResult {
+interface RestoreResult {
   lockedAccounts: number;
   from: string;
   savedCurrentAs: string | null;

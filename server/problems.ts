@@ -24,7 +24,8 @@ export const backupStatus = (): BackupStatus => ({
   restoredFrom: restoredStatus(),
 });
 
-/** Kommen Erinnerungen an? (auch für Konto → Erinnerungen, `GET /push/health`) */
+/** Kommen Erinnerungen an? Ruhezustand des Macs, zuletzt verpasste, Zahl der Geräte (alle Logins), Geräte ohne Zustellung
+ *  (`failing`) und scheiternde Prüfung (`checkError`) – Hinweise daraus in shared/health.ts */
 export async function reminderHealth(): Promise<ReminderHealth> {
   const subs = pruneDevices();
   const owner = (id: string) => getDb().users.find((u) => u.id === id)?.displayName ?? '?';

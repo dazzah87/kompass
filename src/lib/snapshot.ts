@@ -4,7 +4,7 @@
 
 export const SNAPSHOT_KEY = 'pk.snapshot';
 /** Safari erlaubt je Seite etwa 5 MB – Platz für anderes lassen */
-export const MAX_BYTES = 2_500_000;
+const MAX_BYTES = 2_500_000;
 /** Älter als 30 Tage ⇒ nicht mehr zeigen (ein so alter Stand führt eher in die Irre) */
 export const MAX_AGE_MS = 30 * 86_400_000;
 
@@ -19,7 +19,7 @@ export interface Entry {
   at: number;
 }
 /** app = App-Stand beim Merken: nach einem Update passt das alte Datenformat evtl. nicht mehr ⇒ verwerfen */
-export interface Snapshot {
+interface Snapshot {
   v: 1;
   user: string;
   app: string;

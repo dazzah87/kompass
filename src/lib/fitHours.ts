@@ -2,7 +2,7 @@
 // in denen etwas liegt – mindestens die Kernzeit, damit leere Tage nicht auf zwei Stunden schrumpfen.
 
 /** Kernzeit, die immer sichtbar bleibt (Stunden) */
-export const CORE_HOURS: readonly [number, number] = [8, 18];
+const CORE_HOURS: readonly [number, number] = [8, 18];
 
 /** Sichtbare Stunden [von, bis) für die Termine `spans` ([Beginn, Ende] in Stunden, z. B. 9.5 = 9:30).
  *  `nowHour` (nur wenn heute gezeigt wird) bleibt mit der Jetzt-Linie im Bild. */

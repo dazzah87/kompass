@@ -5,7 +5,7 @@ import type { Settings } from '../../shared/settings-types';
 import { AREA_NAME } from './areas';
 
 /** So lange nach dem Ausblenden steht der Hinweis – danach erklären es nur noch die Einstellungen */
-export const HINT_DAYS = 14;
+const HINT_DAYS = 14;
 
 export const AREA_TITLE: Record<AutoFeature, string> = AREA_NAME;
 

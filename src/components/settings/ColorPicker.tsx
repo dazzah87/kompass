@@ -42,7 +42,7 @@ export function ColorPicker({
   );
 }
 
-export const EMOJIS = ['🧔', '👨', '👩', '👩‍🦱', '🧑', '👧', '👦', '🧒', '👶', '👵', '👴', '🐻', '🦊', '🐱', '🌸', '⚽'];
+const EMOJIS = ['🧔', '👨', '👩', '👩‍🦱', '🧑', '👧', '👦', '🧒', '👶', '👵', '👴', '🐻', '🦊', '🐱', '🌸', '⚽'];
 
 /** `photo`: Person hat ein Foto ⇒ das Symbol wird nicht angezeigt, also auch nicht als gewählt umrandet (bleibt gespeichert) */
 export function EmojiPicker({ value, onChange, photo = false }: { value: string; onChange: (e: string) => void; photo?: boolean }) {

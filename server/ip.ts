@@ -21,7 +21,7 @@ function privateV4([a, b, c]: V4): boolean {
 }
 
 /** IPv6 als 16 Bytes; null bei Unsinn. Versteht "::", eingebettetes a.b.c.d und Zonen (%eth0). */
-export function v6Bytes(ip: string): number[] | null {
+function v6Bytes(ip: string): number[] | null {
   let s = ip.toLowerCase().split('%')[0] ?? '';
   if (isIP(s) !== 6) return null;
   let tail: number[] = [];

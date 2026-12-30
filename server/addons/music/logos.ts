@@ -14,7 +14,7 @@ const RETRY_MS = 86_400_000;
 const failedAt = new Map<string, number>();
 const loading = new Map<string, Promise<Logo | null>>();
 
-export interface Logo {
+interface Logo {
   data: Buffer;
   type: string;
 }

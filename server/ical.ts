@@ -16,7 +16,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const localKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const text = (v: unknown): string => (typeof v === 'string' ? v : ((v as { val?: string } | undefined)?.val ?? ''));
 
-export type SrcInfo = Pick<CalendarSourcePrivate, 'id' | 'name' | 'memberIds'> & Partial<Pick<CalendarSourcePrivate, 'memberId'>>;
+type SrcInfo = Pick<CalendarSourcePrivate, 'id' | 'name' | 'memberIds'> & Partial<Pick<CalendarSourcePrivate, 'memberId'>>;
 
 /** Rein: iCal-Text -> Termine im Zeitraum (Wiederholungen aufgeloest). Gut testbar. */
 export function eventsFromIcs(ics: string, src: SrcInfo, from: Date, to: Date): CalendarEvent[] {
@@ -29,21 +29,17 @@ export function eventsFromIcsChecked(ics: string, src: SrcInfo, from: Date, to: 
 
 /** Grenzen je Feed und Abruf: ein fremder Feed darf den Server nicht lahmlegen (Serien, Masse, Rechenzeit). */
 // events zählt nur Serien und Termine im Zeitraum (alte Einzeltermine kosten nichts); ms ist nur das letzte Sicherheitsnetz
-export const FEED_LIMITS = { events: 5000, instances: 10_000, iterations: 10_000, ms: 3000 };
+const FEED_LIMITS = { events: 5000, instances: 10_000, iterations: 10_000, ms: 3000 };
 export const FEED_TRUNCATED = 'Kalender zu groß – nicht alle Termine werden angezeigt';
 /** Einzelne Termine ließen sich nicht lesen (z. B. ohne Beginn): fehlen in Kompass samt Erinnerung – nicht mehr still */
-export const FEED_UNREADABLE = 'Einzelne Termine in diesem Kalender sind fehlerhaft und fehlen in Kompass';
+const FEED_UNREADABLE = 'Einzelne Termine in diesem Kalender sind fehlerhaft und fehlen in Kompass';
 /** Hinweise, die erst beim Lesen eines Zeitraums entstehen (nicht beim Abruf) – getEvents setzt und löscht sie */
 export const READ_PROBLEMS: readonly string[] = [FEED_TRUNCATED, FEED_UNREADABLE];
 
 const validDate = (d: unknown): d is Date => d instanceof Date && !Number.isNaN(d.getTime());
 
-/** Termine eines schon gelesenen Feeds im Zeitraum (Serien aufgeloest). Kaputte Einträge werden übersprungen. */
-export function feedEvents(src: SrcInfo, entry: { data: ParsedIcs }, from: Date, to: Date): CalendarEvent[] {
-  return feedEventsChecked(src, entry, from, to).events;
-}
-
-/** Wie feedEvents, meldet zusätzlich, ob eine Grenze erreicht wurde (`problem`) */
+/** Termine eines schon gelesenen Feeds im Zeitraum (Serien aufgeloest). Kaputte Einträge werden übersprungen;
+ *  `problem` meldet das und erreichte Grenzen (READ_PROBLEMS). */
 export function feedEventsChecked(
   src: SrcInfo,
   entry: { data: ParsedIcs },

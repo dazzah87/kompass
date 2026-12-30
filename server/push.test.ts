@@ -2,6 +2,7 @@
 import { beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { sendTo, setRetryDelays, setSender } from './push/send.ts';
 import { checkReminders, getLastPause, resetPause } from './push/service.ts';
+import { reminderHealth } from './problems.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR, flush, getDb } from './store.ts';
@@ -326,9 +327,9 @@ describe('Erinnerungen', () => {
       from: new Date(base).toISOString(),
       to: new Date(base + 8 * 3600_000).toISOString(),
     });
-    const h = await t.call('GET', '/push/health', { cookie: parent.cookie });
-    expect(h.json).toMatchObject({ pause: { missed: 2 }, devices: 1 });
-    expect(h.json.sleepMinutes).toBeNull(); // Ruhezeit oben simuliert (unbekannt)
+    const h = await reminderHealth();
+    expect(h).toMatchObject({ pause: { missed: 2 }, devices: 1 });
+    expect(h.sleepMinutes).toBeNull(); // Ruhezeit oben simuliert (unbekannt)
     // kurze Lücke (normale Minute) ändert nichts
     expect(await checkReminders(base + 8 * 3600_000 + 60_000)).toBe(0);
     expect(getLastPause()!.missed).toBe(2);

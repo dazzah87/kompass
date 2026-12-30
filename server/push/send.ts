@@ -19,7 +19,7 @@ export function vapidKeys(): NonNullable<Db['vapid']> {
   return db.vapid;
 }
 
-export type Sender = (url: string, init: RequestInit) => Promise<{ status: number }>;
+type Sender = (url: string, init: RequestInit) => Promise<{ status: number }>;
 let sender: Sender = (url, init) => fetch(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(10_000) });
 /** Fuer Tests: Versand abfangen */
 export const setSender = (s: Sender) => {

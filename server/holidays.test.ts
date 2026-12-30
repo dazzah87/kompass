@@ -89,7 +89,8 @@ describe('Feiertage & Schulferien', () => {
     fail = true;
     await expect(refreshHolidays(true)).rejects.toThrow();
     expect(holidayHealth()).toMatchObject({ schoolMissing: true, error: expect.stringMatching(/ENOTFOUND/), fetchedAt: null });
-    expect((await t.call('GET', '/holidays/health', { cookie: admin })).json.schoolMissing).toBe(true);
+    const ids = ((await t.call('GET', '/problems', { cookie: admin })).json as { id: string }[]).map((p) => p.id);
+    expect(ids).toContain('holidays'); // steht am Zahnrad
     fail = false;
     await refreshHolidays(true);
     expect(holidayHealth()).toMatchObject({ schoolMissing: false, error: null });

@@ -13,57 +13,45 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  padding: var(--space-lg) 0 var(--space-xl) var(--space-xs); /* Kompass-Symbol mittig auf Höhe der Uhrzeit */
+  padding: var(--space-lg) 0 var(--space-xl); /* Kompass-Symbol mittig auf Höhe der Uhrzeit */
   min-height: 0;
   position: relative;
-  z-index: 1; /* die Rundungen der Lasche und der Blattecken liegen auf dem Blatt */
 }
-/* Lasche: Der offene Bereich hängt am Kartenblatt (Form src/lib/navTab.ts, Bewegung src/hooks/navTab.ts) */
-.nav-tab {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.nav-tab-corners {
-  fill: var(--side);
-}
-.nav-tab-shape {
-  fill: var(--app);
-}
-.nav-btn,
-.nav-on {
+.nav-btn {
   /* Abstand oben statt senkrecht zentriert, dazu eine feste Höhe: Safari 16 zentrierte in einer falschen Höhe,
      Symbol und Name standen am Wand-iPad 300 px unter ihrem Punkt (30.12.2026) */
-  --face-top: 14px; /* so steht der Kompass auf Höhe der Uhrzeit */
+  --face-top: 16px; /* so steht der Kompass auf Höhe der Uhrzeit */
   display: grid;
   justify-items: center;
   align-content: start;
   gap: var(--space-xs);
   padding-top: var(--face-top);
-}
-.nav-btn {
   flex: 0 1 auto;
   height: 78px; /* ein Raster für alle Punkte; wird es eng (Wand-iPad mit allen Bereichen), rücken alle gleich zusammen */
   min-height: 56px;
   min-width: 0;
   color: var(--side-ink);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
   line-height: var(--lh-snug);
-  border-radius: 25% / 28%; /* wie die Lasche: der Fokusring bleibt innerhalb ihrer Rundung */
+  border-radius: var(--radius-lg);
   position: relative;
+  isolation: isolate; /* das Feld liegt hinter Symbol und Name, aber über der Leiste */
 }
-/* Symbol und Name immer in derselben Farbe, hell wie dunkel: die Schriftfarbe des Blattes */
-.nav-btn.active,
-.nav-on {
-  color: var(--tab-ink);
+/* Offener Bereich: ruhiges, etwas helleres Feld hinter Symbol und Name (gleitet beim Wechsel: src/hooks/navField.ts) */
+.nav-field {
+  position: absolute;
+  inset: var(--space-xs) var(--space-sm);
+  z-index: -1;
+  border-radius: var(--radius-lg);
+  background: var(--side-field);
+  visibility: hidden; /* nicht display: none, sonst lässt sich eine laufende Fahrt nicht umlenken */
 }
-/* am Ziel trägt der Name den Grund der Lasche selbst (unsichtbar): Kontrast-Prüfungen sehen keine SVG-Flächen */
-.side:not([data-moving]) .nav-btn.active .nav-label {
-  background: var(--app);
+.active > .nav-field {
+  visibility: visible;
+}
+.nav-btn.active {
+  color: var(--side-active);
 }
 .in-nav .compass-needle {
   transform-origin: 20px 20px;
@@ -73,25 +61,8 @@
 .in-nav .needle-s {
   opacity: 0.55;
 }
-:is(.nav-btn.active, .nav-on) .needle-n {
+.nav-btn.active .needle-n {
   fill: var(--needle);
-}
-.nav-on {
-  visibility: hidden; /* nicht display: none, sonst dreht sich die Nadel in der Kopie nicht mit */
-  position: absolute;
-  inset: 0;
-}
-.nav-on [data-label]::before {
-  content: attr(data-label);
-}
-.side[data-moving] .nav-btn {
-  color: var(--side-ink);
-}
-.side[data-moving] .nav-btn.active > svg .needle-n {
-  fill: currentColor;
-}
-.side[data-moving] .nav-on {
-  visibility: visible;
 }
 .nav-label {
   max-width: 100%;
@@ -137,6 +108,14 @@
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
 }
 @media (min-width: 761px) {
+  .nav-btn > svg {
+    width: 24px;
+    height: 24px;
+  }
+  .side-tool > svg {
+    width: 20px;
+    height: 20px;
+  }
   /* etwas größer als die anderen, damit man die Richtung der Nadel sieht; der Platz bleibt gleich. iPhone: alle gleich groß */
   .compass-mark.in-nav {
     transform: scale(1.15);
@@ -147,11 +126,8 @@
   .nav-compact {
     --side-w: 72px;
   }
-  .nav-compact .nav-btn,
-  .nav-compact .nav-on {
-    --face-top: 16px;
-  }
   .nav-compact .nav-btn {
+    --face-top: 18px;
     height: 60px;
     min-height: 48px;
   }
@@ -167,13 +143,14 @@
   .side {
     padding-top: var(--space-xl);
   }
-  .nav-btn,
-  .nav-on {
-    --face-top: 10px;
+  .nav-btn {
+    --face-top: 12px;
+    height: 70px;
   }
 }
 .main {
   background: var(--app);
+  border-radius: calc(var(--radius-lg) + var(--space-xs)) 0 0 calc(var(--radius-lg) + var(--space-xs));
   display: flex;
   flex-direction: column;
   min-width: 0;

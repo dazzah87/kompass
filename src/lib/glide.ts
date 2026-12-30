@@ -34,9 +34,9 @@ export function placeOf(el: HTMLElement, pseudo?: string): Place {
 }
 
 const canMove = (el: Element) => typeof el.animate === 'function' && !reducedMotion();
-function timing(): KeyframeAnimationOptions {
+export function timing(dur = '--dur'): KeyframeAnimationOptions {
   const css = getComputedStyle(document.documentElement);
-  return { duration: toMs(css.getPropertyValue('--dur')), easing: css.getPropertyValue('--ease').trim() || 'ease-out' };
+  return { duration: toMs(css.getPropertyValue(dur)), easing: css.getPropertyValue('--ease').trim() || 'ease-out' };
 }
 
 /** Zeile gleitet von `from` an ihren jetzigen Platz (Größe bleibt, Text wird nie verzerrt) */

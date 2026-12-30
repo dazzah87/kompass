@@ -193,12 +193,10 @@ describe.each(['light', 'dark'])('Leiste, Thema %s', (theme) => {
     expect(ratio(t['--side-text']!, t['--side']!)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(t['--side-active']!, t['--side']!)).toBeGreaterThanOrEqual(4.5);
   });
-  it('Namen der Bereiche gut lesbar (≥ 7:1), auf der Leiste wie auf der Lasche', () => {
+  it('Namen der Bereiche gut lesbar: auf der Leiste ≥ 7:1, auf dem Feld des offenen Bereichs ≥ 7:1', () => {
     expect(ratio(t['--side-ink']!, t['--side']!)).toBeGreaterThanOrEqual(7);
-    const ink = /--tab-ink:\s*var\((--[a-z]+)\)/.exec(block(`[data-theme='${theme}']`))![1]!;
-    expect(ratio(t[ink]!, t['--app']!)).toBeGreaterThanOrEqual(7);
-    // nie die Schmuckfarbe: Symbol und Name tragen in beiden Themen die Schriftfarbe des Blattes (Nutzer, 29.12.2026)
-    expect(t[ink]).not.toBe(t['--brass']);
+    const light = Number(/--side-field:\s*rgb\(255 255 255 \/ ([\d.]+)\)/.exec(block(`[data-theme='${theme}']`))?.[1]);
+    expect(ratio(t['--side-active']!, mixHex('#ffffff', t['--side']!, light))).toBeGreaterThanOrEqual(7);
   });
 });
 

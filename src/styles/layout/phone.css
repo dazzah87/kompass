@@ -14,6 +14,7 @@
   }
   .main {
     grid-row: 1;
+    border-radius: 0;
     padding: var(--space-md) var(--space-md) 0;
   }
   .side {
@@ -33,9 +34,8 @@
     min-width: 0;
     overflow: hidden;
   }
-  /* Unten keine Lasche: der offene Bereich ist weiß mit Messing-Pfeil am oberen Rand */
-  .nav-tab,
-  .side .nav-on {
+  /* Unten kein Feld: der offene Bereich ist weiß mit Messing-Pfeil am oberen Rand */
+  .nav-field {
     display: none;
   }
   .nav-btn {
@@ -47,12 +47,6 @@
     min-width: 0;
     font-size: var(--fs-xs);
   } /* „Aufgaben“ in 12 px braucht die volle Breite */
-  .nav-btn.active {
-    color: var(--side-active);
-  }
-  .side:not([data-moving]) .nav-btn.active .nav-label {
-    background: none;
-  }
   /* höchstens vier Bereiche + „Mehr“ – der Rest steht im „Mehr“-Menü */
   .nav-extra {
     display: none;

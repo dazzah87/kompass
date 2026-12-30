@@ -35,7 +35,7 @@ function label(day: string, p: PlanDay | undefined, members: Member[]): string {
     p?.school && `Schulferien: ${p.school}`,
     ...(p?.vacation.map((v) => v.title) ?? []),
     ...(p?.away.map((a) => (a.memberIds.length ? `${a.title} (${tripWho(members, a.memberIds)})` : a.title)) ?? []),
-    ...(p?.birthdays.map((b) => `🎂 ${b}`) ?? []),
+    ...(p?.birthdays ?? []),
   ];
   return [`${Number(day.slice(8))}.${Number(day.slice(5, 7))}.`, ...parts.filter(Boolean)].join(' · ');
 }

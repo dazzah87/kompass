@@ -7,7 +7,7 @@ export const PROVIDER_INFO: Record<CalendarProvider, { label: string; short: str
   google: { label: 'Gmail / Google', short: 'G' },
   outlook: { label: 'Outlook / Hotmail / Microsoft 365', short: 'O' },
   icloud: { label: 'iCloud / Apple', short: 'iC' },
-  ics: { label: 'Anderer (iCal-Link)', short: '📅' },
+  ics: { label: 'Anderer (iCal-Link)', short: 'iCal' },
   demo: { label: 'Beispieldaten', short: 'D' },
 };
 
@@ -57,9 +57,9 @@ export function feedUrlProblem(url: string): string | null {
 /** Kurze Anleitung je Anbieter (Text, ohne HTML) */
 export const PROVIDER_HELP: Record<Real, string> = {
   google:
-    'calendar.google.com im Browser öffnen → ⚙️ Einstellungen → links den Kalender wählen → „Kalender integrieren“ → „Geheime Adresse im iCal-Format“ kopieren.',
+    'calendar.google.com im Browser öffnen → Einstellungen → links den Kalender wählen → „Kalender integrieren“ → „Geheime Adresse im iCal-Format“ kopieren.',
   outlook:
-    'outlook.live.com (bzw. Outlook im Web für Microsoft 365) öffnen → ⚙️ Einstellungen → Kalender → Geteilte Kalender → „Kalender veröffentlichen“ → Kalender + „Alle Details anzeigen“ → Veröffentlichen → ICS-Link kopieren.',
+    'outlook.live.com (bzw. Outlook im Web für Microsoft 365) öffnen → Einstellungen → Kalender → Geteilte Kalender → „Kalender veröffentlichen“ → Kalender + „Alle Details anzeigen“ → Veröffentlichen → ICS-Link kopieren.',
   icloud:
     'In der Kalender-App (iPhone oder Mac) beim Kalender auf ⓘ tippen → „Öffentlicher Kalender“ einschalten → „Link teilen“ → Link kopieren (beginnt mit webcal://).',
   ics: 'Jeder Kalender mit https://- oder webcal://-Link (.ics), z. B. Yahoo, Proton, Nextcloud, Schulferien oder Vereinskalender wie SpielerPlus (dort beim Kalender-Abo den ganzen Link aus dem Textfeld kopieren).',

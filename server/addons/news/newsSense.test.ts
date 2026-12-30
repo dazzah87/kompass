@@ -40,6 +40,12 @@ describe('Kurz gemeldet: Zuordnung nach dem Sinn', () => {
     expect(await bySense('Indien', [pakt2, zoll], [zoll], now, vs)).toMatchObject({ hit: pakt2 }); // andere Geschichte gezeigt
     expect(await bySense('Regen', [pakt2, wetter, zoll], [], now, vs)).toMatchObject({ hit: null, best: { title: wetter.title } });
   });
+  it('gerade lief der Wetterbericht ⇒ kein Treffer, auch wenn eine Meldung passt; Wetter weiter vorn im Beitrag stört nicht', async () => {
+    const heard = 'Das Wetter in Berlin und Brandenburg, Temperaturen im Moment zwischen 1 und 5 Grad, höchstens 6 Grad.';
+    expect(await bySense(heard, [wetter, pakt], [], now, vecs)).toMatchObject({ hit: null, best: { title: pakt.title } });
+    const later = `Morgen bis 3 Grad. ${'Die EU und Indien haben sich auf eine Freihandelszone geeinigt. '.repeat(5)}`;
+    expect(await bySense(later, [wetter, pakt], [], now, vecs)).toMatchObject({ hit: pakt });
+  });
   it('rechnet zu lange ⇒ „wait“; Modell gestört ⇒ null (Wortabgleich); keine Meldungen ⇒ nichts', async () => {
     const slow = () => new Promise<(number[] | null)[]>(() => {});
     expect(await bySense('Indien', [pakt], [], now, slow, 10)).toBe('wait');

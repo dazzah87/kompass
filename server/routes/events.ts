@@ -42,7 +42,9 @@ export const eventRoutes = new Hono<Env>()
     if (!r.ok) return bad(c, r.error);
     if (sent) {
       // Schon angekommen, nur die Antwort ging verloren: auf den Stand dieses Formulars bringen (wie bei Google)
-      if (isDeepStrictEqual({ ...sent, ...r.v }, sent)) return c.json(sent, 200);
+      // Feld für Feld: aus db.json gelesen fehlen leere Felder, in r.v stehen sie als undefined
+      const same = Object.entries(r.v).every(([k, v]) => isDeepStrictEqual(sent[k as keyof LocalEvent], v));
+      if (same) return c.json(sent, 200);
       if (lockedWall(c.get('user'), c.get('session'))) return pinRequired(c); // das wäre ein Ändern
       parentUse(c);
       Object.assign(sent, r.v, { updatedAt: nowIso() });

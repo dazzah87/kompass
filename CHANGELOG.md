@@ -4,6 +4,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Startseite: ganztägige Einträge auf einer Linie (30.12.):** Einträge ohne Person haben vorn das Familiensymbol, der Text beginnt überall an derselben Stelle.
+- **Weniger Emojis (30.12.):** Ferien, Feiertage und Geburtstage stehen ohne Rucksack, Konfetti und Torte im Kalender. Die Startseite lässt Emojis am Anfang eines Titels weg, gespeichert bleiben sie.
+- **Lokales und Startseite zählen gleich (30.12.):** „Jetzt offen“ zeigt an beiden Stellen dieselbe Zahl, ohne Notfall-Einträge. Auf der Startseite war bisher bei drei Schluss.
+- **Woche: ein Eintrag statt „+1 weitere“ (30.12.):** Fehlt oben an einem Tag nur ein ganztägiger Eintrag, steht er jetzt selbst da.
 - **Zuverlässiger bei Störungen (30.12.):** **Erinnerungen:** Ist ein Handy nicht erreichbar, kommen die Erinnerungen für alle anderen trotzdem pünktlich. Vorher wartete Kompass bis zu 75 Sekunden auf dieses Gerät. **Online-Kalender:** Ein eben gespeicherter Termin fehlt nicht mehr eine Minute lang, wenn genau in diesem Moment abgeglichen wurde. **Kein Doppel:** Bricht die Verbindung beim Speichern ab, legt ein zweiter Versuch Termin, Aufgabe oder eingelöste Belohnung nicht noch einmal an. **Fotos:** Beim Tauschen bleibt das alte Foto, bis das neue sicher gespeichert ist. **Cookidoo:** Beginn und Ende einer Störung stehen im Server-Protokoll.
 - **Startseite am iPad: Ganztägiges ganz lesbar, Regen eindeutig (30.12.):** Ist rechts Platz, stehen ganztägige Einträge in eigenen Zeilen mit vollem Titel statt abgeschnitten neben „Heute“. Im Wetter heißt es „später Regen 98 %“, solange es noch trocken ist, und gezählt werden nur die Stunden, die noch kommen.
 - **Kompassnadel zeigt den Weg (30.12.):** Beim Wechsel des Bereichs dreht sich die Nadel im Symbol „Start“ zum neuen Bereich und bleibt dort stehen. Jeder Bereich hat seine eigene Himmelsrichtung, Start ist Norden.

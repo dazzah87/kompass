@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { splitSymbol } from './titles';
+import { plainTitle, splitSymbol } from './titles';
 
 describe('splitSymbol', () => {
   it('trennt ein Symbol am Anfang vom Titel', () => {
@@ -14,4 +14,8 @@ describe('splitSymbol', () => {
     expect(splitSymbol('🦷Zahnarzt')).toBeNull(); // ohne Leerzeichen: nichts zu binden
     expect(splitSymbol('')).toBeNull();
   });
+});
+
+it('plainTitle: Symbol am Anfang weg, sonst unverändert', () => {
+  expect(['🎒 Weihnachtsferien', 'Zahnarzt 🦷', '⚽️ '].map(plainTitle)).toEqual(['Weihnachtsferien', 'Zahnarzt 🦷', '⚽️ ']);
 });

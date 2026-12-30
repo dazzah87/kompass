@@ -61,7 +61,7 @@ export function demoEvents(from: Date, to: Date): CalendarEvent[] {
     add(w + 5, 10, 0, 120, '🛒 Wocheneinkauf', null);
     add(w + 6, 11, 0, 120, '🥐 Brunch mit Freunden', null, 'Café Sonne');
   }
-  allDay(0, 1, '🎂 Geburtstag Patenkind', null);
+  allDay(0, 1, 'Geburtstag Patenkind', null);
   allDay(2, 1, 'Dienstreise', 1);
   allDay(4, 1, 'IKEA 🛋️', 2);
   allDay(9, 2, 'Kindergeburtstag', 2);

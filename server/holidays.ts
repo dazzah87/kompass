@@ -137,7 +137,7 @@ export function holidayEvents(from: Date, to: Date): CalendarEvent[] {
     const where = i.kind === 'school' && all > 1 && i.regions && i.regions.length < all ? ` (${i.regions.join(', ')})` : '';
     return {
       id: `hol-${i.kind}-${i.start}-${(i.regions ?? []).join('')}-${i.name}`,
-      title: `${i.kind === 'school' ? '🎒' : '🎉'} ${i.name}${where}`,
+      title: `${i.name}${where}`,
       start: i.start,
       end: addDay(i.end, 1),
       allDay: true,

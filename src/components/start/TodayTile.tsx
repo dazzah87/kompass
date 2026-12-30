@@ -11,6 +11,7 @@ import { useEvents, useNow, useTimetables } from '../../hooks';
 import { allDayOn } from '../../lib/allday';
 import { asBar, dayKey, eventVars, eventPeople, fmt, memberOf } from '../../lib/date';
 import { firstTomorrow, isSoon, moreText, schoolRows, startsIn, timeGroups, type SchoolRow, type TimeGroup } from '../../lib/start';
+import { plainTitle } from '../../lib/titles';
 import { Face, cssVars } from '../ui';
 import { CALENDAR_ENTRY } from '../nav';
 import { Calm, Tile } from './Tile';
@@ -30,7 +31,7 @@ function Row({ e }: { e: Item }) {
       style={cssVars(color)}
       onClick={() => (school ? go('school') : openEvent(e))}
     >
-      <b>{school ? 'Schule' : e.title}</b>
+      <b>{school ? 'Schule' : plainTitle(e.title)}</b>
       <span className="st-ev-meta">{school ? `${e.count} Std. · ${until}` : until}</span>
       <span className="st-faces" aria-label={people.map((m) => m.name).join(', ') || 'Alle'}>
         {people.map((m) => (

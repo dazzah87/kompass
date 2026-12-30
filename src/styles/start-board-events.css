@@ -73,7 +73,7 @@
   background: var(--ev-bg);
   color: var(--ev-title);
 }
-.bd-bar > span:last-child {
+.bd-title {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -94,9 +94,15 @@
 .bd-bar .st-faces {
   flex: none;
 }
-/* ohne Person bleibt der Platz frei: alle Titel beginnen an derselben Stelle */
-.own .st-faces {
-  min-width: 24px;
+/* Zeichen vorn so breit wie ein Gesicht: alle Titel beginnen an derselben Stelle */
+.bd-sign {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+}
+.bd-title + .st-faces {
+  margin-left: auto;
 }
 .bd-plus {
   flex: none;

@@ -9,3 +9,6 @@ export function splitSymbol(title: string): [string, string] | null {
   const m = LEAD.exec(title);
   return m ? [m[1]!, title.slice(m[0].length)] : null;
 }
+
+/** Titel ohne Symbol am Anfang: Die Startseite zeigt nur schlichte Zeichen (gespeichert bleibt der Titel, wie er ist) */
+export const plainTitle = (title: string) => splitSymbol(title)?.[1] || title;

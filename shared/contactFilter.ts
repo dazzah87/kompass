@@ -40,12 +40,15 @@ export interface ContactPage {
   search: boolean;
   /** Alle Einträge zu Schnellfilter und Suche (Zahl an „Alle“) */
   total: number;
-  /** Jetzt offen (nach Sprechzeiten, Notrufe immer) im gewählten Reiter und zur Suche – Zahl am Schnellfilter, so viele zeigt die Liste mit dem Filter */
+  /** Jetzt offen (nach Sprechzeiten, ohne Notrufe) im gewählten Reiter und zur Suche – Zahl am Schnellfilter, gezählt wie auf der Startseite */
   openNow: number;
 }
 
 /** Hat der Eintrag laut Sprechzeiten gerade offen? (ohne Zeiten: nein) */
 export const isOpenNow = (c: Contact, now: Date) => openStatus(c.openHours, now)?.kind === 'open';
+
+/** Hat gerade offen und ist kein Notruf: Die sind immer erreichbar und sagen über Öffnungszeiten nichts. Zählt in Lokales und auf Start gleich. */
+export const countsAsOpen = (c: Contact, now: Date) => c.kind !== 'emergency' && isOpenNow(c, now);
 
 /** `onlyOpen`: Schnellfilter „Jetzt offen“ – nur Einträge, die zum Zeitpunkt `now` offen haben; Notrufe bleiben (immer erreichbar) */
 export function contactPage(list: Contact[], cat: ContactCat, query: string, now = new Date(), onlyOpen = false): ContactPage {
@@ -62,7 +65,7 @@ export function contactPage(list: Contact[], cat: ContactCat, query: string, now
   const valid: ContactCat = cat === 'all' || cats.some(([k]) => k === cat) ? cat : 'all';
   const shown = TAB_ORDER.filter((k) => valid === 'all' || k === valid);
   const groups = shown.map((k) => [k, of(k).filter(keep)] as [ContactKind, Contact[]]).filter(([, l]) => l.length > 0);
-  // zählt wie die Liste mit eingeschaltetem Filter: im gewählten Reiter, mit Suche, Notrufe sind immer erreichbar
-  const openNow = shown.reduce((n, k) => n + of(k).filter((c) => matchContact(c, q) && open(c)).length, 0);
+  // im gewählten Reiter, mit Suche; Notrufe bleiben in der Liste stehen, zählen aber nicht als „offen“
+  const openNow = shown.reduce((n, k) => n + of(k).filter((c) => matchContact(c, q) && countsAsOpen(c, now)).length, 0);
   return { cats, cat: valid, groups, search, total: list.filter(keep).length, openNow };
 }

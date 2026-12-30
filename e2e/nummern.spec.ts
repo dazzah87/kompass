@@ -301,8 +301,8 @@ test.describe('Lokales (Nummern)', () => {
       await expect(row).toBeVisible();
       await expect(page.locator('.ct-list .ct-row', { hasText: 'Hausarztpraxis' })).toHaveCount(0);
       await expect(page.locator('.ct-group.emergency .ct-row', { hasText: 'Polizei' })).toBeVisible(); // Notrufe bleiben bei „Jetzt offen“
-      // die Zahl am Filter passt zur Liste (Notrufe zählen mit)
-      await expect(openChip.locator('.ct-count')).toHaveText(String(await page.locator('.ct-list .ct-row').count()));
+      // die Zahl am Filter zählt, was offen hat: Notrufe stehen weiter da, zählen aber nicht mit
+      await expect(openChip.locator('.ct-count')).toHaveText(String(await page.locator('.ct-group:not(.emergency) .ct-row').count()));
       // auch die Reiter zählen mit dem Filter („Alle“ = so viele Zeilen wie die Liste)
       await expect(page.getByRole('group', { name: 'Kategorien' }).getByRole('button', { name: /^Alle/ }).locator('.ct-count')).toHaveText(
         String(await page.locator('.ct-list .ct-row').count()),

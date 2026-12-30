@@ -319,6 +319,10 @@ test('Wand-iPad: auch mit allen Bereichen und Wetter bleibt alles im Bild', { ta
   await adminApi('/settings', { features: { home: true, weather: true, contacts: true, vacation: true } }, 'PUT');
   const open = { slots: [['07:00', '20:00']], note: '' };
   await adminApi('/contacts', { kind: 'doctor', name: 'Praxis', phone: '030 1234567', openHours: Array(7).fill(open) });
+  // mehr als drei Orte offen: alle zählen; der Notdienst mit Öffnungszeiten nicht
+  for (const name of ['Praxis 2', 'Praxis 3', 'Praxis 4'])
+    await adminApi('/contacts', { kind: 'doctor', name, phone: '030 1234567', openHours: Array(7).fill(open) });
+  await adminApi('/contacts', { kind: 'emergency', name: 'Notdienst', phone: '030 7654321', openHours: Array(7).fill(open) });
   await page.clock.setSystemTime(midweek());
   const key = (days: number) => new Date(+midweek() + days * 86400_000).toISOString().slice(0, 10);
   await adminApi('/events', { title: 'Urlaub Ostsee', start: key(5), end: key(9), allDay: true, memberIds: [], vacation: true });
@@ -350,6 +354,7 @@ test('Wand-iPad: auch mit allen Bereichen und Wetter bleibt alles im Bild', { ta
   await expect.poll(cut).toBeLessThanOrEqual(1);
   const music = (await page.locator('.bd-music').boundingBox())!;
   expect(music.y + music.height).toBeLessThanOrEqual(WALL.height);
+  await expect(page.locator('.bd-areas .st-contacts')).toContainText('4 jetzt offen');
   // Wetter: Vorlesen nennt die Werte; der Fokusrahmen hebt sich von der Karte ab
   const wx = page.getByRole('button', { name: /^Wetter: -?\d+°, .+ Vorhersage zeigen$/ });
   await wx.focus();
@@ -475,17 +480,26 @@ test('iPad, wenig los: Ganztägiges steht ganz lesbar in eigenen Zeilen; „spä
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   };
   const long = 'Weihnachtsferien mit Oma und Opa';
-  // ein ruhiger Tag in fünf Wochen: nur Ganztägiges
-  for (const title of [long, 'Urlaub von Nutzer 1', 'Straßensperrung vor dem Haus'])
-    await adminApi('/events', { title, start: day(35), end: day(36), allDay: true, memberIds: [] });
+  // ein ruhiger Tag in fünf Wochen: nur Ganztägiges, für alle, eine und zwei Personen
+  for (const [title, memberIds] of [
+    [`🎒 ${long}`, []],
+    ['Urlaub von Nutzer 1', ['m-1']],
+    ['Kita zu', []],
+    ['Ausflug', ['m-1', 'm-2']],
+  ] as const)
+    await adminApi('/events', { title, start: day(35), end: day(36), allDay: true, memberIds });
   const quiet = new Date(now().setDate(now().getDate() + 35));
   await page.clock.setFixedTime(new Date(quiet.setHours(12, 0, 0, 0)));
   await page.setViewportSize(WALL);
   await page.goto('/#/start');
   const bars = page.locator('.bd-day').first().locator('.bd-bar');
-  await expect(bars).toHaveCount(3);
+  await expect(bars).toHaveCount(4);
+  // Gesicht oder Familiensymbol davor: alle Titel beginnen auf einer Linie
+  const starts = await bars.locator('.bd-title').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)));
+  expect(new Set(starts).size).toBe(1);
+  await expect(bars.filter({ hasText: long }).locator('.bd-title')).toHaveText(long); // Emoji am Anfang entfällt
   await expect(page.locator('.bd-day').first().locator('.bd-plus')).toHaveCount(0);
-  const cut = await bars.locator('> span:last-child').evaluateAll((els) => els.some((e) => e.scrollWidth > e.clientWidth));
+  const cut = await bars.locator('.bd-title').evaluateAll((els) => els.some((e) => e.scrollWidth > e.clientWidth));
   expect(cut).toBe(false);
   expect(await page.locator('.bd-agenda').evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
   await expect(page.locator('.bd-wx')).toContainText('später Regen 98 %');

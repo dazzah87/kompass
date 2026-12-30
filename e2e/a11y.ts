@@ -71,3 +71,27 @@ export async function nameless(page: Page, scope = 'body') {
     .filter((l) => NAMELESS.test(l))
     .map((l) => l.trim().replace(/:$/, ''));
 }
+
+/** Knöpfe, die mehr zeigen, als ihr Name (samt Beschreibung) sagt: VoiceOver verschwiege z. B. „3°“, und per Sprachsteuerung
+ *  fände man sie unter dem sichtbaren Text nicht (WCAG 2.5.3). Verglichen wird Wort für Wort, Kürzel („Fr“ in „Freitag“) zählen. */
+export function unspoken(page: Page) {
+  return page.evaluate(() => {
+    const words = (s: string) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+    const out: string[] = [];
+    for (const el of document.querySelectorAll<HTMLElement>('button[aria-label], [role="button"][aria-label], a[aria-label]')) {
+      if (!el.getClientRects().length || el.closest('[inert]')) continue;
+      const parts: string[] = [];
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const p = n.parentElement!;
+        if (p.closest('[aria-hidden="true"]') || !p.getClientRects().length) continue;
+        parts.push(n.textContent!);
+      }
+      const about = el.getAttribute('aria-describedby')?.split(' ') ?? [];
+      const said = [el.getAttribute('aria-label'), ...about.map((id) => document.getElementById(id)?.textContent)].join(' ').toLowerCase();
+      const missing = words(parts.join(' ')).filter((w) => !said.includes(w));
+      if (missing.length) out.push(`„${el.getAttribute('aria-label')}“ verschweigt: ${missing.join(' ')}`);
+    }
+    return out;
+  });
+}

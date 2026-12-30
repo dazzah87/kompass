@@ -28,6 +28,9 @@ export function BoardWeather({ w }: { w: Weather }) {
   // „Bedeckt“ ist jetzt, der Regen kommt noch: ohne „später“ widersprächen sich beide
   const rain = !picked && !isWet(w.current.code) ? 'später Regen' : 'Regen';
   const name = picked && day ? fmt(parseKey(day.date), 'EEEE') : '';
+  const span = day && (name ? `nachts ${Math.round(day.min)}°` : `bis ${Math.round(day.max)}°`);
+  const wet = day && day.rain >= RAIN_FROM && `${rain} ${day.rain} %`;
+  const spoken = [`${temp}°`, span, wet, cur.label, settings.location.name].filter(Boolean).join(', ');
   return (
     <section className="bd-card bd-weather" aria-label="Wetter">
       <button
@@ -36,18 +39,14 @@ export function BoardWeather({ w }: { w: Weather }) {
         onPointerDown={pop.onPointerDown}
         onClick={pop.toggle}
         aria-expanded={!!pop.anchor}
-        aria-label={`Wetter${name && ` am ${name}`}: ${temp}°, ${cur.label}, ${settings.location.name}. Vorhersage zeigen`}
+        aria-label={`Wetter${name && ` am ${name}`}: ${spoken}. Vorhersage zeigen`}
       >
         <cur.icon size={28} strokeWidth={1.75} aria-hidden />
         <b>{temp}°</b>
         {day && (
           <small>
-            {name ? `nachts ${Math.round(day.min)}°` : `bis ${Math.round(day.max)}°`}
-            {day.rain >= RAIN_FROM && (
-              <i>
-                {rain} {day.rain} %
-              </i>
-            )}
+            {span}
+            {wet && <i>{wet}</i>}
           </small>
         )}
         <span>{name ? `${name}: ${cur.label}` : cur.label}</span>

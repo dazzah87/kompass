@@ -1,8 +1,8 @@
 // Barrierefreiheit über alle Bereiche: jedes Bedienelement hat einen Namen (VoiceOver), Tippflächen mind. 44 px –
 // auch Stundenplan, Urlaub, Nummern und „Mein Tag“. Fenster: modal, Escape schließt, Fokus kehrt zum Knopf zurück.
 import type { Locator, Page } from '@playwright/test';
-import { nameless, tooSmall } from './a11y.ts';
-import { adminApi, auth, chooseView, erweitert, expect, freshData, IPAD, IPHONE, test, settled } from './helpers.ts';
+import { nameless, tooSmall, unspoken } from './a11y.ts';
+import { adminApi, auth, chooseView, erweitert, expect, freshData, IPAD, IPHONE, test, settled, WEATHER } from './helpers.ts';
 
 freshData();
 
@@ -79,6 +79,25 @@ test.describe('Barrierefreiheit in allen Bereichen', () => {
       expect(await tooSmall(page), 'Stundenplan bearbeiten').toEqual([]);
     });
   }
+
+  for (const [name, vp] of [
+    ['iPad', IPAD],
+    ['iPhone', IPHONE],
+  ] as const)
+    test(`Knöpfe sagen, was sie zeigen (${name}): Wetter, Zeitraum, Aufgaben, Player`, async ({ page }) => {
+      await adminApi('/settings', { features: { weather: true, home: true } }, 'PUT');
+      await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: WEATHER }));
+      await page.setViewportSize(vp);
+      for (const [area, ready] of Object.entries({ ...AREAS, home: '.home' })) {
+        await page.goto(`/#/${area}`);
+        await expect(page.locator(ready).first()).toBeVisible();
+        await expect(page.locator('.wx-chip, .bd-wx').first()).toBeVisible();
+        expect(await unspoken(page), area).toEqual([]);
+      }
+      // Gegenprobe: ein Name, der die Temperatur verschweigt, fällt auf
+      await page.locator('.wx-chip').evaluate((el) => el.setAttribute('aria-label', 'Wetter'));
+      expect(await unspoken(page)).toEqual(['„Wetter“ verschweigt: 3']);
+    });
 
   /** Fenster öffnen, prüfen (modal, Namen, Tippflächen), mit Escape schließen: Fokus zurück zum Knopf */
   async function checkDialog(page: Page, opener: Locator, open: () => Promise<unknown>, label: string, back = opener) {

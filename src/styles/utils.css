@@ -98,7 +98,7 @@
   justify-content: flex-end !important;
 }
 .u-cols-2 {
-  grid-template-columns: 1fr 1fr !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important; /* minmax: Datumsfelder dürfen schmaler werden als ihr Inhalt */
 }
 
 /* Personen-Streifen: runder Strich in der Karte statt Kante (die zöge sich um die runden Ecken). Für mehrere Personen mit

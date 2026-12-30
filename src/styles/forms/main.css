@@ -1,6 +1,7 @@
 /* ===== Formulare, Fenster, Auswahl ================================== */
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* Datumsfelder dürfen schmaler werden als ihr Inhalt, sonst ragen sie am iPhone aus dem Fenster */
   gap: var(--space-sm);
   margin-bottom: var(--space-md);
 }

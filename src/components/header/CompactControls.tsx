@@ -14,9 +14,10 @@ export function CompactControls({ oneRow }: { oneRow: boolean }) {
   const menu = usePopoverAnchor();
   const atToday =
     +periodStart(cal.mode, cal.anchor, cal.from) === +periodStart(cal.mode, cal.school ? schoolToday(new Date()) : new Date(), cal.from);
-  // Sichtbar: KW (passt neben die Knöpfe); vorgelesen: der volle Zeitraum
+  // Sichtbar: KW (passt neben die Knöpfe); vorgelesen: dasselbe und der volle Zeitraum
   const range = headerLabel(cal.mode, cal.anchor, true, false, cal.from);
   const shown = compactLabel(cal.mode, cal.anchor, cal.from);
+  const spoken = `Zeitraum ${shown === range ? '' : `${shown}, `}${range}`;
   const step = (n: number) => setCal({ anchor: shiftPeriod(cal.mode, cal.anchor, n, cal.from) });
   const today = () => setCal({ anchor: new Date() });
   const hasMenu = !cal.school || oneRow;
@@ -31,7 +32,7 @@ export function CompactControls({ oneRow }: { oneRow: boolean }) {
         className={`ctl press period-btn${oneRow && !atToday ? ' hl' : ''}`}
         onPointerDown={hasMenu ? menu.onPointerDown : undefined}
         onClick={hasMenu ? menu.toggle : undefined}
-        aria-label={hasMenu ? `Zeitraum ${range} – Ansicht wählen` : `Zeitraum ${range}`}
+        aria-label={hasMenu ? `${spoken} – Ansicht wählen` : spoken}
         aria-expanded={hasMenu ? !!menu.anchor : undefined}
         aria-live="polite"
       >

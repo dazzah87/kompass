@@ -51,10 +51,12 @@ describe('Wetter abrufen (simuliert)', () => {
   });
 
   it('Regen heute: nur die Stunden, die noch kommen; ohne Stundenwerte der ganze Tag', async () => {
-    const time = ['2026-12-04T06:00', '2026-12-04T14:00', '2026-12-04T15:00', '2026-12-04T23:00', '2026-12-05T01:00'];
-    const hourly = { time, precipitation_probability: [98, 20, 35, null, 90] };
+    // Jeder Wert gilt für die Stunde davor: „14:00“ ist um 14:45 vorbei, „00:00“ morgen ist die letzte Stunde von heute
+    const time = ['2026-12-04T06:00', '2026-12-04T14:00', '2026-12-04T15:00', '2026-12-04T23:00', '2026-12-05T00:00', '2026-12-05T01:00'];
+    const hourly = { time, precipitation_probability: [98, 80, 35, null, 20, 90] };
     expect(restRain(hourly, '2026-12-04T14:45')).toBe(35);
-    expect(restRain(hourly, '2026-12-04T23:15')).toBeNull();
+    expect(restRain(hourly, '2026-12-04T23:15')).toBe(20);
+    expect(restRain({ time: time.slice(0, 4), precipitation_probability: [98, 80, 35, null] }, '2026-12-04T23:15')).toBeNull();
     expect(restRain(undefined, '2026-12-04T14:45')).toBeNull();
     const f = reply({ ...API, current: { ...API.current, time: '2026-12-04T14:45' }, hourly });
     vi.stubGlobal('fetch', f);

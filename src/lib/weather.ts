@@ -21,12 +21,15 @@ export interface Weather {
   sunset: string;
 }
 
-/** Höchste Regenwahrscheinlichkeit von jetzt bis Mitternacht; null: keine Stundenwerte. Zeiten sind Ortszeit („2026-12-29T14:15“) */
+/** Höchste Regenwahrscheinlichkeit von jetzt bis Mitternacht; null: keine Stundenwerte. Zeiten sind Ortszeit („2026-12-29T14:15“).
+ *  Open-Meteo gibt je Wert die Stunde davor an („Preceding hour“, https://open-meteo.com/en/docs): „00:00“ morgen gehört noch zu heute */
 export function restRain(hourly?: { time: string[]; precipitation_probability: (number | null)[] }, now?: string): number | null {
   if (!hourly || !now) return null;
+  const today = now.slice(0, 10);
+  const midnight = hourly.time.find((t) => t.slice(0, 10) > today && t.endsWith('T00:00'));
   const left = hourly.precipitation_probability.filter((p, i): p is number => {
     const t = hourly.time[i] ?? '';
-    return p !== null && t.slice(0, 10) === now.slice(0, 10) && t.slice(0, 13) >= now.slice(0, 13);
+    return p !== null && t > now && (t.slice(0, 10) === today || t === midnight);
   });
   return left.length ? Math.max(...left) : null;
 }

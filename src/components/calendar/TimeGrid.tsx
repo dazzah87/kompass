@@ -119,7 +119,7 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
         <div className={`allday${openAll ? ' open' : ''}`} style={{ gridColumn: `2 / span ${n}` }}>
           {rows.bars.map(({ e, col, span, lane }) => (
             <button
-              key={e.id}
+              key={`${e.id} ${col}`} // derselbe Termin kann zugeklappt links und rechts von „+2“ stehen
               className={`adbar u-stripe press${isTrip(e) ? ' trip' : ''}`}
               style={{ gridColumn: `${col} / span ${span}`, gridRow: lane + 1, ...cssVars(eventVars(members, e)) }}
               onClick={() => openEvent(e)}

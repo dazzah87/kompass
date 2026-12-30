@@ -3,6 +3,7 @@ import { useMemo, type ReactNode } from 'react';
 import { addDays } from 'date-fns';
 import { Users } from 'lucide-react';
 import { countdowns } from '../../../shared/countdown';
+import { countsAsOpen } from '../../../shared/contactFilter';
 import { openStatus, statusText } from '../../../shared/contactHours';
 import { freeByEvents } from '../../../shared/kidday';
 import { routineDue } from '../../../shared/routines';
@@ -13,6 +14,7 @@ import { useContacts } from '../../hooks/family';
 import { dayKey, memberOf } from '../../lib/date';
 import { focusWhenReady } from '../../lib/focus';
 import { awayOnly, openByPerson, openOf, openToday, schoolGroups, schoolRows, schoolShort } from '../../lib/start';
+import { plainTitle } from '../../lib/titles';
 import { NAV_ENTRY } from '../nav';
 import { Face, cssVars } from '../ui';
 import { Tile } from './Tile';
@@ -178,7 +180,7 @@ export function VacationTile() {
       line={
         list[0] && (
           <span className="st-split">
-            <span>{list[0].title}</span> <span>{when(list[0].sleeps)}</span>
+            <span>{plainTitle(list[0].title)}</span> <span>{when(list[0].sleeps)}</span>
           </span>
         )
       }
@@ -186,10 +188,7 @@ export function VacationTile() {
     >
       {list.map((c) => (
         <div key={c.title + c.day} className="st-line">
-          <span className="st-ico" aria-hidden>
-            {c.icon}
-          </span>
-          <b>{c.title}</b>
+          <b>{plainTitle(c.title)}</b>
           <span className="st-val">{when(c.sleeps)}</span>
         </div>
       ))}
@@ -201,8 +200,9 @@ export function ContactsTile() {
   const now = useNow(60_000);
   const q = useContacts();
   const contacts = q.data ?? [];
-  // nur, wer heute noch offen hat: jetzt offen zuerst, dann „ab …“
+  // nur, wer heute noch offen hat: jetzt offen zuerst, dann „ab …“; Notrufe sind immer erreichbar und stehen in Lokales
   const list = contacts
+    .filter((c) => c.kind !== 'emergency')
     .map((c) => ({ c, s: openStatus(c.openHours, now) }))
     .flatMap(({ c, s }) => (s && s.kind !== 'closed' ? [{ c, s }] : []))
     .sort((a, b) => (a.s.kind === 'open' ? 0 : 1) - (b.s.kind === 'open' ? 0 : 1))
@@ -211,7 +211,7 @@ export function ContactsTile() {
     <Tile
       item={NAV_ENTRY.contacts}
       q={q}
-      line={`${list.filter((x) => x.s.kind === 'open').length} jetzt offen`}
+      line={`${contacts.filter((c) => countsAsOpen(c, now)).length} jetzt offen`}
       idle={list.length ? undefined : contacts.length ? 'nichts mehr offen' : 'noch keine Nummern'}
     >
       {list.map(({ c, s }) => (

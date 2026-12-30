@@ -101,7 +101,7 @@ export function EventEditor({
           autoFocus={!editing}
           value={f.title}
           onChange={(title) => setF({ ...f, title })}
-          placeholder="Was? z. B. ⚽ Fußball"
+          placeholder="Was? z. B. Fußball"
           tries={noTitle}
         />
         {!editing && <TemplateChips query={f.title} onPick={(t) => setF(applyTemplate(f, t))} />}

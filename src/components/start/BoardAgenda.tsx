@@ -3,13 +3,14 @@
 // ist heute nichts mehr, der erste von morgen. Ganztägiges und Reisen: Schilder neben der Überschrift,
 // bei genug Platz eigene Zeilen darunter (barRows).
 // Antippen öffnet den Termin, Überschrift und „+2 …“ den Kalender.
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, Users } from 'lucide-react';
 import type { CalendarEvent, Member } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useWindowHeight } from '../../hooks';
 import { barRows, boardBudget, boardPlan, boardRoomy, nextUp, type BoardDay, type Mark } from '../../lib/board';
 import { eventVars, eventPeople, fmt } from '../../lib/date';
 import { staleText, type DayRow, type TileQuery } from '../../lib/start';
+import { plainTitle } from '../../lib/titles';
 import { Face, cssVars } from '../ui';
 
 const Faces = ({ people, size }: { people: Member[]; size: number }) => (
@@ -39,10 +40,29 @@ function Row({ r, mark, big }: { r: DayRow; mark?: Mark; big?: boolean }) {
         {big && ` – ${end}`} {big && chip}
         {!big && <small> bis {end}</small>}
       </time>
-      <b>{r.e.title}</b>
+      <b>{plainTitle(r.e.title)}</b>
       {!big && chip}
       <Faces people={people} size={big ? 44 : 32} />
     </button>
+  );
+}
+
+/** Eigene Zeile: vorn immer genau ein Zeichen, damit alle Titel auf einer Linie beginnen – das Gesicht, sonst
+ *  die Familie. Mehrere Personen stehen rechts. */
+function OwnBar({ e, people }: { e: CalendarEvent; people: Member[] }) {
+  const one = people.length === 1;
+  return (
+    <>
+      {one ? (
+        <Faces people={people} size={24} />
+      ) : (
+        <span className="bd-sign" aria-hidden>
+          <Users size={20} />
+        </span>
+      )}
+      <span className="bd-title">{plainTitle(e.title)}</span>
+      {people.length > 1 && <Faces people={people} size={24} />}
+    </>
   );
 }
 
@@ -54,8 +74,14 @@ function Bars({ list, own }: { list: CalendarEvent[]; own: boolean }) {
     <span className={own ? 'bd-bars own' : 'bd-bars'}>
       {list.slice(0, max).map((e) => (
         <button key={e.id} type="button" className="bd-bar press" style={cssVars(eventVars(members, e))} onClick={() => openEvent(e)}>
-          <Faces people={eventPeople(members, e)} size={24} />
-          <span>{e.title}</span>
+          {own ? (
+            <OwnBar e={e} people={eventPeople(members, e)} />
+          ) : (
+            <>
+              <Faces people={eventPeople(members, e)} size={24} />
+              <span className="bd-title">{plainTitle(e.title)}</span>
+            </>
+          )}
         </button>
       ))}
       {list.length > max && (
@@ -88,7 +114,7 @@ function Day({ d, name, up, then, own }: DayProps) {
       {!d.rows.length && <p className="bd-calm">{name === 'Heute' ? 'Heute steht nichts mehr an' : 'Nichts geplant'}</p>}
       {d.hidden.length > 0 && (
         <button type="button" className="bd-calm bd-more press" onClick={() => go('calendar')}>
-          <b>+{d.hidden.length}</b> {d.hidden.map((r) => `${r.label} ${r.e.title}`).join(' · ')}
+          <b>+{d.hidden.length}</b> {d.hidden.map((r) => `${r.label} ${plainTitle(r.e.title)}`).join(' · ')}
         </button>
       )}
     </div>
@@ -131,7 +157,7 @@ export function BoardAgenda({ events, now, q, onRetry }: AgendaProps) {
                 <span>Danach</span>
                 <b>
                   {fmt(p.later.day, 'EEE')}
-                  {p.later.first.label === 'ganztägig' ? '' : ` ${p.later.first.label}`} · {p.later.first.e.title}
+                  {p.later.first.label === 'ganztägig' ? '' : ` ${p.later.first.label}`} · {plainTitle(p.later.first.e.title)}
                 </b>
                 <Faces people={eventPeople(members, p.later.first.e)} size={28} />
               </button>

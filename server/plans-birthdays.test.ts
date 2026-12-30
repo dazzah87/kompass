@@ -79,11 +79,11 @@ describe('Geburtstage aus dem Geburtsdatum', () => {
         memberIds: string[];
       }[]
     ).filter((e) => e.origin === 'birthday');
-  it('Geburtsdatum an der Person ⇒ „🎂 … wird N“ jedes Jahr, ohne Termin anzulegen', async () => {
+  it('Geburtsdatum an der Person ⇒ „… wird N“ jedes Jahr, ohne Termin anzulegen', async () => {
     const r = await t.call('PATCH', `/members/${kid}`, { cookie: admin, body: { birthday: '2021-07-22' } });
     expect(r.json.birthday).toBe('2021-07-22');
     const name = getDb().members.find((m) => m.id === kid)!.name;
-    expect(await events()).toMatchObject([{ title: `🎂 ${name} wird 6`, start: '2027-07-22', memberIds: [kid] }]);
+    expect(await events()).toMatchObject([{ title: `${name} wird 6`, start: '2027-07-22', memberIds: [kid] }]);
   });
   it('Zukunft/Unsinn abgelehnt; leer löscht', async () => {
     expect((await t.call('PATCH', `/members/${kid}`, { cookie: admin, body: { birthday: '2999-01-01' } })).status).toBe(400);

@@ -101,11 +101,6 @@
 .st-val.ok {
   color: var(--ok);
 }
-.st-ico {
-  width: 28px;
-  text-align: center;
-  font-size: var(--fs-lg);
-}
 .st-list + .st-list {
   padding-top: var(--space-xs);
   border-top: 1px solid var(--line-2);

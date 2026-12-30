@@ -157,7 +157,7 @@ describe('Feiertage & Schulferien', () => {
     expect(calls.some((c) => c.includes('subdivisionCode=DE-BB'))).toBe(true);
     const r = await t.call('GET', `/events?from=${dec[0].toISOString()}&to=${dec[1].toISOString()}`, { cookie: admin });
     const titles = r.json.filter((e: { calendarName: string }) => e.calendarName === 'Schulferien').map((e: { title: string }) => e.title);
-    expect(titles).toEqual(['🎒 Beweglicher Ferientag (BB)', '🎒 Weihnachtsferien']);
+    expect(titles).toEqual(['Beweglicher Ferientag (BB)', 'Weihnachtsferien']);
   });
 
   it('ohne Netz: wartet nach einem Fehler eine Stunde statt ständig neu zu fragen', async () => {

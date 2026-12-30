@@ -249,6 +249,8 @@ test.describe('Kalender: Woche', () => {
       const box = (await b.boundingBox())!;
       expect(box.y + box.height).toBeLessThanOrEqual(row.y + row.height + 1);
     }
+    // fehlt an einem Tag nur einer, steht er selbst da statt „+1 weitere“
+    expect((await more.allTextContents()).filter((t) => t.startsWith('+1 '))).toEqual([]);
     await more.first().click();
     await expect(page.locator('.admore')).toHaveCount(0);
     await expect(page.locator('.adbar', { hasText: 'Voll D' })).toBeVisible();

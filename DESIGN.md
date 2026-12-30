@@ -16,6 +16,7 @@ Bis zur Beta darf sich das Design ändern (`CLAUDE.md`). Was sich ändert, ände
 - **Petrol und Messing auf Kartenpapier.** Petrol für Leiste und Knöpfe, Messing für Hinweise und den Eltern-Modus, ein heller, leicht grüner Papiergrund. Im Dunkeln dieselbe Familie, nicht ihr Gegenteil: Gewähltes und Knöpfe in hellem Petrol, Messing nur für Leisten-Pfeil, „Neu“, Sonne und Hinweise.
 - **Rot heißt Heute oder Jetzt.** Bei Knöpfen ist Rot nur für Löschen erlaubt.
 - **Personen haben ihre Farbe.** Sie liegt immer auf neutralem Grund (`--evbase`), damit zwei Personen nebeneinander lesbar bleiben.
+- **Schlichte Strich-Symbole statt Emojis** (Wunsch des Nutzers, 30.12.2026): Neue Oberflächen bekommen keine Emojis, sie wirken schnell unprofessionell. Ferien, Feiertage, Geburtstage und die Startseite kommen ohne aus. Bestehende Ausnahmen: „Mein Tag“ der Kinder und selbst gewählte Bilder von Personen.
 - **Eine Schrift (Nunito).** Rangfolge entsteht über Größe und Stärke, nicht über weitere Schriften. Inter wurde ausprobiert und verworfen.
 
 ## Form „Fläche & Kreis“

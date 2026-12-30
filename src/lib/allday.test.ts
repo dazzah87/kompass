@@ -24,14 +24,17 @@ describe('allDayRows (Ganztags-Zeile in Woche/Tag)', () => {
     const r = allDayRows([urlaub, ferien, kita, fest, reise, extra], week);
     expect(r.overflow).toBe(true);
     expect(r.lanes).toBe(3);
-    expect(r.bars.map((b) => b.e.id)).toEqual(['urlaub', 'ferien']);
-    // Mi/Do: Kita; Fr: Fest + Extra; Sa: Reise + Extra; So: Reise
+    // Fr: Fest + Extra; Sa: Reise + Extra
     expect(r.more).toEqual([
-      { col: 3, count: 1 },
-      { col: 4, count: 1 },
       { col: 5, count: 2 },
       { col: 6, count: 2 },
-      { col: 7, count: 1 },
+    ]);
+    // nur einer mehr (Mi/Do Kita, So Reise): er steht selbst da, zusammenhängende Tage als ein Balken
+    expect(r.bars.map((b) => `${b.e.id}@${b.lane}:${b.col}+${b.span}`)).toEqual([
+      'urlaub@0:1+7',
+      'ferien@1:3+5',
+      'kita@2:3+2',
+      'reise@2:7+1',
     ]);
   });
   it('aufgeklappt: alle Zeilen, kein „+N“', () => {

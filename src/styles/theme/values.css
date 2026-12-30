@@ -130,6 +130,7 @@
   --soft-2: #e4ebe8;
   --line: #edf1ef;
   --line-2: #dce4e1;
+  --field-line: color-mix(in srgb, var(--muted) 78%, var(--soft)); /* Rand der Eingabefelder: ≥ 3:1 auf Blatt und Fläche */
   --text: #1c2b2f;
   --muted: #58696d;
   --accent: #bf3f33;
@@ -164,6 +165,7 @@
   --soft-2: #213840;
   --line: rgba(255, 255, 255, 0.05);
   --line-2: rgba(255, 255, 255, 0.09);
+  --field-line: color-mix(in srgb, var(--muted) 74%, var(--soft));
   --text: #e6eeec;
   --muted: #8ba1a4;
   --accent: #ff6b5e;

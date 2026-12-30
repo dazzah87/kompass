@@ -26,4 +26,12 @@ describe('Formstil „Fläche & Kreis“', () => {
       expect(radius(sel)).toBe('var(--radius-md)');
     },
   );
+  it('jedes Eingabefeld mit Rand hat den kräftigen Rand der Felder (--field-line)', () => {
+    const fields = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)]
+      .filter((m) => /(^|[\s,.-])(input|select|textarea)(\[[^\]]*\])?\s*(,|$)/.test(m[1]!.trim()))
+      .flatMap((m) => /border:\s*([^;]+)/.exec(m[2]!)?.[1] ?? [])
+      .filter((b) => b !== '0');
+    expect(fields.length).toBeGreaterThan(5);
+    expect(fields.filter((b) => b !== '1px solid var(--field-line)')).toEqual([]);
+  });
 });

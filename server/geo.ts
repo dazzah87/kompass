@@ -4,10 +4,11 @@
 //  - eigene Kennung (User-Agent aus net.ts), jede Adresse dauerhaft gespeichert, Kacheln mind. 7 Tage (data/tiles)
 //  - Namensnennung „© OpenStreetMap“ auf der Karte (EventMap.tsx)
 import { geoKey, MAP_ZOOM, validTile, type GeoPoint } from '../shared/geo.ts';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { request } from './net.ts';
 import { DATA_DIR, getDb, nowIso, save } from './store.ts';
+import { writeAtomic } from './writeAtomic.ts';
 
 const SEARCH = 'https://nominatim.openstreetmap.org/search';
 const TILES = 'https://tile.openstreetmap.org';
@@ -147,7 +148,7 @@ export async function tile(z: number, x: number, y: number, who = ''): Promise<{
     throw new Error(`Kartenbild: HTTP ${r.status}`);
   }
   mkdirSync(tileDir(), { recursive: true, mode: 0o700 });
-  writeFileSync(file, r.data);
+  writeAtomic(file, r.data); // halb geschrieben gälte es sonst TILE_TTL lang als gut
   if (++writes % 50 === 0) trimTiles();
   return { data: r.data, type: 'image/png' };
 }

@@ -6,7 +6,7 @@ import { remoteChanges } from './remoteSave';
 
 /** Was der Schreiber vom Server braucht (in Tests ein Fake) */
 export interface EventApi {
-  addEvent(e: EventInput): Promise<unknown>;
+  addEvent(e: EventInput, writeId?: string): Promise<unknown>;
   updateEvent(id: string, e: EventPatch): Promise<unknown>;
   deleteEvent(id: string): Promise<unknown>;
   skipOccurrence(id: string, date: string): Promise<unknown>;
@@ -60,7 +60,7 @@ export function eventWriter(api: EventApi) {
           await api.setRemotePeople(e.id, v.memberIds ?? [], v.end, e.series, o.scope ?? 'one');
         return undefined;
       }
-      return o.target ? api.addRemoteEvent(o.target, v, o.writeId) : api.addEvent(v);
+      return o.target ? api.addRemoteEvent(o.target, v, o.writeId) : api.addEvent(v, o.writeId);
     },
 
     /** Gezogen: `checked` = nur mit dem gezeigten Stand (eigene Termine), „Rückgängig“ schreibt ohne */

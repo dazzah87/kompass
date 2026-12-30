@@ -57,6 +57,30 @@ test.describe('Kalender: Termine', () => {
     expect(all.filter((e) => e.title === 'Doppelt getippt')).toHaveLength(1);
   });
 
+  test('Antwort beim Speichern geht verloren: nochmal „Speichern“ legt keinen zweiten Termin an', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    let lost = false;
+    await page.route('**/api/events', async (r) => {
+      if (r.request().method() !== 'POST' || lost) return r.fallback();
+      lost = true;
+      await r.fetch(); // kommt am Server an, die App erfährt es nicht
+      return r.abort('connectionreset');
+    });
+    await page.goto('/#/calendar');
+    await page.getByRole('button', { name: 'Neu', exact: true }).click();
+    await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Termin' }).click();
+    const dlg = page.getByRole('dialog', { name: 'Neuer Termin' });
+    await dlg.getByLabel('Titel').fill('Antwort verloren');
+    await dlg.getByRole('button', { name: 'Speichern' }).click();
+    await expect(dlg.getByRole('alert')).toBeVisible();
+    await dlg.getByRole('button', { name: 'Speichern' }).click();
+    await expect(dlg).toHaveCount(0);
+    const day = 86400_000,
+      q = `from=${new Date(+now() - 2 * day).toISOString()}&to=${new Date(+now() + 2 * day).toISOString()}`;
+    const all = (await adminApi(`/events?${q}`, undefined, 'GET')) as { title: string }[];
+    expect(all.filter((e) => e.title === 'Antwort verloren')).toHaveLength(1);
+  });
+
   test('Anderes Gerät hat den Termin inzwischen geändert: Hinweis statt still überschreiben, zweites „Speichern“ ersetzt', async ({
     page,
   }) => {

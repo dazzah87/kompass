@@ -37,13 +37,21 @@ const key = (accId: string, calId: string) => `${accId}\n${calId}`;
 /** Letzter Stand des Abgleich-Fensters je Kalender. Getrennt vom Zwischenspeicher: dort kann ein größeres Fenster liegen
  *  (z. B. ein Jahr für die Urlaubsansicht) – ein Vergleich damit meldete sonst jede Minute eine Schein-Änderung. */
 const pollHash = new Map<string, string>();
+/** Laufende Abrufe. Wird währenddessen gespeichert oder „neu laden“ gedrückt, ist ihre Antwort überholt: sie kann den Stand
+ *  von vorher enthalten und darf den neuen nicht verdrängen (sonst fehlte ein eben eingetragener Termin bis zum nächsten Abgleich). */
+const loading = new Set<{ accountId: string; outdated: boolean }>();
+const outdate = (accountId?: string) => {
+  for (const l of loading) if (!accountId || l.accountId === accountId) l.outdated = true;
+};
 export const clearCache = (accountId?: string) => {
   clearPause(accountId);
+  outdate(accountId);
   for (const m of [cache, pollHash]) for (const k of m.keys()) if (!accountId || k.startsWith(`${accountId}\n`)) m.delete(k);
 };
 
 /** Beim nächsten Abruf neu laden, den alten Stand aber behalten: fällt der Anbieter gerade aus, zeigt remoteEvents ihn weiter */
 export const markStale = (accountId: string) => {
+  outdate(accountId);
   for (const [k, e] of cache) if (k.startsWith(`${accountId}\n`)) e.at = 0;
 };
 
@@ -70,10 +78,14 @@ async function load(acc: SyncAccountPrivate, calId: string, from: Date, to: Date
   const paused = pausedError(k);
   if (paused) throw paused;
   let events: RemoteList;
+  const run = { accountId: acc.id, outdated: false };
+  loading.add(run);
   try {
     events = await withAuth(acc, () => adapters[acc.provider].list(acc, calId, from, to));
   } catch (e) {
     throw isThrottle(e) ? notePause(k, e) : e;
+  } finally {
+    loading.delete(run);
   }
   endPause(k);
   const entry = {
@@ -84,6 +96,11 @@ async function load(acc: SyncAccountPrivate, calId: string, from: Date, to: Date
     problem: events.problem,
     hash: createHash('sha1').update(JSON.stringify(events)).digest('hex'),
   };
+  if (run.outdated) {
+    if (!getDb().accounts.includes(acc)) return { ...entry, fresh: true }; // Konto inzwischen entfernt: nichts mehr ablegen
+    if (!cache.has(k)) cache.set(k, { ...entry, at: 0 }); // Rückhalt, falls der Anbieter jetzt ausfällt – gilt nie als frisch
+    return load(acc, calId, from, to, force);
+  }
   // Das grosse Abgleich-Fenster nicht durch kleinere Abfragen ersetzen
   if (!hit || entry.to - entry.from >= hit.to - hit.from || Date.now() - hit.at >= TTL) cache.set(k, entry);
   return { ...entry, fresh: true };

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { addItems, forgetPaths } from '../api.ts';
 import { forgetDiscovery, requestIdOf } from '../login.ts';
 import { cookidooStatus, syncCookidoo } from '../service.ts';
@@ -143,10 +143,33 @@ describe('API: Cookidoo', () => {
       vi.fn(async () => ({ status: 200, ok: true })),
     ); // Antwort ohne Kopfzeilen ⇒ TypeError in Kompass
     await syncCookidoo();
+    await syncCookidoo();
     const r = await t.call('GET', '/cookidoo', { cookie: admin });
     expect(r.json).toMatchObject({ error: bugText('Cookidoo') });
-    expect(warn).toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(1); // nicht jede Minute dieselbe Zeile
     warn.mockRestore();
+  });
+
+  it('Störung und ihr Ende stehen je einmal im Protokoll, nicht bei jedem Abgleich', async () => {
+    cookidoo();
+    await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer1@example.org', password: 'geheim' } });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    onTestFinished(() => {
+      warn.mockRestore();
+      log.mockRestore();
+    });
+    fakeFetch([[/.*/, () => new Response('kaputt', { status: 500 })]]);
+    await syncCookidoo();
+    await syncCookidoo();
+    const { error } = (await t.call('GET', '/cookidoo', { cookie: admin })).json as { error: string };
+    expect(error).toBeTruthy();
+    expect(warn.mock.calls).toEqual([[`[cookidoo] ${error}`]]);
+    cookidoo();
+    await syncCookidoo();
+    await syncCookidoo();
+    expect(log.mock.calls).toEqual([['[cookidoo] Abgleich klappt wieder']]);
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 
   it('Abhaken und Löschen in Kompass kommen in Cookidoo an; Abhaken in Cookidoo kommt in Kompass an', async () => {

@@ -1,4 +1,5 @@
 // API: eigene Termine und Serien (anlegen, aendern, einzelne Termine auslassen, loeschen).
+import { isDeepStrictEqual } from 'node:util';
 import { Hono } from 'hono';
 import { isDateKey } from '../../shared/dates.ts';
 import { MAX_EVENTS, MAX_WALL_EVENTS, type EventInput, type LocalEvent } from '../../shared/types.ts';
@@ -7,11 +8,12 @@ import { joinVacation, vacationToJoin } from '../../shared/vacationJoin.ts';
 import type { Env } from '../auth.ts';
 import { getEvents } from '../calendar.ts';
 import { parseEvent } from '../events.ts';
-import { getDb, nowIso, save, uid } from '../store.ts';
+import { getDb, nowIso, save } from '../store.ts';
+import { idFor } from '../writeId.ts';
 import { ridesWithoutEvent } from '../../shared/rides.ts';
 import { f, json, query, whole } from '../validate.ts';
 import { bad, notFound, ok, wallCreate, wallPin } from './util.ts';
-import { lockedWall } from '../elevation.ts';
+import { lockedWall, parentUse, pinRequired } from '../elevation.ts';
 import { today } from '../config.ts';
 
 const find = (id: string) => getDb().events.find((e) => e.id === id);
@@ -32,9 +34,21 @@ export const eventRoutes = new Hono<Env>()
     return c.json(await getEvents(from, to), 200);
   })
 
-  .post('/events', wallCreate, whole<EventInput>(), (c) => {
-    const r = parseEvent(c.req.valid('json'));
+  .post('/events', wallCreate, whole<EventInput & { writeId?: string }>(), (c) => {
+    const { writeId, ...input } = c.req.valid('json');
+    const id = `ev-${idFor(writeId, c.get('user').id)}`;
+    const sent = find(id);
+    const r = parseEvent(input, sent);
     if (!r.ok) return bad(c, r.error);
+    if (sent) {
+      // Schon angekommen, nur die Antwort ging verloren: auf den Stand dieses Formulars bringen (wie bei Google)
+      if (isDeepStrictEqual({ ...sent, ...r.v }, sent)) return c.json(sent, 200);
+      if (lockedWall(c.get('user'), c.get('session'))) return pinRequired(c); // das wäre ein Ändern
+      parentUse(c);
+      Object.assign(sent, r.v, { updatedAt: nowIso() });
+      save('events');
+      return c.json(sent, 200);
+    }
     const db = getDb();
     const kidsOnWall = lockedWall(c.get('user'), c.get('session'));
     if (db.events.length >= MAX_EVENTS) return bad(c, `Höchstens ${MAX_EVENTS} eigene Termine`);
@@ -51,7 +65,7 @@ export const eventRoutes = new Hono<Env>()
       save('events');
       return c.json({ ...same, joined: true }, 200);
     }
-    const ev: LocalEvent = { id: `ev-${uid()}`, ...r.v, createdBy: c.get('user').id, updatedAt: nowIso() };
+    const ev: LocalEvent = { id, ...r.v, createdBy: c.get('user').id, updatedAt: nowIso() };
     db.events.push(ev);
     save('events');
     return c.json(ev, 201);

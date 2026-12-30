@@ -73,7 +73,7 @@ export function useTodoMutations() {
     onError: rollback,
     onSettled: settle,
   });
-  const add = useMutation({ mutationFn: api.addTodo, onSettled: settle });
+  const add = useMutation({ mutationFn: (t: Parameters<typeof api.addTodo>[0]) => api.addTodo(t), onSettled: settle });
   const update = useMutation({
     mutationFn: ({ id, p }: { id: string; p: TodoPatch }) => api.updateTodo(id, p),
     onMutate: ({ id, p }) => optimistic((o) => o.map((t) => (t.id === id ? patched(t, p) : t))),

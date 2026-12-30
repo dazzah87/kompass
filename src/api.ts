@@ -2,6 +2,7 @@
 // ändert sich dort etwas, meldet die Typprüfung jede Stelle in der App, die nicht mehr passt. Anschluss: src/apiClient.ts
 import { apiFetch, client, ok, read } from './apiClient';
 import { fetchWithin } from './lib/timeout';
+import { repeatable } from './lib/writeId';
 import type {
   EventInput,
   EventPatch,
@@ -109,7 +110,7 @@ export const api = {
   testCalendar: (url: string) => ok(client.calendars.test.$post({ json: { url } })),
   refreshCalendars: () => ok(client.calendars.refresh.$post()),
   events: (from: Date, to: Date) => ok(client.events.$get({ query: { from: iso(from), to: iso(to) } })),
-  addEvent: (e: EventInput) => ok(client.events.$post({ json: e })),
+  addEvent: (e: EventInput, writeId?: string) => ok(client.events.$post({ json: { ...e, writeId } })),
   updateEvent: (id: string, e: EventPatch) => ok(client.events[':id'].$patch({ param: { id }, json: e })),
   deleteEvent: (id: string) => ok(client.events[':id'].$delete({ param: { id } })),
   /** Ein Vorkommen einer Serie auslassen bzw. wiederherstellen (date = YYYY-MM-DD) */
@@ -153,7 +154,7 @@ export const api = {
   // Aufgaben & Listen
   todos: () => ok(client.todos.$get()),
   /** `duplicate`: stand schon offen auf der Einkaufsliste – nichts Neues angelegt */
-  addTodo: (t: TodoInput & { title: string; list: TodoList }) => ok(client.todos.$post({ json: t })),
+  addTodo: repeatable((writeId, t: TodoInput & { title: string; list: TodoList }) => ok(client.todos.$post({ json: { ...t, writeId } }))),
   updateTodo: (id: string, t: TodoInput) => ok(client.todos[':id'].$patch({ param: { id }, json: t })),
   deleteTodo: (id: string) => ok(client.todos[':id'].$delete({ param: { id } })),
   clearDone: ({ list, ids }: { list: TodoList; ids: string[] }) => ok(client.todos['clear-done'].$post({ json: { list, ids } })),

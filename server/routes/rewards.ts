@@ -7,6 +7,7 @@ import { MAX_REWARDS, mayUndo, parseReward, redeemMessage, type Redemption, type
 import { sendToParents } from '../push/send.ts';
 import { redeem, unredeem } from '../stars.ts';
 import { getDb, nowIso, save, uid } from '../store.ts';
+import { idFor } from '../writeId.ts';
 import { f, json } from '../validate.ts';
 import { bad, manage, notFound, ok } from './util.ts';
 
@@ -50,14 +51,17 @@ export const rewardRoutes = new Hono<Env>()
   })
 
   /** Einlösen (auch Wand-iPad): nur mit genug Sternen und eingeschalteten Belohnungen */
-  .post('/rewards/:id/redeem', json({ memberId: f.string() }), (c) => {
+  .post('/rewards/:id/redeem', json({ memberId: f.string(), writeId: f.string() }), (c) => {
     const db = getDb();
     if (!db.settings.todos.rewards) return bad(c, 'Belohnungen sind ausgeschaltet');
     const reward = db.rewards.find((x) => x.id === c.req.param('id'));
-    const { memberId } = c.req.valid('json');
+    const { memberId, writeId } = c.req.valid('json');
     if (!reward || !memberId || !db.members.some((m) => m.id === memberId)) return notFound(c);
+    const id = `rd-${idFor(writeId, c.get('user').id, reward.id, memberId)}`;
+    const sent = db.redemptions.find((x) => x.id === id);
+    if (sent) return c.json(sent, 200); // schon eingelöst, nur die Antwort ging verloren
     const r: Redemption = {
-      id: `rd-${uid()}`,
+      id,
       memberId,
       rewardId: reward.id,
       title: reward.title,

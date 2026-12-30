@@ -9,7 +9,8 @@ import { markUsed } from '../../featureUse.ts';
 import { getDb, nowIso, save, uid } from '../../store.ts';
 import { addItems, fetchList, ownItems, removeItems, renameItems } from './api.ts';
 import { CookidooError } from './login.ts';
-import { userText } from '../../errorKind.ts';
+import { bugText, messageOf, userText } from '../../errorKind.ts';
+import { cleanText } from '../../../shared/text.ts';
 
 export const POLL_MS = 60_000; // eine kleine Abfrage je Minute: Einträge aus der Cookidoo-App erscheinen bald
 export const SOON_MS = 5_000;
@@ -134,6 +135,19 @@ async function apply(ops: CookidooOp[], link: Link) {
   if (linked) saveTodos();
 }
 
+/** Zuletzt protokollierte Störung: nur beim Wechsel, sonst jede Minute dieselbe Zeile */
+let logged = '';
+function logFailure(text: string, e: unknown) {
+  const bug = text === bugText('Cookidoo'); // ein anderer Programmfehler ist eine eigene Zeile wert
+  const id = bug ? messageOf(e) : text;
+  if (id === logged) return;
+  logged = id;
+  // bei Netzfehlern auch der ursprüngliche Grund (z. B. ECONNRESET), der steht nicht im Text für den Nutzer
+  const code = (e as { cause?: { code?: string } } | null)?.cause?.code;
+  const reason = [messageOf(e), code].filter((x) => x && x !== text).join(' ');
+  console.warn(cleanText(`[cookidoo] ${text}${reason ? ` (${reason})` : ''}`, 400));
+}
+
 async function run() {
   if (!active()) return;
   const before = JSON.stringify(getDb().cookidoo.items);
@@ -151,11 +165,14 @@ async function run() {
     }
     await apply(ops, link);
     lastSync = nowIso();
+    if (logged) console.log('[cookidoo] Abgleich klappt wieder');
+    logged = '';
     lastError = null;
     failingSince = null;
   } catch (e) {
     if (getDb().cookidoo.link !== link) return await run(); // auch der Fehler gehört zur alten Anmeldung (getrennt: tut nichts)
-    lastError = userText(e, CookidooError, 'Cookidoo');
+    lastError = userText(e, CookidooError, 'Cookidoo', () => {});
+    logFailure(lastError, e);
     reconnect = e instanceof CookidooError && e.reconnect;
     failingSince ??= nowIso();
   } finally {
@@ -176,6 +193,7 @@ export function syncCookidoo(): Promise<void> {
 /** Nach dem Verbinden oder Trennen: Fehler vergessen, Abgleich wieder erlauben */
 export function resetCookidoo() {
   lastError = null;
+  logged = '';
   reconnect = false;
   lastSync = null;
   seenShape = '';

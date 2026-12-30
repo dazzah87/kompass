@@ -11,6 +11,7 @@ import { useTapGuard } from '../../hooks/taps';
 import { dayKey, fmt } from '../../lib/date';
 import { errMsg } from '../../lib/mutationErrors';
 import { eventWriter, type DeleteScope } from '../../lib/eventWriter';
+import { newWriteId } from '../../lib/writeId';
 import type { PeopleScope } from '../../../shared/eventPeople';
 
 export type { DeleteScope } from '../../lib/eventWriter';
@@ -34,8 +35,7 @@ export function useEventActions(existing: CalendarEvent | null, onClose: () => v
   const dayLabel = day ? fmt(parseISO(day), 'd. MMMM') : '';
 
   // Ein Schlüssel je geöffnetem Formular: nochmal „Speichern“ nach Zeitüberschreitung legt keinen zweiten Termin an.
-  // getRandomValues statt randomUUID – geht auch ohne https (Wand-iPad im Heimnetz).
-  const [writeId] = useState(() => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''));
+  const [writeId] = useState(newWriteId);
   const guard = useTapGuard();
   // Stand beim Öffnen: hat ein anderes Gerät den Termin inzwischen geändert, meldet der Server 409.
   // Ein zweites „Speichern“ danach überschreibt bewusst (ohne Stand).

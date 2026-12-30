@@ -17,7 +17,7 @@ vi.mock('./net.js', async (orig) => ({
   }),
 }));
 const { geocode, setGap, clearTiles, trimTiles, resetBudgets, TILE_BUDGET, TILE_USER_BUDGET, GEO_USER_BUDGET } = await import('./geo');
-const { existsSync, readdirSync, utimesSync } = await import('node:fs');
+const { existsSync, readdirSync, statSync, utimesSync } = await import('node:fs');
 const { join } = await import('node:path');
 const store = await import('./store');
 const { getDb } = store;
@@ -35,6 +35,17 @@ beforeEach(async () => {
   resetBudgets();
   calls.length = 0;
   mode = 'ok';
+});
+
+it('erneuertes Kartenbild ersetzt die Datei in einem Schritt (halb Geschriebenes gälte sonst 7 Tage als gut)', async () => {
+  const get = () => t.call('GET', '/geo/tile/16/35203/21493', { cookie: admin });
+  await get();
+  const file = join(tilesDir(), '16-35203-21493.png');
+  const before = statSync(file).ino;
+  utimesSync(file, new Date(0), new Date(0));
+  await get();
+  expect(statSync(file).ino).not.toBe(before); // neue Datei an ihrem Platz, nicht in die alte geschrieben
+  expect(readdirSync(tilesDir())).toEqual(['16-35203-21493.png']);
 });
 
 describe('Ort nachschlagen', () => {

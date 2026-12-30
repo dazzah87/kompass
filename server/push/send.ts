@@ -28,19 +28,19 @@ export const setSender = (s: Sender) => {
 
 /** Zuletzt gescheiterte Zustellung je Gerät (nur im Speicher; bis zur nächsten geklappten) – für den Hinweis am Zahnrad */
 const failures = new Map<string, { since: string; lastAt: string; reason: string; kind: PushFailureKind; count: number }>();
-const fail = (sub: PushSub, reason: string, kind: PushFailureKind): 'failed' => {
+const fail = (sub: PushSub, reason: string, kind: PushFailureKind): PushFailureKind => {
   const prev = failures.get(sub.id);
   const now = nowIso();
   failures.set(sub.id, { since: prev?.since ?? now, lastAt: now, reason, kind, count: (prev?.count ?? 0) + 1 });
   console.warn(`Erinnerung an ${sub.device} nicht zugestellt: ${reason}`);
-  return 'failed';
+  return kind;
 };
 /** Geräte, an die zuletzt nichts zugestellt werden konnte */
 export const pushFailure = (subId: string) => failures.get(subId) ?? null;
 export const resetPushFailures = () => failures.clear();
 
 /** Schickt eine Nachricht an ein Geraet. gone = Abo ist abgelaufen und wurde entfernt. */
-export async function sendTo(sub: PushSub, msg: PushMessage, ttl = 3600): Promise<'ok' | 'gone' | 'failed'> {
+export async function sendTo(sub: PushSub, msg: PushMessage, ttl = 3600): Promise<'ok' | 'gone' | PushFailureKind> {
   let status: number, body: Buffer, authorization: string;
   try {
     // Verschlüsseln im try: ein unbrauchbarer Geräteschlüssel ist ein fehlgeschlagener Versand, kein Absturz –
@@ -125,21 +125,28 @@ export const setRetryDelays = (d: number[]) => {
 };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Eine Erinnerung an ein Gerät, bei vorübergehender Störung noch zweimal versuchen (sonst wäre sie still verloren) */
-async function sendWithRetry(sub: PushSub, msg: PushMessage): Promise<'ok' | 'gone' | 'failed'> {
-  let r = await sendTo(sub, msg);
+/** Neue Versuche bei vorübergehender Störung (sonst wäre die Erinnerung still verloren). Laufen neben der Prüfrunde her:
+ *  die Runde wartet nicht darauf, sonst hielte ein gestörtes Handy eine Minute lang die Erinnerungen aller auf. */
+async function retryLater(subId: string, msg: PushMessage) {
   for (const ms of retryDelays) {
-    if (r !== 'failed') break;
     await wait(ms);
-    r = await sendTo(sub, msg);
+    const sub = pruneDevices().find((s) => s.id === subId);
+    if (!sub) return; // inzwischen abgemeldet
+    if ((await sendTo(sub, msg)) !== 'unreachable') return; // „rejected“: endgültig abgelehnt, ein neuer Versuch hilft nicht
   }
-  return r;
 }
 
-/** Alle Geraete einer Person; liefert, wie viele erreicht wurden. `retry`: bei Störung nach kurzer Pause erneut */
+/** Alle Geraete einer Person; liefert, wie viele sofort erreicht wurden. `retry`: bei Störung später erneut */
 export async function sendToUser(userId: string, msg: PushMessage, retry = false): Promise<number> {
   const subs = pruneDevices().filter((s) => s.userId === userId);
-  const results = await Promise.all(subs.map((s) => (retry ? sendWithRetry(s, msg) : sendTo(s, msg))));
+  const results = await Promise.all(
+    subs.map(async (s) => {
+      const r = await sendTo(s, msg);
+      if (retry && r === 'unreachable')
+        void retryLater(s.id, msg).catch((e: unknown) => console.warn(`Erinnerung: neuer Versuch gescheitert: ${(e as Error).message}`));
+      return r;
+    }),
+  );
   return results.filter((r) => r === 'ok').length;
 }
 

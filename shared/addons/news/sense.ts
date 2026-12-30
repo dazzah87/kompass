@@ -17,6 +17,11 @@ const SAME_TOPIC = 0.9;
 export const SAME_STORY = 0.91;
 /** Wetterbericht: kommt jede halbe Stunde im Radio, als Karte nutzlos („Wetterlage und Temperaturen“) */
 export const isWeather = (title: string) => /^wetter|wetterlage|temperaturen/i.test(title);
+/** Gehört wurde gerade der Wetterbericht: mindestens zwei Wetterangaben („6 Grad“, „11°“, „Temperaturen“, „Höchstwerte“) in
+ *  den letzten ~20 s (300 Zeichen). Dann ist jede Meldung ein Fehlgriff (Mitschrift 21. und 30.12.: „Verkaufsoffener Sonntag“
+ *  und „Sportmärchen“ zum Wetter); ältere Wetterreste am Anfang eines Beitrags stören nicht */
+const WEATHER_WORDS = /\d+\s*(?:grad\b|°)|temperatur|höchstwert|höchsttemperatur|tiefstwert/gi;
+export const heardWeather = (heard: string) => (heard.slice(-300).match(WEATHER_WORDS) ?? []).length >= 2;
 
 /** Texte fürs Modell (multilingual-e5 erwartet diese Vorsilben) */
 export const queryText = (heard: string) => `query: ${heard}`;

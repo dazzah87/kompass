@@ -3,6 +3,7 @@ import { newsKey, recent, type NewsEntry } from '../../../shared/addons/news/new
 import {
   bestSense,
   dot,
+  heardWeather,
   isWeather,
   passageText,
   queryText,
@@ -23,7 +24,8 @@ export type Sensed = { hit: NewsEntry | null; best: (SenseBest & { title: string
 /** Beste Meldung zum Gehörten. 'wait' = rechnet noch (nichts zeigen, nicht auf Wörter ausweichen – das brächte die alten
  *  Fehltreffer), null = Sinn-Vergleich gestört ⇒ Wortabgleich. `shown`: Meldungen, die schon auf der Karte stehen. Sie und
  *  Wetterberichte bleiben im Vergleich (sonst rückte bei einem Beitrag zu einer schon gezeigten Geschichte eine falsche
- *  nach vorn), werden aber nie Treffer – auch keine andere Meldung zu einer schon gezeigten Geschichte (`SAME_STORY`) */
+ *  nach vorn), werden aber nie Treffer – auch keine andere Meldung zu einer schon gezeigten Geschichte (`SAME_STORY`). Lief
+ *  gerade der Wetterbericht (`heardWeather`), gibt es keinen Treffer */
 export async function bySense(
   heard: string,
   cands: readonly NewsEntry[],
@@ -55,7 +57,7 @@ export async function bySense(
     .map((v, i) => ({ title: list[i]!.title, score: Math.round(dot(q!, v) * 1000) / 1000 }))
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
-  const hit = senseFits(best) && !told && !isWeather(pick.title) ? pick : null;
+  const hit = senseFits(best) && !told && !isWeather(pick.title) && !heardWeather(heard) ? pick : null;
   return { hit, best: { ...best, title: pick.title }, top };
 }
 

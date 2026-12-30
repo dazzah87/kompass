@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bestSense, passageText, queryText, senseFits, senseNote } from './sense';
+import { bestSense, heardWeather, passageText, queryText, senseFits, senseNote } from './sense';
 
 /** Vektor der Länge 1 aus Rohwerten */
 const v = (...x: number[]) => {
@@ -37,6 +37,12 @@ describe('Kurz gemeldet: Sinn-Vergleich', () => {
     expect(senseFits(best)).toBe(false);
     expect(bestSense(v(1, 0), [])).toBeNull();
     expect(senseNote({ i: 0, score: 0.8712, lead: 0.071 })).toBe('Sinn 0.87, Vorsprung 0.07');
+  });
+  it('Wetterbericht erkennen: zwei Wetterangaben zuletzt gehört; eine allein (Klima, „2 Grad“) nicht', () => {
+    expect(heardWeather('Die Sonne zeigt sich, bis zu 11 Grad, in Gartow haben wir schon 11°, Dahlem 9°')).toBe(true);
+    expect(heardWeather('Temperaturen im Moment zwischen 1 und 5 Grad in Berlin')).toBe(true);
+    expect(heardWeather('ob wir bei 1,5 oder bei 2 Grad rauskommen. Es ist gar nicht zu spät.')).toBe(false);
+    expect(heardWeather(`Heute 6 Grad, Temperaturen mild. ${'Berlins Justiz ist am Limit. '.repeat(12)}`)).toBe(false);
   });
   it('echte Werte aus der Mitschrift vom 17.12.: richtige Meldungen rein, Interview, Werbung und Verkehr raus', () => {
     const fits = (score: number, lead: number) => senseFits({ i: 0, score, lead });

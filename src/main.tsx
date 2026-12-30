@@ -7,6 +7,7 @@ import App from './App';
 import { StartView } from './components/lazy';
 import { viewFromHash } from './hooks/route';
 import { ErrorBoundary, reportCrash } from './components/ErrorBoundary';
+import { keepPageInPlace } from './lib/pageReset';
 import { keepOffline } from './lib/offline';
 import { isBusy, isNetworkError, RELOAD_RETRY_MS, reloadNow, UPDATE_CHECK_MS, updateWantedAt } from './lib/swUpdate';
 import { mutationErrorText } from './lib/mutationErrors';
@@ -33,6 +34,7 @@ import './styles/utils.css'; // zuletzt: Hilfsklassen statt Inline-Styles
 import './styles/scroll-hint.css'; // Weiterscroll-Hinweis überall
 import { startScrollHints } from './lib/scrollHintWatch';
 startScrollHints();
+keepPageInPlace();
 
 const qc: QueryClient = new QueryClient({
   queryCache: new QueryCache({

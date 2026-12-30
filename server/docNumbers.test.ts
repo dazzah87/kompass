@@ -17,7 +17,7 @@ const LIVE = [
     .map((f) => `docs/${f}`),
 ];
 /** Messwerte, die nur am Tag des Schreibens stimmen */
-export const MEASURED = /\d[\d  .]*\s(?:Tests\b|Testdateien|Zeilen Code|Browser-Testdateien)|Abdeckung \d+ ?%/;
+const MEASURED = /\d[\d  .]*\s(?:Tests\b|Testdateien|Zeilen Code|Browser-Testdateien)|Abdeckung \d+ ?%/;
 
 describe('Zahlen in der Doku', () => {
   it.each(LIVE)('%s: keine Messwerte von Hand', (f) =>

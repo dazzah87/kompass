@@ -62,9 +62,7 @@ export const test = base.extend<{ stable: void }>({
   stable: [
     async ({ page }, use) => {
       await preparePage(page);
-      // Testumgebung ohne Netz zu OpenHolidays: Ferien gelten als vorhanden (sonst stünde überall „Schulferien fehlen“); eigene Tests leiten selbst um
-      await page.route('**/api/holidays/health', (r) => r.fulfill({ json: { schoolMissing: false, error: null, fetchedAt: null } }));
-      // … ebenso in den fertigen Hinweisen des Servers; Tests mit eigenen Hinweisen nutzen `withProblems`
+      // Testumgebung ohne Netz zu OpenHolidays: Ferien gelten als vorhanden (sonst stünde überall „Schulferien fehlen“); Tests mit eigenen Hinweisen nutzen `withProblems`
       await page.route('**/api/problems', async (r) => {
         const list = (await (await r.fetch()).json()) as Problem[];
         await r.fulfill({ json: list.filter((p) => p.id !== 'holidays') });

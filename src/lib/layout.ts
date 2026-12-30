@@ -17,7 +17,7 @@ export interface Placed {
 }
 
 /** Beginnt ein Termin mind. so viel spaeter, liegt er in voller Breite darueber statt daneben (Titel oben bleibt sichtbar). */
-export const NEAR_MS = 45 * 60_000;
+const NEAR_MS = 45 * 60_000;
 
 /**
  * Ordnet die Termine eines Tages im Zeitraster an – wie gaengige Kalender-Apps:
@@ -132,7 +132,7 @@ export function allDayBars(events: CalendarEvent[], days: Date[]) {
     .sort((a, b) => a.col - b.col || b.span - a.span);
 }
 
-export interface WeekBar {
+interface WeekBar {
   e: CalendarEvent;
   col: number;
   span: number;

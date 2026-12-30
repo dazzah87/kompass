@@ -1,6 +1,6 @@
 // Hinweis aufs Weiterscrollen (Regel: docs/PRODUKT.md „Gilt überall“): reine Rechnung, DOM in scrollHintWatch.ts.
 export const SIDES = ['up', 'down', 'left', 'right'] as const;
-export type Side = (typeof SIDES)[number];
+type Side = (typeof SIDES)[number];
 type Box = { left: number; top: number; width: number; height: number };
 type Scroll = {
   scrollTop: number;

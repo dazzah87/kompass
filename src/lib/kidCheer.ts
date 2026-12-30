@@ -10,7 +10,7 @@ export const CHEER_MAX = 12;
 /** Wann die Nadel (sanft an beiden Enden, cheer.css) den Anteil 0–1 ihrer Runde erreicht, in ms ab Beginn der Feier */
 export const needleAt = (part: number) => Math.round(CHEER.sweepAt + (CHEER.sweep * Math.acos(1 - 2 * part)) / Math.PI);
 
-export interface CheerPic {
+interface CheerPic {
   id: string;
   icon: string;
   /** Grad ab Norden im Uhrzeigersinn; Norden selbst bleibt frei für den Nordstern */

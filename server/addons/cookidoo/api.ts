@@ -4,7 +4,7 @@ import { cookidooKey, ingredientTitle, type CookidooKind, type RemoteItem } from
 import { getDb, save } from '../../store.ts';
 import { BROWSER, CookidooError, refresh } from './login.ts';
 
-export const BASE = 'https://cookidoo.de';
+const BASE = 'https://cookidoo.de';
 const LANG = 'de-DE';
 const RELS = {
   home: ['pantry:home', 'shopping/{lang}'],

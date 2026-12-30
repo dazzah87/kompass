@@ -119,7 +119,7 @@ export function unsealSecret(stored: unknown, key: Buffer): Secret {
 }
 
 /** So steht ein Konto in db.json: Zugangsdaten als verschlüsselter Text */
-export type SealedAccount = Omit<SyncAccountPrivate, 'secret'> & { secret: string };
+type SealedAccount = Omit<SyncAccountPrivate, 'secret'> & { secret: string };
 /** db.json-Text mit verschlüsselten Zugangsdaten (das Objekt im Speicher bleibt unverändert) */
 export const sealAccounts = <T extends { accounts: SyncAccountPrivate[] }>(
   db: T,

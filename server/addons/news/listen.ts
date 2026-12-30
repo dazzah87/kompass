@@ -3,27 +3,18 @@
 // (nur im Speicher). Niemand fragt mehr ⇒ nach 90 s Schluss (schont die Seedbox). Stürzt es ab, wartet Kompass immer
 // länger bis zum nächsten Versuch und meldet das höchstens einmal je Stunde. Nicht eingerichtet ⇒ kein Mithören,
 // „Kurz gemeldet“ nimmt dann die Themen aus dem Stream (server/addons/news/news.ts).
-import { spawn } from 'node:child_process';
-import { childEnv } from '../../childEnv.ts';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import type { Station } from '../../../shared/addons/music/home.ts';
 import { messageOf } from '../../errorKind.ts';
+import { endChild, spawnHelper, type Child, type Spawn } from './child.ts';
 
 export type Heard = { at: string; text: string };
 /** off = nicht eingerichtet · start = läuft, noch nichts gehört · live = hört mit · pause = gestört, neuer Versuch später */
-export type EarState = 'off' | 'start' | 'live' | 'pause';
+type EarState = 'off' | 'start' | 'live' | 'pause';
 /** `text`: die letzten ~20 s · `heard`: alle Stücke der letzten 3 min (für den Text eines ganzen Beitrags) */
-export type Hearing = { live: boolean; state: EarState; text: string | null; heard: Heard[] };
-type Child = {
-  stdin?: NodeJS.WritableStream | null;
-  stdout: NodeJS.ReadableStream | null;
-  stderr: NodeJS.ReadableStream | null;
-  kill: (signal?: NodeJS.Signals) => boolean;
-  on: (ev: 'close' | 'error', f: (e?: unknown) => void) => unknown;
-};
-type Spawn = (bin: string, args: string[]) => Child;
+type Hearing = { live: boolean; state: EarState; text: string | null; heard: Heard[] };
 
 const KEEP_MS = 3 * 60_000;
 const IDLE_MS = 90_000;
@@ -37,16 +28,6 @@ const LOG_EVERY_MS = 3_600_000;
 const STALL_MS = 3 * 60_000;
 /** Spickzettel höchstens so lang (Whisper nimmt ohnehin nur etwa 220 Wortteile davon) */
 const HINT_MAX = 600;
-/** So lange darf ein Lauf nach dem Beenden noch brauchen, dann hart beenden (hängt z. B. in der Erkennung) */
-const KILL_MS = 5_000;
-
-/** Lauf beenden: erst höflich, und ist er nach KILL_MS noch da, hart */
-function end(c: Child) {
-  let closed = false;
-  c.on('close', () => (closed = true));
-  c.kill();
-  setTimeout(() => closed || c.kill('SIGKILL'), KILL_MS).unref();
-}
 
 type State = {
   child: Child | null;
@@ -62,11 +43,7 @@ type State = {
   sent: string;
 };
 
-export function createListener(
-  dir: string,
-  script: string,
-  run: Spawn = (b, a) => spawn(b, a, { stdio: ['pipe', 'pipe', 'pipe'], env: childEnv() }),
-) {
+export function createListener(dir: string, script: string, run: Spawn = spawnHelper) {
   const python = join(dir, 'venv', 'bin', 'python');
   const model = join(dir, 'model');
   const ready = () => existsSync(python) && existsSync(join(model, 'model.bin')) && existsSync(script);
@@ -83,7 +60,7 @@ export function createListener(
   function fail(s: Station, st: State, why: string) {
     const c = st.child;
     st.child = null;
-    if (c) end(c);
+    if (c) endChild(c);
     const wait = BACKOFF_MS[Math.min(st.failures, BACKOFF_MS.length - 1)]!;
     st.failures += 1;
     st.nextTry = st.wanted + wait; // Uhr der Abrufe (hearing)
@@ -122,7 +99,7 @@ export function createListener(
         const c = st.child;
         st.child = null;
         st.heard = [];
-        end(c);
+        endChild(c);
       }
   }
 

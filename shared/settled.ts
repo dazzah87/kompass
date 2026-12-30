@@ -9,7 +9,7 @@ import { addDay } from './zone.ts';
 /** Acht volle Wochen bis gestern. Das Sterne-Protokoll reicht weiter zurück (KEEP_LOG_DAYS, server/todoMaintenance.ts) */
 export const SETTLE_DAYS = 56;
 /** „Fast immer“: so viel davon muss geschafft sein – ein paar Ausfälle (krank, verreist) gehören dazu */
-export const SETTLE_SHARE = 0.85;
+const SETTLE_SHARE = 0.85;
 
 export interface Settled {
   todoId: string;
@@ -57,7 +57,7 @@ export function routineTap<T extends Pick<Todo, 'done' | 'doneAt'>>(todos: T[], 
 }
 
 type RowTodo = Pick<Todo, 'id' | 'memberId' | 'routine' | 'noStar'>;
-export interface SettledRow<T> {
+interface SettledRow<T> {
   /** Ganze Routine als eine Zeile; null = einzelne Aufgabe */
   routine: Routine | null;
   todos: T[];

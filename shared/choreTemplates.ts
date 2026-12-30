@@ -2,10 +2,10 @@
 import type { Todo } from './types.ts';
 
 /** Ohne feste Wiederholung – die wählt die Person im Vorlagen-Fenster selbst */
-export interface ChoreTemplate {
+interface ChoreTemplate {
   title: string;
 }
-export interface TemplateGroup {
+interface TemplateGroup {
   title: string;
   kids: boolean;
   items: ChoreTemplate[];

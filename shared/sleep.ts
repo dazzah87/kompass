@@ -25,7 +25,7 @@ export interface ReminderHealth {
 /** Gerät bekommt nichts zugestellt. kind: rejected = Push-Dienst lehnt ab (z. B. 403, bleibt meist so),
  *  unreachable = Netz/Dienst gestört (5xx, 429, kein Netz – geht meist von selbst vorbei); count = Fehlversuche seit `since`,
  *  lastAt = letzter Fehlversuch */
-export interface PushFailure {
+interface PushFailure {
   device: string;
   owner: string;
   since: string;
@@ -37,9 +37,9 @@ export interface PushFailure {
 export type PushFailureKind = 'rejected' | 'unreachable';
 
 /** Höchstens so weit zurück verpasste Erinnerungen zählen (nach Tagen aus ist die Zahl ohnehin nur ein Hinweis) */
-export const COUNT_BACK_MS = 3 * 86_400_000;
+const COUNT_BACK_MS = 3 * 86_400_000;
 /** So lange bleibt der Hinweis „verpasst“ stehen */
-export const PAUSE_NOTICE_MS = 3 * 86_400_000;
+const PAUSE_NOTICE_MS = 3 * 86_400_000;
 
 /** Ausgabe von `pmset -g` (macOS): Minuten bis zum Ruhezustand, 0 = nie; unbekannt ⇒ null */
 export function parsePmsetSleep(out: string): number | null {

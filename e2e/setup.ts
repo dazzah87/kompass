@@ -8,7 +8,7 @@ import { E2E_PORT } from '../playwright.config.ts';
 import { now } from './clock.ts';
 
 const BASE = `http://localhost:${E2E_PORT}`;
-export const AUTH_DIR = join(import.meta.dirname, '.auth', String(E2E_PORT));
+const AUTH_DIR = join(import.meta.dirname, '.auth', String(E2E_PORT));
 
 async function api(path: string, body: unknown, cookie = '', method = 'POST') {
   const res = await fetch(`${BASE}/api${path}`, {

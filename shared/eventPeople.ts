@@ -14,14 +14,14 @@ export interface PeopleChoice {
 export type EventPeople = Record<string, PeopleChoice>;
 /** Was gewählt wird: ein Termin (`id`), optional mit seiner Serie; scope 'series' = für alle Termine der Serie */
 export type PeopleScope = 'one' | 'series';
-export interface PeopleTarget {
+interface PeopleTarget {
   id: string;
   series?: string;
   scope?: PeopleScope;
 }
 
 /** So lange nach Terminende bleibt die Wahl gespeichert (Rückblick im Kalender) */
-export const KEEP_DAYS = 400;
+const KEEP_DAYS = 400;
 /** Obergrenze: schützt die Datei vor endlosem Wachstum */
 export const MAX_CHOICES = 5000;
 

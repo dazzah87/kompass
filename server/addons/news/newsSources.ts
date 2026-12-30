@@ -19,7 +19,7 @@ export const SOURCES = [
     (r) => ({ id: 'tagesschau', kind: 'json', url: `${TS}/news/?ressort=${r}` }) as const,
   ),
 ] as const;
-export type Source = (typeof SOURCES)[number] | { id: string; kind: 'json' | 'rss'; url: string };
+type Source = (typeof SOURCES)[number] | { id: string; kind: 'json' | 'rss'; url: string };
 /** Suche bei tagesschau nach dem Thema, das gerade im Radio läuft */
 export const searchUrl = (words: string[]) => `${TS}/search/?searchText=${encodeURIComponent(words.join(' '))}&pageSize=10`;
 
@@ -33,7 +33,7 @@ const MAX_ITEMS = 60;
 const MAX_BODY = 2 * 1024 * 1024;
 
 /** Text ohne HTML, Leerraum zusammengefasst, Länge begrenzt (Angaben aus fremder Quelle) */
-export const plain = (raw: unknown, max: number) => {
+const plain = (raw: unknown, max: number) => {
   const t = decode(decode(typeof raw === 'string' ? raw.slice(0, max * 8) : '').replace(/<[^>]*>/g, ' '))
     .replace(/\s+/g, ' ')
     .trim();

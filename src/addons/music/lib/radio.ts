@@ -32,7 +32,7 @@ type AudioLike = Pick<
   /** nur Safari */ webkitCurrentPlaybackTargetIsWireless?: boolean;
 };
 
-export const streamUrl = (trackId: string) => `/api/home/plex/stream/${encodeURIComponent(trackId)}`;
+const streamUrl = (trackId: string) => `/api/home/plex/stream/${encodeURIComponent(trackId)}`;
 const EMPTY = { source: null, stationId: null, queue: [] as PlexTrack[], index: 0 };
 export const STALL_MS = 20_000;
 

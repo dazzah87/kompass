@@ -7,7 +7,7 @@ export interface Build {
 }
 
 /** Kurzform: 0.1.0 → 0.1 (eine Patch-Nummer ≠ 0 bleibt stehen, z. B. 0.1.2) */
-export const shortVersion = (v: string) => v.replace(/^(\d+\.\d+)\.0$/, '$1');
+const shortVersion = (v: string) => v.replace(/^(\d+\.\d+)\.0$/, '$1');
 
 export function versionLabel(b: Build): string {
   const day =

@@ -25,7 +25,7 @@ import { runCheck } from './round.ts';
 const freeFor = (day: string, memberId: string | null) => isFreeDay(day) || schoolFreeLocal(getDb().events, day, memberId);
 
 /** Bis so weit zurückgestellte Uhr wartet die Prüfung ab, statt Minuten doppelt zu prüfen */
-export const CLOCK_BACK_MAX_MS = 3600_000;
+const CLOCK_BACK_MAX_MS = 3600_000;
 
 /** Eine Runde: alles seit der letzten Pruefung bis jetzt */
 export async function checkReminders(now = Date.now()): Promise<number> {

@@ -1,7 +1,7 @@
 // Absturz in der App (rein): Meldung bauen und doppelte Meldungen derselben Ursache kurz hintereinander auslassen.
 // Das Senden selbst macht src/components/ErrorBoundary.tsx (an den Kompass-Rechner, POST /api/client-error).
 
-export interface CrashReport {
+interface CrashReport {
   message: string;
   stack: string;
   view: string;
@@ -15,7 +15,7 @@ export function crashReport(err: unknown, view: string, version: string): CrashR
 }
 
 /** Gleiche Meldung innerhalb dieser Zeit nur einmal senden */
-export const SAME_CRASH_MS = 60_000;
+const SAME_CRASH_MS = 60_000;
 
 /** Merkt sich, was zuletzt gemeldet wurde; `shouldSend` sagt, ob diese Meldung raus soll */
 export function crashFilter(windowMs = SAME_CRASH_MS) {

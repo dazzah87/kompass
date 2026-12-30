@@ -7,7 +7,7 @@ import type { CalendarEvent, Member } from './types.ts';
 import { daysOf } from './vacation.ts';
 import { addDay, localDay, weekday, zonedTime } from './zone.ts';
 
-export const TRIP_NOTICE_AT = '18:00';
+const TRIP_NOTICE_AT = '18:00';
 
 /** Liegt heute `time` in (from, to]? Dann der morgige Tag, sonst null (wie die Wochenvorschau, nur jeden Tag) */
 export function tripNoticeDue(from: number, to: number, tz: string, time = TRIP_NOTICE_AT): string | null {

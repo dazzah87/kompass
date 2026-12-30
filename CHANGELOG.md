@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Aufgeräumt (30.12.), ohne sichtbare Änderung:** Zwei Schnittstellen, die niemand mehr nutzte (`/push/health`, `/holidays/health`), sind weg; ihre Angaben stehen seit Längerem in `/problems`. Ungenutzte Stile und Exporte sind entfernt, das Starten und Beenden der Hilfsprogramme für „Kurz gemeldet“ steht nur noch an einer Stelle. Ein Test meldet Ungenutztes ab jetzt von selbst.
 - **Startseite: ganztägige Einträge auf einer Linie (30.12.):** Einträge ohne Person haben vorn das Familiensymbol, der Text beginnt überall an derselben Stelle.
 - **Weniger Emojis (30.12.):** Ferien, Feiertage und Geburtstage stehen ohne Rucksack, Konfetti und Torte im Kalender. Die Startseite lässt Emojis am Anfang eines Titels weg, gespeichert bleiben sie. Auch die Jahresansicht, die Erinnerungen an Aufgaben und die Anleitungen für Kalender kommen ohne Emojis aus.
 - **Lokales und Startseite zählen gleich (30.12.):** „Jetzt offen“ zeigt an beiden Stellen dieselbe Zahl, ohne Notfall-Einträge. Auf der Startseite war bisher bei drei Schluss.

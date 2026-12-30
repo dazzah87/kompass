@@ -1,7 +1,7 @@
 // Git-Stand (kurze Commit-Nummer + Datum) fuer Anzeige und /api/health. Ohne git-Ordner einfach null.
 import { execFileSync } from 'node:child_process';
 
-export interface GitInfo {
+interface GitInfo {
   commit: string | null;
   date: string | null;
 }

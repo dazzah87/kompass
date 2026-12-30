@@ -1,7 +1,7 @@
 // Titel in „Neuer Termin“ und „Neue Aufgabe“: fehlt er beim Speichern, steht der Hinweis direkt darunter und das Feld hat den Fokus.
 import { useEffect, useId, useRef } from 'react';
 
-export const TITLE_MISSING = 'Bitte einen Titel eingeben';
+const TITLE_MISSING = 'Bitte einen Titel eingeben';
 
 /** `tries`: wie oft ohne Titel gespeichert wurde (0 = noch nicht) – jeder Versuch setzt den Fokus erneut */
 export function TitleField({

@@ -5,10 +5,10 @@ import { join } from 'node:path';
 
 const KIND = 'kompass-sicherung';
 /** Nur Dateinamen, wie routes/photos.ts sie anlegt (<personId>.<jpg|png|webp>) – schützt beim Zurückspielen vor Pfaden wie ../ */
-export const PHOTO_NAME = /^[A-Za-z0-9_-]{1,64}\.(jpg|png|webp)$/;
+const PHOTO_NAME = /^[A-Za-z0-9_-]{1,64}\.(jpg|png|webp)$/;
 
 /** `key`: Schlüssel der Zugangsdaten in db.json (server/secretBox.ts) – fehlt in älteren Sicherungen */
-export interface Bundle {
+interface Bundle {
   db: string;
   photos: Record<string, string>;
   key?: string;

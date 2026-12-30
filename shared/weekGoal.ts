@@ -12,7 +12,7 @@ export interface WeekGoal {
 
 export const DEFAULT_GOAL = 15;
 export const MAX_GOAL = 100;
-export const MAX_ALLOWANCE = 500;
+const MAX_ALLOWANCE = 500;
 /** Höchstens so viele Kinder mit Wochenziel (Schutz gegen Unsinn) */
 export const MAX_KIDS = 30;
 export const MEMBER_ID = /^[\w-]{1,64}$/;
@@ -39,7 +39,7 @@ export function parseWeekGoals(raw: unknown): Record<string, WeekGoal> | undefin
   return out;
 }
 
-export interface GoalState {
+interface GoalState {
   done: number;
   goal: number;
   left: number;

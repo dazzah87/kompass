@@ -17,7 +17,7 @@ const DAY = 86400_000;
 /** Gleitende Laufzeit: wer das Dashboard nutzt, bleibt angemeldet. */
 const TTL: Record<Role, number> = { admin: 30 * DAY, member: 90 * DAY, display: 365 * DAY };
 /** Schlüssel für Kurzbefehle/Apps: verfallen nach einem Jahr ohne Benutzung (Benutzung verlängert) */
-export const TOKEN_TTL = 365 * DAY;
+const TOKEN_TTL = 365 * DAY;
 const ttl = (kind: Session['kind'], role: Role) => (kind === 'token' ? TOKEN_TTL : TTL[role]);
 
 // ---------- Sessions & API-Tokens ----------
@@ -155,6 +155,6 @@ export const requireRole =
 
 export { hashPassword, passwordProblem, validUsername, verifyPassword } from './passwords.ts';
 export { checkCurrentPassword, checkLogin } from './credentials.ts';
-export { clientIp, pickForwardedIp } from './clientIp.ts';
+export { pickForwardedIp } from './clientIp.ts';
 export { pruneThrottle, resetLoginThrottle } from './throttle.ts';
 export { checkSetupCode, setupCode, setupRequired } from './setupCode.ts';

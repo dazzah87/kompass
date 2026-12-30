@@ -19,7 +19,7 @@ import { today } from '../config.ts';
 const find = (id: string) => getDb().events.find((e) => e.id === id);
 
 /** Längster abfragbarer Zeitraum in Tagen */
-export const MAX_RANGE_DAYS = 400;
+const MAX_RANGE_DAYS = 400;
 
 /** Termine lesen (alle Quellen) und eigene Termine/Serien bearbeiten. Lesen alle; am Wand-iPad Anlegen nur, wenn Kinder dürfen,
  *  Ändern/Löschen nur im Eltern-Modus. Ausführliche Prüfung eines Termins: parseEvent (server/events.ts) */

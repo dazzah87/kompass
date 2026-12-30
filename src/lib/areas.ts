@@ -3,7 +3,7 @@
 import type { AutoFeature } from '../../shared/featureUse';
 import type { NavFeature } from '../../shared/navOrder';
 
-export type Area = NavFeature | AutoFeature | 'calendar';
+type Area = NavFeature | AutoFeature | 'calendar';
 
 export const AREA_NAME: Record<Area, string> = {
   calendar: 'Kalender',

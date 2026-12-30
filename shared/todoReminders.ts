@@ -38,7 +38,7 @@ export function remindsOn(t: Pick<Todo, 'repeat' | 'remind'>, day: string, free?
   return true;
 }
 
-export interface DueTodo {
+interface DueTodo {
   userId: string;
   todo: Todo;
   at: number;

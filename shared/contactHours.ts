@@ -4,7 +4,7 @@ import { cleanText } from './text.ts';
 
 /** Zeitfenster „HH:MM“–„HH:MM“ */
 export type Slot = [string, string];
-export interface DayHours {
+interface DayHours {
   slots: Slot[];
   note: string;
 }
@@ -27,7 +27,7 @@ const short = (i: number) => DAY_SHORT[i] ?? '';
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 /** „08:00“ ⇒ „8:00“ */
-export const fmtTime = (t: string) => t.replace(/^0(\d)/, '$1');
+const fmtTime = (t: string) => t.replace(/^0(\d)/, '$1');
 export const fmtSlots = (slots: Slot[]) => slots.map(([a, b]) => `${fmtTime(a)}–${fmtTime(b)}`).join(' & ');
 export const hasHours = (w: Week) => w.some((d) => d.slots.length > 0 || d.note !== '');
 
@@ -56,7 +56,7 @@ export function parseWeek(v: unknown, what: string): Week | string {
 }
 
 /** `appt`: heute laut Zusatz nur mit Termin („nur Termin“) – dann reicht „offen“ allein nicht, man kann nicht einfach hingehen */
-export type OpenStatus = { kind: 'open'; until: string; appt?: true } | { kind: 'later'; from: string; appt?: true } | { kind: 'closed' };
+type OpenStatus = { kind: 'open'; until: string; appt?: true } | { kind: 'later'; from: string; appt?: true } | { kind: 'closed' };
 /** Stand zum Zeitpunkt `now` (Ortszeit des Geräts), am Wochenende immer „geschlossen“; ohne Zeiten an Mo–Fr null */
 export function openStatus(w: Week, now: Date): OpenStatus | null {
   if (!weekdays(w).some((d) => d.slots.length)) return null;

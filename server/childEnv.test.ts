@@ -19,6 +19,6 @@ it('jeder Start eines Hilfsprogramms in den Zusätzen nutzt diese Umgebung', () 
   const starts = globSync('server/addons/**/*.ts')
     .filter((f) => !f.endsWith('.test.ts'))
     .flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/[^\w.]spawn\([^;]*?\}\)/g)].map((m) => ({ f, code: m[0] })));
-  expect(starts.length).toBeGreaterThanOrEqual(3);
+  expect(starts.length).toBeGreaterThanOrEqual(2); // Vorlesen, „Kurz gemeldet“ (Mithören und Sinn-Vergleich über news/child.ts)
   expect(starts.filter((s) => !s.code.includes('childEnv()'))).toEqual([]);
 });

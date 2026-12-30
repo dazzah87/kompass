@@ -15,10 +15,10 @@ const text = (v: unknown, max = 120): string | null => {
   return t || null;
 };
 /** Bildpfad aus der eigenen Bibliothek (Album/Interpret) – keine fremden Adressen, kein „..“ */
-export const isPlexThumb = (v: unknown): v is string =>
+const isPlexThumb = (v: unknown): v is string =>
   typeof v === 'string' && v.length <= 200 && /^\/library\/metadata\/\d+\/(thumb|art)(\/\d+)?$/.test(v);
 /** Dateipfad eines Titels auf dem Plex-Server */
-export const isPlexPart = (v: unknown): v is string =>
+const isPlexPart = (v: unknown): v is string =>
   typeof v === 'string' && v.length <= 200 && /^\/library\/parts\/\d+\/\d+\/file\.[a-z0-9]{1,5}$/i.test(v);
 /** Formate, die Safari (ab iPadOS 16) und Chrome direkt spielen */
 const PLAYABLE = new Set(['mp3', 'flac', 'mp4', 'm4a', 'aac', 'wav', 'aiff', 'aif', 'alac']);

@@ -7,8 +7,6 @@ import { useProblems } from '../../hooks';
 import type { Problem } from '../../../shared/problems';
 import { problemTab, splitProblems, type LookTab } from '../../lib/problemTabs';
 
-export type { LookTab };
-
 const LABEL: Record<LookTab | 'display', string> = {
   calendar: 'Kalender',
   admin: 'Verwaltung',

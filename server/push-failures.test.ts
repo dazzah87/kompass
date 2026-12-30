@@ -4,6 +4,7 @@ import { addDay, localDay, weekday, zonedTime } from '../shared/zone.ts';
 import { TZ } from './config.ts';
 import { resetPushFailures, setRetryDelays, setSender } from './push/send.ts';
 import { checkReminders, getCheckError, runCheck, startReminders } from './push/service.ts';
+import { reminderHealth } from './problems.ts';
 import { getDb } from './store.ts';
 import { testApp } from './test-utils';
 import { phone } from './test-push.ts';
@@ -53,8 +54,8 @@ describe('Zustellung scheitert dauerhaft', () => {
     await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: phone().sub });
     status = 403;
     expect((await t.call('POST', '/push/test', { cookie: parent.cookie })).json.sent).toBe(0);
-    const h = await t.call('GET', '/push/health', { cookie: admin });
-    expect(h.json.failing).toEqual([
+    const h = await reminderHealth();
+    expect(h.failing).toEqual([
       expect.objectContaining({
         device: expect.any(String),
         owner: expect.any(String),
@@ -63,20 +64,20 @@ describe('Zustellung scheitert dauerhaft', () => {
         count: 1,
       }),
     ]);
-    const since = h.json.failing[0].since as string;
+    const since = h.failing![0]!.since;
     expect((await t.call('GET', '/push/subscriptions', { cookie: parent.cookie })).json[0].failedSince).toBe(since);
     // erneut gescheitert: „seit“ bleibt der erste Fehlschlag
     await t.call('POST', '/push/test', { cookie: parent.cookie });
-    expect((await t.call('GET', '/push/health', { cookie: admin })).json.failing[0]).toMatchObject({ since, count: 2 });
+    expect((await reminderHealth()).failing![0]).toMatchObject({ since, count: 2 });
     // Dienst gestört (503): gilt als vorübergehend – der Hinweis wartet die Schonfrist ab (shared/health.ts)
     status = 503;
     await t.call('POST', '/push/test', { cookie: parent.cookie });
-    expect((await t.call('GET', '/push/health', { cookie: admin })).json.failing[0]).toMatchObject({ kind: 'unreachable', count: 3 });
+    expect((await reminderHealth()).failing![0]).toMatchObject({ kind: 'unreachable', count: 3 });
     // noch keine Stunde gestört: die Geräteliste zeigt (wie der Hinweis) noch keinen Fehler
     expect((await t.call('GET', '/push/subscriptions', { cookie: parent.cookie })).json[0].failedSince).toBeNull();
     status = 201;
     expect((await t.call('POST', '/push/test', { cookie: parent.cookie })).json.sent).toBe(1);
-    expect((await t.call('GET', '/push/health', { cookie: admin })).json.failing).toEqual([]);
+    expect((await reminderHealth()).failing).toEqual([]);
     expect((await t.call('GET', '/push/subscriptions', { cookie: parent.cookie })).json[0].failedSince).toBeNull();
   });
   it('unbrauchbarer Geräteschlüssel ⇒ „abgelehnt“ ohne Versand (nicht „Dienst nicht erreichbar“)', async () => {
@@ -89,7 +90,7 @@ describe('Zustellung scheitert dauerhaft', () => {
     expect((await t.call('POST', '/push/test', { cookie: parent.cookie })).json.sent).toBe(0);
     warn.mockRestore();
     expect(sent).toBe(before);
-    expect((await t.call('GET', '/push/health', { cookie: admin })).json.failing[0]).toMatchObject({
+    expect((await reminderHealth()).failing![0]).toMatchObject({
       kind: 'rejected',
       reason: expect.stringMatching(/^Geräteschlüssel unbrauchbar/),
     });
@@ -110,7 +111,7 @@ describe('Prüfung scheitert', () => {
       throw new Error('kaputt 2');
     });
     expect(getCheckError()).toEqual({ since: first.since, message: 'kaputt 2', kind: 'other' });
-    expect((await t.call('GET', '/push/health', { cookie: admin })).json.checkError).toEqual({
+    expect((await reminderHealth()).checkError).toEqual({
       since: first.since,
       message: 'kaputt 2',
       kind: 'other',

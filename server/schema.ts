@@ -101,13 +101,13 @@ export interface PlexLink {
   secret: SyncAccountPrivate['secret'];
   connectedAt: string;
 }
-export interface CookidooState {
+interface CookidooState {
   link: CookidooLink | null;
   items: Record<string, CookidooBase>;
 }
 
 /** publicRegion/schoolRegions = was abgerufen wurde (null/[] = ausgeschaltet, nicht abgerufen) */
-export interface HolidayCache {
+interface HolidayCache {
   publicRegion: Region | null;
   schoolRegions: Region[];
   fetchedAt: string;

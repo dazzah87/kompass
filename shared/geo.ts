@@ -10,7 +10,7 @@ export interface GeoHit {
   lon: number | null;
   at: string;
 }
-export interface Tile {
+interface Tile {
   z: number;
   x: number;
   y: number;

@@ -9,7 +9,7 @@ const until = new Map<string, number>();
 /** Wann die PIN zuletzt eingegeben wurde (Grenze fürs bloße Tippen) */
 const since = new Map<string, number>();
 
-export const elevate = (sessionId: string, now = Date.now()) => {
+const elevate = (sessionId: string, now = Date.now()) => {
   until.set(sessionId, now + ELEVATION_MS);
   return now + ELEVATION_MS;
 };

@@ -2,21 +2,12 @@
 // scripts/whisper.sh), wenn Fingerabdrücke gebraucht werden, und beendet es nach 90 s ohne Auftrag. Fingerabdrücke der
 // Meldungen bleiben im Speicher (je Text einmal rechnen). Nicht eingerichtet oder gestört ⇒ `null`, „Kurz gemeldet“ nimmt
 // dann den Wortabgleich (shared/addons/news/news.ts). Fehler höchstens einmal je Stunde im Protokoll.
-import { spawn } from 'node:child_process';
-import { childEnv } from '../../childEnv.ts';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { messageOf } from '../../errorKind.ts';
+import { endChild, spawnHelper, type Child, type Spawn } from './child.ts';
 
-type Child = {
-  stdin?: NodeJS.WritableStream | null;
-  stdout: NodeJS.ReadableStream | null;
-  stderr: NodeJS.ReadableStream | null;
-  kill: (signal?: NodeJS.Signals) => boolean;
-  on: (ev: 'close' | 'error', f: (e?: unknown) => void) => unknown;
-};
-type Spawn = (bin: string, args: string[]) => Child;
 type Vec = number[];
 
 const IDLE_MS = 90_000;
@@ -26,16 +17,11 @@ const BATCH = 32;
 const CACHE = 2_000;
 const RETRY_MS = 10 * 60_000;
 const LOG_EVERY_MS = 3_600_000;
-const KILL_MS = 5_000;
 
 const isVecs = (v: unknown, n: number): v is Vec[] =>
   Array.isArray(v) && v.length === n && v.every((x) => Array.isArray(x) && x.length > 0 && x.every((y) => typeof y === 'number'));
 
-export function createSense(
-  dir: string,
-  script: string,
-  run: Spawn = (b, a) => spawn(b, a, { stdio: ['pipe', 'pipe', 'pipe'], env: childEnv() }),
-) {
+export function createSense(dir: string, script: string, run: Spawn = spawnHelper) {
   const python = join(dir, 'venv', 'bin', 'python');
   const model = join(dir, 'sense');
   const ready = () => existsSync(python) && existsSync(join(model, 'model.onnx')) && existsSync(script);
@@ -54,11 +40,7 @@ export function createSense(
     const c = child;
     child = null;
     for (const f of [...waiting.values()]) f(null);
-    if (!c) return;
-    let closed = false;
-    c.on('close', () => (closed = true));
-    c.kill();
-    setTimeout(() => closed || c.kill('SIGKILL'), KILL_MS).unref();
+    if (c) endChild(c);
   }
 
   let loggedAsk = -LOG_EVERY_MS;

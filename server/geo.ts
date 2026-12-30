@@ -25,7 +25,7 @@ const MAX_WAITING = 20;
 // ---------- höchstens 1 Anfrage pro Sekunde an Nominatim (Warteschlange) ----------
 let queue: Promise<unknown> = Promise.resolve();
 let lastAt = 0;
-export let GAP_MS = 1100;
+let GAP_MS = 1100;
 export const setGap = (ms: number) => {
   GAP_MS = ms;
   lastAt = 0;

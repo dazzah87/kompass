@@ -12,7 +12,7 @@ import { NOTES_MAX } from '../shared/eventNotes.ts';
 
 export { NOTES_MAX };
 
-export type EventFields = Omit<LocalEvent, 'id' | 'createdBy' | 'updatedAt'>;
+type EventFields = Omit<LocalEvent, 'id' | 'createdBy' | 'updatedAt'>;
 type Result = { ok: true; v: EventFields } | { ok: false; error: string };
 
 const text = (v: unknown, max: number, multiline = false) => cleanText(v, max, multiline);

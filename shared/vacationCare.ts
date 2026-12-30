@@ -5,7 +5,7 @@ import { addDay } from './zone.ts';
 import { isKidAmong } from './timetable.ts';
 import type { Member } from './types.ts';
 
-export interface CareDay {
+interface CareDay {
   day: string;
   /** Eltern mit Urlaub an diesem Tag */ free: string[];
 }

@@ -31,7 +31,7 @@ const text = (v: unknown, max: number) => cleanText(v, max);
 /** Läuft die Stunde gerade? `time` als „HH:MM“; zum Ende ist sie vorbei */
 export const lessonRuns = (p: { start: string; end: string }, time: string) => p.start <= time && time < p.end;
 
-export type TimetableResult = { ok: true; v: Omit<Timetable, 'memberId'> } | { ok: false; error: string };
+type TimetableResult = { ok: true; v: Omit<Timetable, 'memberId'> } | { ok: false; error: string };
 
 /** Prueft Eingaben vom Client. Leere Faecher werden entfernt. */
 export function parseTimetable(input: unknown): TimetableResult {

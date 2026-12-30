@@ -136,7 +136,6 @@
   --on-accent: #fff;
   --primary: #17414a;
   --on-primary: #ffffff;
-  --side-text: #9dbbbe;
   --side-active: #ffffff;
   --side-ink: #d3e2e2; /* Symbole und Namen in der Leiste */
   --side-field: rgb(255 255 255 / 0.14); /* Feld hinter dem offenen Bereich */
@@ -171,7 +170,6 @@
   --on-accent: #1d1606;
   --primary: #8dbfc6; /* helles Petrol: Messing bleibt für „Neu“, Sonne und Hinweise (Nutzer, 29.12.2026) */
   --on-primary: #0c171a;
-  --side-text: #9dbbbe;
   --side-active: #ffffff;
   --side-ink: #d3e2e2; /* Symbole und Namen in der Leiste */
   --side-field: rgb(255 255 255 / 0.14); /* Feld hinter dem offenen Bereich */

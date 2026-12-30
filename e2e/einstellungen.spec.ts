@@ -887,7 +887,6 @@ test.describe('Einstellungen', () => {
     const to = new Date(+noon() - 3600_000).toISOString();
     const from = new Date(+noon() - 10 * 3600_000).toISOString();
     const health: ReminderHealth = { sleepMinutes: 10, pause: { from, to, missed: 3 }, devices: 1 };
-    await page.route('**/api/push/health', (r) => r.fulfill({ json: health }));
     await withProblems(page, () => sleepProblems(health, +noon(), TZ));
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
@@ -910,7 +909,6 @@ test.describe('Einstellungen', () => {
       ],
       checkError: { since, message: 'Prüfung abgebrochen' },
     };
-    await page.route('**/api/push/health', (r) => r.fulfill({ json: health }));
     await withProblems(page, () => [
       ...deliveryProblems(health, +noon(), TZ),
       holidayProblem({ schoolMissing: true, error: 'getaddrinfo ENOTFOUND', errorKind: 'network', fetchedAt: null })!,

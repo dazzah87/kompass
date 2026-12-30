@@ -27,7 +27,7 @@ export function matchContact(c: Contact, query: string): boolean {
 }
 
 /** Reihenfolge der Reiter und Abschnitte: Notfall steht als „Im Notfall“ hinten (Zugabe), „Weitere“ danach nur, wenn belegt */
-export const TAB_ORDER: ContactKind[] = ['doctor', 'school', 'office', 'emergency', 'other'];
+const TAB_ORDER: ContactKind[] = ['doctor', 'school', 'office', 'emergency', 'other'];
 
 export interface ContactPage {
   /** Reiter mit Anzahl (zu Schnellfilter und Suche) in TAB_ORDER, auch leere (zeigt, was es gibt; dort eintragen geht über „Neu“) – „Weitere“ nur, wenn belegt */
@@ -45,7 +45,7 @@ export interface ContactPage {
 }
 
 /** Hat der Eintrag laut Sprechzeiten gerade offen? (ohne Zeiten: nein) */
-export const isOpenNow = (c: Contact, now: Date) => openStatus(c.openHours, now)?.kind === 'open';
+const isOpenNow = (c: Contact, now: Date) => openStatus(c.openHours, now)?.kind === 'open';
 
 /** Hat gerade offen und ist kein Notruf: Die sind immer erreichbar und sagen über Öffnungszeiten nichts. Zählt in Lokales und auf Start gleich. */
 export const countsAsOpen = (c: Contact, now: Date) => c.kind !== 'emergency' && isOpenNow(c, now);

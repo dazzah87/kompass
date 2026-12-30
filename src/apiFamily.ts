@@ -3,8 +3,8 @@ import { client, ok } from './apiClient';
 import { repeatable } from './lib/writeId';
 
 type Json<T> = T extends (args: { json: infer J }) => unknown ? J : never;
-export type RewardInput = Json<typeof client.rewards.$post>;
-export type ContactInput = Json<typeof client.contacts.$post>;
+type RewardInput = Json<typeof client.rewards.$post>;
+type ContactInput = Json<typeof client.contacts.$post>;
 
 export const familyApi = {
   rewards: () => ok(client.rewards.$get()),
@@ -27,5 +27,4 @@ export const familyApi = {
   addContact: (c: ContactInput) => ok(client.contacts.$post({ json: c })),
   updateContact: (id: string, c: ContactInput) => ok(client.contacts[':id'].$patch({ param: { id }, json: c })),
   deleteContact: (id: string) => ok(client.contacts[':id'].$delete({ param: { id } })),
-  holidayHealth: () => ok(client.holidays.health.$get()),
 };

@@ -112,7 +112,7 @@ export function publicHolidays(year: number, region: Region): HolidayItem[] {
 
 /** Längste glaubhafte Ferien (Sommerferien ~6–7 Wochen). Längeres aus dem Netz wird verworfen – sonst
  *  liefe die tageweise Zusammenfassung über Jahrtausende. */
-export const MAX_HOLIDAY_DAYS = 120;
+const MAX_HOLIDAY_DAYS = 120;
 export const plausibleSpan = (start: string, end: string) =>
   end >= start && Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`) <= MAX_HOLIDAY_DAYS * 86400_000;
 

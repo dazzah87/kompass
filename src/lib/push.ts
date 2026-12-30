@@ -1,7 +1,7 @@
 // Erinnerungen auf diesem Geraet: kann es Push? Einschalten (Erlaubnis + Abo) und Ausschalten.
 import { api } from '../api';
 
-export type PushSupport = 'ok' | 'install' | 'insecure' | 'unsupported' | 'denied';
+type PushSupport = 'ok' | 'install' | 'insecure' | 'unsupported' | 'denied';
 
 export interface PushEnv {
   secure: boolean;

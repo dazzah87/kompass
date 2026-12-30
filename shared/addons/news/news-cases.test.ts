@@ -9,7 +9,7 @@ const LINE =
   /Gehört (?:mit|ohne) Meldung: „(.+?)“ (?:→ „(.+?)“(?: \(Kurztext: (.+)\))?$|\(am nächsten: „(.+?)“, \d+ Stichworte?(?:; Kurztext: (.+?))?\))/;
 
 /** Fall aus einer Zeile der Datei; Kurztext = die Wörter, die dort standen (mehr braucht der Abgleich nicht) */
-export function parseCase(line: string) {
+function parseCase(line: string) {
   const m = LINE.exec(line);
   if (!/^[+-] /.test(line) || !m) throw new Error(`Zeile nicht lesbar: ${line}`);
   const text = m[3] ?? m[5];

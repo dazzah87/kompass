@@ -134,7 +134,7 @@ export function findProblems(
 }
 
 /** Einkaufsliste ⇄ Cookidoo (server/addons/cookidoo/service.ts) */
-export interface CookidooHealth {
+interface CookidooHealth {
   reconnect: boolean;
   error: string | null;
   failingSince: string | null;
@@ -154,6 +154,6 @@ export function cookidooProblem(h: CookidooHealth, now = Date.now()): Problem | 
 
 /** Schild „Cookidoo-Sync“ über der Einkaufsliste (für alle, auch das Wand-iPad): aus, läuft oder unterbrochen –
  *  unterbrochen nach denselben Regeln wie der Hinweis am Zahnrad (kurze Aussetzer bleiben still) */
-export type CookidooBadge = 'off' | 'on' | 'paused';
+type CookidooBadge = 'off' | 'on' | 'paused';
 export const cookidooBadge = (h: CookidooHealth & { connected: boolean }, now = Date.now()): CookidooBadge =>
   !h.connected ? 'off' : cookidooProblem(h, now) ? 'paused' : 'on';

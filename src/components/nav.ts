@@ -22,7 +22,7 @@ export const CALENDAR_ENTRY: NavItem = { v: 'calendar', label: AREA_NAME.calenda
 /** Entwurf Startseite: alle eingeschalteten Bereiche als Kacheln auf einer Seite. Symbol ist der Kompass.
  *  Gleiche Größe wie die anderen Symbole: der Ring füllt sie so weit wie deren Striche – größer schob „Start“ unten tiefer. */
 const StartIcon = ({ size = 28 }: { size?: number }) => createElement(CompassMark, { size, nav: true });
-export const START_ENTRY: NavItem = { v: 'start', label: 'Start', icon: StartIcon };
+const START_ENTRY: NavItem = { v: 'start', label: 'Start', icon: StartIcon };
 
 /** Sortierbare Bereiche (Reihenfolge: Einstellungen → Funktionen, shared/navOrder.ts) (Namen: src/lib/areas.ts) */
 export const NAV_ENTRY: Record<NavFeature, NavItem> = {

@@ -4,7 +4,7 @@ import { createECDH, createCipheriv, createPrivateKey, generateKeyPairSync, hkdf
 export const b64u = (b: Uint8Array) => Buffer.from(b).toString('base64url');
 export const fromB64u = (s: string) => Buffer.from(s, 'base64url');
 
-export interface VapidKeys {
+interface VapidKeys {
   /** Oeffentlicher Schluessel, unkomprimierter P-256-Punkt (65 Bytes), base64url */
   publicKey: string;
   /** Privater Schluessel (32 Bytes), base64url – geheim */
@@ -22,7 +22,7 @@ export function generateVapidKeys(): VapidKeys {
 const hkdf = (salt: Buffer, ikm: Buffer, info: Buffer, len: number) => Buffer.from(hkdfSync('sha256', ikm, salt, info, len));
 
 /** Fuer Tests feste Werte, sonst zufaellig je Nachricht */
-export interface EncryptOptions {
+interface EncryptOptions {
   salt?: Buffer;
   senderPrivateKey?: Buffer;
 }

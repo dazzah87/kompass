@@ -1,6 +1,6 @@
 // Abspielstelle des Players für den Ring um Play/Pause (PlayButton.tsx). Bewusst nicht im Zustand von radio.ts: Sie ändert
 // sich mehrmals je Sekunde, sonst zeichnete sich jedes Mal der ganze Bereich „Musik“ neu.
-export interface Playhead {
+interface Playhead {
   /** Sekunden seit Titelanfang */
   at: number;
   /** Länge laut Audio in Sekunden; null = unbekannt oder ohne Ende (Radio) */

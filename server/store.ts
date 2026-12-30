@@ -12,7 +12,7 @@ import { writeAtomic } from './writeAtomic.ts';
 import { secretKey } from './secretBox.ts';
 import { sealDb, unsealDb } from './sealed.ts';
 
-export { assertNotNewer, migrate } from './migrations.ts';
+export { migrate } from './migrations.ts';
 export { DB_VERSION, nowIso, seed, uid, type Db, type Session } from './schema.ts';
 
 let db: Db;

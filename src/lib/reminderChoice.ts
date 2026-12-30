@@ -6,7 +6,7 @@ type Reminders = number[] | null;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Erlaubte Vorläufe je Art: Uhrzeit bis „1 Tag vorher“, ganztags Vorabend/Vortag */
-export const reminderLeads = (allDay: boolean): readonly number[] => (allDay ? ALLDAY_EVENT_LEADS : TIMED_EVENT_LEADS);
+const reminderLeads = (allDay: boolean): readonly number[] => (allDay ? ALLDAY_EVENT_LEADS : TIMED_EVENT_LEADS);
 export const reminderFits = (r: number[], allDay: boolean) => r.every((m) => reminderLeads(allDay).includes(m));
 
 /** Einträge der Liste. Ganztags gibt es ohne eigene Wahl keine Erinnerung – dort heißt „wie eingestellt“ schlicht „Keine“. */

@@ -7,7 +7,7 @@
 // Dateien tragen weiter die echte Zeit: Unit-Tests, die das Alter von Dateien prüfen, passen nur zu einer Uhr in der Vergangenheit.
 
 /** Gewöhnlicher Mittwochmittag mitten im Monat, kein Feiertag in der Nähe */
-export const DEFAULT_NOW = '2026-12-09T12:00';
+const DEFAULT_NOW = '2026-12-09T12:00';
 
 /** Abstand zur echten Uhr in ms. Einmal bestimmt und über die Umgebung vererbt: Testlauf und Testserver gehen gleich. */
 function offset(): number {

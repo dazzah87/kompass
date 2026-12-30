@@ -2,7 +2,7 @@ import type { CalendarEvent } from '../../shared/types';
 import { asBar, onDay } from './date';
 import { allDayBars } from './layout';
 
-export interface DayBar {
+interface DayBar {
   e: CalendarEvent;
   col: number;
   span: number;
@@ -10,7 +10,7 @@ export interface DayBar {
 }
 
 /** Bis zu so vielen Zeilen stehen Ganztags-Termine (Woche/Tag) offen da; mehr ⇒ zugeklappt mit „+N“ je Tag. */
-export const ALLDAY_LANES = 3;
+const ALLDAY_LANES = 3;
 
 /**
  * Ganztags-Zeile im Zeitraster: Balken in Zeilen (Spuren) packen – wie im Monat.

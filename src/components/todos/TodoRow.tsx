@@ -15,7 +15,7 @@ import { TodoModal } from '../lazy';
 export const sortTodos = (a: Todo, b: Todo) => Number(a.done) - Number(b.done) || a.createdAt.localeCompare(b.createdAt);
 
 /** Löschen mit „Rückgängig“: erst nach 6 s wirklich löschen – Rückgängig behält Erledigt-Status und Reihenfolge */
-export function useTodoDelete(t: Todo) {
+function useTodoDelete(t: Todo) {
   const { toggle, remove, add } = useTodoMutations();
   const undo = useUndo();
   return () =>

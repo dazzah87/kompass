@@ -4,7 +4,7 @@
 /** So lange nach dem letzten Tippen bleiben die Personen offen */
 export const FOLD_MS = 5000;
 
-export interface FoldFace {
+interface FoldFace {
   /** Person, deren Gesicht zugeklappt stehen bleibt (null = „Alle“) */
   id: string | null;
   /** weitere gewählte Personen dahinter („+1“) */

@@ -2,7 +2,7 @@
 // Safari fokussiert Knöpfe beim Antippen nicht: Nach Tippen im Fenster (Bildschirmtastatur) und „Speichern“ hält es
 // die Rückgabe für Tastaturbedienung und zeigt den :focus-visible-Ring um den Eintrag. Mit Tastatur bleibt er.
 
-export type Modality = 'key' | 'pointer';
+type Modality = 'key' | 'pointer';
 let last: Modality = 'pointer';
 
 /** Letzte Bedienart merken (Erfassungsphase, vor allen anderen Handlern). `root` bekommt sie als data-input:

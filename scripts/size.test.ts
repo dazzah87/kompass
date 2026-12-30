@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-export const MAX_LINES = 250;
+const MAX_LINES = 250;
 
 /** Bis zum Aufteilen geduldet: Höchststand je Datei (nach dem Verkleinern hier senken oder streichen) */
 const GROWN: Record<string, number> = {
@@ -12,7 +12,7 @@ const GROWN: Record<string, number> = {
 };
 
 /** Erlaubte Zeilen einer Datei */
-export const limitFor = (file: string) => GROWN[file] ?? MAX_LINES;
+const limitFor = (file: string) => GROWN[file] ?? MAX_LINES;
 
 const lines = (file: string) => readFileSync(file, 'utf8').split('\n').length - 1;
 

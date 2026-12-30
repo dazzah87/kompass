@@ -38,7 +38,7 @@ export const CONTACT_LABEL: Record<ContactKind, string> = {
   other: 'Weitere',
 };
 /** Früher wählbare Emojis: bleiben als gespeicherter Wert gültig, angezeigt werden Strich-Symbole (shared/contactGlyph.ts) */
-export const CONTACT_ICONS = [
+const CONTACT_ICONS = [
   '🚒',
   '🚓',
   '🚑',
@@ -120,7 +120,7 @@ export const websiteLabel = (url: string) => url.replace(/^https?:\/\/(www\.)?/,
 const digits = (s: string) => s.replace(/\D/g, '');
 /** Die 5 W-Fragen für den Notruf (112 Feuerwehr & Notarzt, 110 Polizei) – rechts in den Details, auch für Kinder lesbar.
  *  Klassische Merkhilfe der Feuerwehren und Polizei; die Leitstelle führt ohnehin durchs Gespräch. */
-export const EMERGENCY_GUIDE: Record<'112' | '110', [string, string][]> = {
+const EMERGENCY_GUIDE: Record<'112' | '110', [string, string][]> = {
   112: [
     ['Wo ist es passiert?', 'Ort, Straße, Hausnummer, Stockwerk'],
     ['Was ist passiert?', 'Feuer, Unfall, plötzlich krank …'],

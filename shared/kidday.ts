@@ -44,7 +44,7 @@ export function choreIcon(title: string): { icon: string; text: string } {
   return { icon: ICONS.find(([re]) => re.test(title))?.[1] ?? '⭐', text: title };
 }
 
-export type Slot = 'Morgens' | 'Mittags' | 'Abends' | 'Heute';
+type Slot = 'Morgens' | 'Mittags' | 'Abends' | 'Heute';
 export const SLOTS: Slot[] = ['Morgens', 'Mittags', 'Abends', 'Heute'];
 
 /** Nach Erinnerungs-Uhrzeit sortieren, sonst nach der Uhrzeit der Routine (Morgenroutine ab 05:00 ⇒ „Morgens“); ohne Uhrzeit: „Heute“ */

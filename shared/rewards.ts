@@ -21,7 +21,7 @@ export interface Redemption {
 }
 
 export const MAX_REWARDS = 30;
-export const MAX_COST = 2000;
+const MAX_COST = 2000;
 /** So lange darf das Wand-iPad ein Einlösen selbst zurücknehmen (Vertippt) – danach nur Eltern */
 export const UNDO_MS = 10 * 60_000;
 

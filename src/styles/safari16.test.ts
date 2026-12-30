@@ -9,7 +9,7 @@ const SAFE_ALIGN = /(?:place|align|justify)-(?:items|content|self)\s*:[^;}]*\bsa
 /** Safari 16 kennt diese nur mit „-webkit-“ davor (ohne erst ab 17 bzw. 18) – beide Schreibweisen gehören in denselben Block */
 const NEEDS_PREFIX = ['user-select', 'hyphens', 'backdrop-filter', 'line-clamp'];
 /** Blöcke, in denen eine der Eigenschaften ohne ihren „-webkit-“-Zwilling steht */
-export function missingPrefix(css: string): string[] {
+function missingPrefix(css: string): string[] {
   const blocks = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]*\{[^{}]*\}/g) ?? [];
   return blocks.flatMap((b) => {
     const props = [...b.matchAll(/(?:^|[;{\s])(-webkit-)?([a-z-]+)\s*:/g)].map((m) => (m[1] ?? '') + m[2]);

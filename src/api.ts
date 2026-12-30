@@ -20,14 +20,14 @@ import type { RideInfo } from '../shared/rides';
 import type { SetupProfile } from '../shared/setupProfiles';
 
 export type { EventInput } from '../shared/types';
-export { ApiError, client, keepsAlive, ok } from './apiClient';
+export { ApiError, keepsAlive } from './apiClient';
 
 type Json<F extends (...a: never[]) => unknown> = Parameters<F>[0] extends { json: infer J } ? J : never;
 /** Eingaben – genau das, was der Server annimmt */
-export type TodoInput = Json<typeof client.todos.$post>;
-export type UserInput = Json<typeof client.users.$post>;
-export type CalendarInput = Json<typeof client.calendars.$post>;
-export type MemberInput = Json<typeof client.members.$post>;
+type TodoInput = Json<typeof client.todos.$post>;
+type UserInput = Json<typeof client.users.$post>;
+type CalendarInput = Json<typeof client.calendars.$post>;
+type MemberInput = Json<typeof client.members.$post>;
 type LeaveInput = Json<(typeof client.members)[':id']['leave']['$put']>;
 
 const iso = (d: Date) => d.toISOString();
@@ -62,7 +62,6 @@ export const api = {
   saveReminders: (r: ReminderPrefs) => ok(client.me.reminders.$put({ json: r })),
   pushKey: () => ok(client.push.key.$get()),
   pushDevices: () => ok(client.push.subscriptions.$get()),
-  pushHealth: () => ok(client.push.health.$get()),
   /** Hinweise am Zahnrad, fertig vom Server (server/problems.ts) */
   problems: () => ok(client.problems.$get()),
   addPushDevice: (sub: PushSubscriptionJSON) => ok(client.push.subscriptions.$post({ json: { endpoint: sub.endpoint, keys: sub.keys } })),

@@ -5,7 +5,7 @@ import { stationById } from '../../../../shared/addons/music/home';
 import { plexCoverUrl } from '../apiPlex';
 import type { RadioState } from './radio';
 
-export interface NowMeta {
+interface NowMeta {
   title: string;
   artist: string;
   album: string;

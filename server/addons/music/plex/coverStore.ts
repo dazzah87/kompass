@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, s
 import { join } from 'node:path';
 import { DATA_DIR } from '../../../store.ts';
 
-export interface CoverImage {
+interface CoverImage {
   data: Buffer;
   type: string;
 }

@@ -20,7 +20,7 @@ export interface StorageStatus {
   tilesBytes: number;
 }
 
-export const PART_TITLES: Record<string, string> = {
+const PART_TITLES: Record<string, string> = {
   events: 'Termine',
   todos: 'Aufgaben',
   todoLog: 'Sterne-Protokoll',

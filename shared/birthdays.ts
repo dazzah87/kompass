@@ -25,7 +25,7 @@ export function parseBirthday(v: unknown, today: string): { ok: true; v: string 
   return { ok: true, v };
 }
 
-export interface BirthdayItem {
+interface BirthdayItem {
   member: Member;
   date: string;
   age: number;

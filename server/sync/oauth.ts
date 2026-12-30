@@ -3,7 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import type { SyncAccountPrivate } from '../../shared/types.ts';
 import { SyncError } from './adapter.ts';
 
-export type OAuthProvider = 'google' | 'microsoft';
+type OAuthProvider = 'google' | 'microsoft';
 
 const CFG = {
   google: {

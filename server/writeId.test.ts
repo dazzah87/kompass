@@ -53,6 +53,16 @@ describe('Termin', () => {
     expect(getDb().events.find((e) => e.id === a.json.id)!.title).toBe('Zahnarzt');
   });
 
+  it('auch nach einem Neustart des Servers: unverändert noch einmal gesendet ist kein Ändern', async () => {
+    await t.call('PUT', '/pin', { cookie: admin, body: { pin: '2468' } });
+    await t.call('PUT', '/settings', { cookie: admin, body: { wall: { kidsCreate: true } } });
+    const wall = (await t.userCookie(admin, 'wand', 'display')).cookie;
+    const a = await post({}, wall);
+    getDb().events = JSON.parse(JSON.stringify(getDb().events)); // wie aus db.json gelesen: leere Felder fehlen
+    const b = await post({}, wall);
+    expect([b.status, b.json]).toEqual([200, a.json]);
+  });
+
   it('gleicher Schlüssel von einem anderen Login ändert den fremden Termin nicht', async () => {
     const other = await t.userCookie(admin, 'eltern1', 'member');
     const a = await post();

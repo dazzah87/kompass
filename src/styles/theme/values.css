@@ -139,7 +139,7 @@
   --side-text: #9dbbbe;
   --side-active: #ffffff;
   --side-ink: #d3e2e2; /* Symbole und Namen in der Leiste */
-  --tab-ink: var(--primary); /* … auf der Lasche */
+  --side-field: rgb(255 255 255 / 0.14); /* Feld hinter dem offenen Bereich */
   --evmix: 100%;
   --evtext: #1c2b2f;
   --evmeta: 90%; /* Zeit im Termin: ≥ 4,5:1 */
@@ -174,7 +174,7 @@
   --side-text: #9dbbbe;
   --side-active: #ffffff;
   --side-ink: #d3e2e2; /* Symbole und Namen in der Leiste */
-  --tab-ink: var(--text); /* … auf der Lasche */
+  --side-field: rgb(255 255 255 / 0.14); /* Feld hinter dem offenen Bereich */
   --evmix: 36%;
   --evtext: #f1f6f4;
   --evmeta: 100%;

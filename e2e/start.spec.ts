@@ -370,7 +370,7 @@ test('Wand-iPad: auch mit allen Bereichen und Wetter bleibt alles im Bild', { ta
   const size = (sel: string) => page.locator(sel).evaluate((e: HTMLElement) => [e.offsetWidth, e.offsetHeight]);
   expect(await size('.side .fab')).toEqual([56, 56]);
   await expect(page.locator('.side .side-tool')).toHaveText('Neu laden');
-  expect(await size('.side .side-tool')).toEqual([92, 56]);
+  expect(await size('.side .side-tool')).toEqual([96, 56]); // ganze Breite der Leiste
   expect(await page.locator('.side').evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(0);
   // Vorfreude: gekürzt wird höchstens der Name, nie „in 5 Tagen“
   const when = page.locator('.bd-areas .st-vacation .st-split > :last-child');

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Plus, RefreshCw, ShoppingBasket } from 'lucide-react';
 import { startOfDay } from 'date-fns';
@@ -8,7 +8,7 @@ import { useApp } from '../ctx';
 import { CALENDAR_ENTRY, COMPACT_SLOTS, NAV_ENTRY, navItems, type NavItem } from './nav';
 import { requestNewContact } from '../lib/newContact';
 import { NavFace } from './NavFace';
-import { useNavTab } from '../hooks/navTab';
+import { useNavField } from '../hooks/navField';
 import { useNeedle } from '../hooks/needle';
 import { MoreButton } from './MoreButton';
 import { KidDayButton } from './todos/KidDayButton';
@@ -32,7 +32,8 @@ export function Sidebar() {
   const items = navItems(settings, canManage || (plans.data?.length ?? 0) > 0);
   const extra = items.slice(COMPACT_SLOTS);
   const iconsOnly = prefs.nav === 'compact' && !compact; // dann nennt die Maus den Namen
-  const nav = useNavTab(view, `${prefs.nav} ${items.map((i) => i.v).join(' ')}`, !compact);
+  const nav = useRef<HTMLElement>(null);
+  useNavField(nav, view);
   useNeedle(
     nav,
     items.findIndex((i) => i.v === view),
@@ -78,10 +79,6 @@ export function Sidebar() {
 
   return (
     <nav className="side" aria-label="Navigation" ref={nav}>
-      <svg className="nav-tab" aria-hidden>
-        <path className="nav-tab-corners" />
-        <path className="nav-tab-shape" />
-      </svg>
       {items.map(({ v, label, icon }, i) => (
         <button
           key={v}

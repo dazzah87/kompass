@@ -39,7 +39,7 @@ test.describe('Altes Safari ohne popover', () => {
     await page.unroute('https://api.open-meteo.com/**');
     await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: fake() }));
     await page.goto('/#/calendar');
-    const chip = page.getByRole('button', { name: 'Wetter', exact: true });
+    const chip = page.getByRole('button', { name: /^Wetter: / });
     await chip.click();
     const pop = page.locator('.wx-pop');
     await expect(pop).toBeVisible();
@@ -76,7 +76,7 @@ test.describe('Menü-Knöpfe mit natürlichem popover', () => {
     await page.unroute('https://api.open-meteo.com/**');
     await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: fake() }));
     await page.goto('/#/calendar');
-    const chip = page.getByRole('button', { name: 'Wetter', exact: true });
+    const chip = page.getByRole('button', { name: /^Wetter: / });
     const pop = page.locator('.wx-pop');
     for (let i = 0; i < 2; i++) {
       await chip.click();

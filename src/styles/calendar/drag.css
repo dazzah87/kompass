@@ -68,6 +68,18 @@
   background: var(--app);
   color: var(--clash);
 }
+/* schmal (zwei Termine nebeneinander am Wand-iPad): Zeichen kleiner, Uhrzeit etwas nach links – sonst läge es auf der letzten Ziffer */
+@container (max-width: 60px) {
+  .blk > .clash-mark {
+    right: 1px;
+    width: 12px;
+    height: 12px;
+    padding: 0;
+  }
+  .blk.clash .tx .bm {
+    margin-left: calc(-1 * var(--space-hair));
+  }
+}
 
 /* Sanfte Übergänge (src/lib/calMotion.ts): Blättern gleitet aus der Richtung herein, Tag/Woche/Monat zoomt */
 .cal-from-right {

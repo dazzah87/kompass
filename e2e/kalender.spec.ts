@@ -13,6 +13,7 @@ import {
   expectTidyHeader,
   freshData,
   noon,
+  settled,
   WEATHER,
 } from './helpers.ts';
 import { now } from './clock.ts';
@@ -333,6 +334,31 @@ test.describe('Kalender', () => {
     await page.getByLabel('Zurück').click();
     await expect(pill).toHaveText(today);
     await expectTidyHeader(page);
+  });
+
+  test('Leerer Tag aus dem Monat: „Termin eintragen“ öffnet das Formular mit diesem Datum', { tag: '@safari' }, async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Monat');
+    await page.getByLabel('Weiter').click();
+    await page.getByLabel('Weiter').click(); // Februar 2027
+    await page.getByRole('button', { name: 'Mittwoch, 17. Februar, Tag öffnen' }).click();
+    const day = page.getByRole('region', { name: 'Mittwoch, 17. Februar' });
+    await expect(day).toContainText('Keine Termine an diesem Tag');
+    const add = day.getByRole('button', { name: 'Termin eintragen' });
+    expect((await add.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await settled(page);
+    await page.screenshot({ path: 'test-results/tag-leer-ipad.png' });
+    await add.click();
+    const form = page.getByRole('dialog');
+    await expect(form.locator('input[type=date]').first()).toHaveValue('2027-02-17');
+    await form.getByPlaceholder('Was? z. B. Fußball').fill('Neu am leeren Tag');
+    await form.getByRole('button', { name: 'Speichern' }).click();
+    await expect(day.locator('.dn-card', { hasText: 'Neu am leeren Tag' })).toBeVisible();
+    await page.screenshot({ path: 'test-results/tag-termin-ipad.png' });
+    await expect(add).toBeVisible(); // auch unter vorhandenen Terminen
+    await page.getByRole('button', { name: 'Heute', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Gleich' }).getByRole('button', { name: 'Termin eintragen' })).toBeVisible();
   });
 
   test('Monat: Balken verdeckt in voller Kachel keinen Eintrag (Tageszahl schrumpft nicht)', async ({ page }) => {

@@ -350,6 +350,9 @@ test.describe('Wand-Display (Kinder)', () => {
     expect(spot).not.toBeNull();
     await col.click({ position: spot! });
     await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.getByRole('tab', { name: 'Tag', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Gleich' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Termin eintragen' })).toHaveCount(0);
     await page.goto('/#/chores');
     await expect(page.locator('.board .card').first()).toBeVisible();
     await expect(page.locator('.add-todo')).toHaveCount(0);

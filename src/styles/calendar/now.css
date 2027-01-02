@@ -143,6 +143,10 @@
   font-size: var(--fs-md);
   margin: 0;
 }
+/* Neuer Termin am gezeigten Tag: so breit wie sein Text, nicht wie die Karten darüber */
+.dn-add {
+  align-self: flex-start;
+}
 /* Ganztägiges als Leiste über beiden Spalten: farbige Chips wie die Karten, umbrechen statt abschneiden */
 .dn:has(> .ad-strip) {
   grid-template-rows: auto minmax(0, 1fr);

@@ -1,5 +1,7 @@
-import { isToday } from 'date-fns';
+import { isToday, startOfDay } from 'date-fns';
+import { Plus } from 'lucide-react';
 import type { CalendarEvent } from '../../../shared/types';
+import { useApp } from '../../ctx';
 import { useNow } from '../../hooks';
 import { asBar, eventsOn, fmt } from '../../lib/date';
 import { allDayOn } from '../../lib/allday';
@@ -9,12 +11,18 @@ import { AllDayStrip } from './AllDayStrip';
 import { useClashes } from './ClashMark';
 
 /** Tag am iPad/Rechner: oben Ganztägiges als Leiste; heute „Jetzt & gleich“ (links was läuft, rechts was heute noch kommt),
- *  an anderen Tagen die Termine dieses Tages als Karten. */
+ *  an anderen Tagen die Termine dieses Tages als Karten. Darunter immer ein Knopf für einen neuen Termin an diesem Tag. */
 export function DayNow({ days, events }: { days: Date[]; events: CalendarEvent[] }) {
+  const { openEvent, canCreate } = useApp();
   const now = useNow(30_000);
   const day = days[0] ?? now;
   const clashes = useClashes(events);
   const strip = <AllDayStrip list={allDayOn(events, day)} />;
+  const add = canCreate && (
+    <button className="btn ghost dn-add" onClick={() => openEvent({ start: startOfDay(day) })}>
+      <Plus size={20} aria-hidden /> Termin eintragen
+    </button>
+  );
   if (!isToday(day)) {
     const list = eventsOn(
       events.filter((e) => !asBar(e)),
@@ -29,6 +37,7 @@ export function DayNow({ days, events }: { days: Date[]; events: CalendarEvent[]
           ) : (
             <p className="dn-empty">Keine Termine an diesem Tag</p>
           )}
+          {add}
         </section>
       </div>
     );
@@ -58,6 +67,7 @@ export function DayNow({ days, events }: { days: Date[]; events: CalendarEvent[]
         ) : (
           <p className="dn-empty">Heute steht nichts mehr an</p>
         )}
+        {add}
       </section>
     </div>
   );

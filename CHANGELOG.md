@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Termin direkt in der Tagesansicht eintragen (02.01.):** Am iPad und Rechner steht unter den Terminen eines Tages der Knopf „Termin eintragen“, auch wenn der Tag leer ist. Das Datum des gezeigten Tages ist schon gewählt.
 - **„Kurz gemeldet“ beim Wetterbericht still (30.12.):** Während im Radio das Wetter läuft, erscheint keine Karte mehr. Bisher kam dort manchmal eine unpassende Meldung, etwa „Verkaufsoffener Sonntag“ oder „Sportmärchen“. Nachgerechnet an allen Mitschriften seit dem 17.12.: zwei falsche Karten weniger, keine richtige verloren.
 - **Korrekturen aus der zweiten Code-Prüfung (30.12.):** **Wetter:** „später Regen“ zählt die Stunde nicht mehr mit, die schon vorbei ist, dafür die letzte vor Mitternacht. **Wand-iPad:** Bricht beim Anlegen eines Termins die Verbindung ab und startet der Server neu, klappt das erneute Speichern ohne Eltern-PIN. **Vorfreude am iPhone im Querformat:** Pfeil und weiche Kante zeigen, dass es weitergeht. **Familienfotos** werden so sicher gespeichert wie Personenfotos.
 - **Seite rutscht nach dem Tippen zurück (30.12.):** Das iPad schiebt die Seite hoch, wenn man in ein Feld weit unten tippt, und ließ sie danach manchmal so stehen, mit grauem Streifen unten. Kompass setzt sie jetzt zurück, sobald kein Feld mehr aktiv ist.
